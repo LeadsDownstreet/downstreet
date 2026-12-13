@@ -64,9 +64,11 @@ var STEPS = [
 var FAQS = [
   {q:'Is it really free?', a:'Yes. Homeowners never pay Downstreet. The pro pays us a fee if you hire them.'},
   {q:'Do I have to hire the pro who calls?', a:'No. Ask questions, get a quote and decide. If it’s not a fit, just say so.'},
-  {q:'Who are the pros?', a:'Local contractors who work in and around Fort Worth. [Add how you check them: license, insurance, reviews.]'},
+  {q:'Who are the pros?', a:'Local contractors who work in and around Fort Worth. Before a pro gets a job from us, we talk with the owner and check three things: their state license if Texas requires one for the work, a current certificate of liability insurance, and their public reviews. Then we keep watching. If a pro is slow to call back or homeowners tell us about problems, we stop sending them jobs. Your contract and warranty are with the pro, so get the quote and the warranty in writing.'},
+  {q:'Does my pro need a Texas license?', a:'It depends on the work. Texas has no state license for roofing, fencing, foundation repair or remodeling. Electrical, plumbing and air conditioning work must be done by people the state licenses, so on a kitchen remodel those parts go to licensed trades. Many jobs also need a city permit, and your pro pulls it. You can look up a license yourself with the license search at tdlr.texas.gov (electrical and air conditioning) or tsbpe.texas.gov (plumbing).'},
+  {q:'My roof is going through insurance. What should I know?', a:'Texas law says a roofer can’t act as your insurance adjuster and can’t offer to waive, rebate or pay your deductible. If a roofer offers either one, tell us.'},
   {q:'Who gets my number?', a:'Us and the one pro we match you with. We don’t sell your number to a list of companies.'},
-  {q:'Where do you work?', a:'Fort Worth and cities within about 50 miles. [List your cities.]'},
+  {q:'Where do you work?', a:'We’re starting in Fort Worth and nearby cities: Arlington, Bedford, Benbrook, Colleyville, Euless, Grapevine, Haltom City, Hurst, Keller, Mansfield, North Richland Hills, Saginaw, Southlake, Watauga and White Settlement. Don’t see yours? Send your request anyway. If we don’t have a pro near you yet, we’ll tell you instead of sending someone from far away.'},
   {q:'Why the name Downstreet?', a:'Because the right pro is usually closer than you think. Often just down the street.'}
 ];
 var PAGES = [

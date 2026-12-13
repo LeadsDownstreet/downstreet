@@ -739,7 +739,7 @@ body{margin:0}
 </div></div>
 <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-size: 11.5px">Ciudades que cubrimos</p>
-<p style="margin: 0; font-size: 18px; font-weight: 600">[Lista de ciudades]</p>
+<p style="margin: 0; font-size: 18px; font-weight: 600">Fort Worth, Arlington, Bedford, Benbrook, Colleyville, Euless, Grapevine, Haltom City, Hurst, Keller, Mansfield, North Richland Hills, Saginaw, Southlake, Watauga y White Settlement</p>
 <p style="margin: 0; color: var(--body)">Su zona exacta se define en la llamada de bienvenida, por código postal y tiempo de manejo.</p>
 </div>
 <div id="request" style="background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 24px">
@@ -1198,9 +1198,10 @@ var FAQS = [
   {q: '¿Qué cuenta como cliente malo?', a: 'Números equivocados, duplicados, clientes fuera de su zona y solicitudes de otro oficio. Se acreditan automáticamente.'},
   {q: '¿Cómo saben cuándo cierro un trabajo?', a: 'Usted nos dice. Reporte cada cliente en 7 días y mande el contrato firmado o la factura final cuando se cierre un trabajo. También damos seguimiento con el cliente el día 7 y el día 30.'},
   {q: '¿De dónde salen los clientes?', a: 'Los anuncios locales los llevan a Downstreet, nuestro sitio para dueños de casa, donde nos dicen qué necesitan. Les devolvemos la llamada y agendamos la visita con usted.'},
-  {q: '¿Cuántos clientes voy a recibir?', a: 'Depende de su oficio, su zona y la temporada. [Agregar lo que se pueda prometer, si algo.]'},
+  {q: '¿Qué revisan antes de que reciba clientes?', a: 'Una llamada corta con el dueño y además: el nombre de su negocio y los oficios y ciudades que quiere; su número de licencia estatal si su oficio la necesita (electricidad, plomería, aire acondicionado); un certificado de seguro de responsabilidad civil general; y sus reseñas públicas. Antes de su primer cliente, usted firma el acuerdo de socio, donde se compromete a mantener al día su licencia y su seguro. Después, nos fijamos en qué tan rápido devuelve las llamadas y en lo que nos dicen los dueños de casa.'},
+  {q: '¿Cuántos clientes voy a recibir?', a: 'Somos nuevos, así que no prometemos un número. Depende de su oficio, la temporada y cuántos dueños de casa de su zona pidan ayuda. No paga nada por unirse ni por cliente, así que un mes lento no le cuesta nada. Puede cambiar sus oficios, ciudades o tamaños de trabajo cuando quiera.'},
   {q: '¿Puedo pausar o salirme?', a: 'Sí. Es mes a mes con 30 días de aviso. Los trabajos que ya están abiertos se liquidan igual.'},
-  {q: '¿Necesito licencia y seguro?', a: '[Agregar los requisitos de cada oficio.]'}
+  {q: '¿Necesito licencia y seguro?', a: 'Necesita seguro de responsabilidad civil general, y le pedimos el certificado antes de su primer cliente. La licencia estatal depende de su oficio. Techos, cercas, reparación de cimientos y remodelaciones no tienen licencia estatal, aunque ciudades como Fort Worth piden que los contratistas se registren antes de sacar permisos. Los trabajos eléctricos, de plomería y de aire acondicionado necesitan licencia estatal, y le pediremos el número. Techadores: en trabajos pagados por el seguro, la ley de Texas prohíbe actuar como ajustador del dueño de casa o no cobrarle el deducible, y no enviamos esos trabajos a quien lo haga.'}
 ];
 var AP_STEPS = ['Su negocio', 'Oficio y zona', 'Cómo trabaja', 'Revisar'];
 var DRIVES = ['10 millas', '25 millas', '50 millas'];
