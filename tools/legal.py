@@ -30,7 +30,7 @@ PRIVACY_EN = '''
 <ul>
 <li>The page you sent it from, the site language, your browser type, how long the page was open, and the page that linked you to us.</li>
 <li>If you arrived from an ad or a tagged link: the campaign tags in that link (for example the ad source, campaign name and click ID).</li>
-<li>The exact call-and-text consent wording shown next to the button you tapped, so we have a record of what you agreed to.</li>
+<li>The exact call-and-text consent wording shown on the form, and whether you ticked the box, so we have a record of what you agreed to.</li>
 </ul>
 <p>We don’t ask for your street address on the site, and we never ask for payment details from homeowners.</p>
 
@@ -52,7 +52,7 @@ PRIVACY_EN = '''
 <p><strong>We don’t sell your personal information.</strong> We don’t share your mobile number or your consent to receive texts with third parties or affiliates for their own marketing.</p>
 
 <h2>Calls and texts</h2>
-<p>If you give us your number and tap the button, you agree that we and the pro we match you with may call or text you about your request, including by automated means. You don’t have to agree in order to buy anything. Message and data rates may apply. Reply STOP to any text to stop texts, or tell us on a call that you don’t want more calls.</p>
+<p>If you tick the box on the request form, you agree that Downstreet may call and text you at that number about your project, and that one local pro we match you with may call you about it. Ticking the box is optional, and you don’t have to agree in order to buy anything. Message and data rates may apply. Reply STOP to any text to stop texts, or tell us on a call that you don’t want more calls.</p>
 
 <h2>Cookies, browser storage and ads</h2>
 <ul>
@@ -98,7 +98,7 @@ PRIVACY_ES = '''
 <ul>
 <li>La página desde donde lo envió, el idioma del sitio, el tipo de navegador, cuánto tiempo estuvo abierta la página y la página que lo trajo a nosotros.</li>
 <li>Si llegó desde un anuncio o un enlace etiquetado: las etiquetas de campaña de ese enlace (por ejemplo, la fuente del anuncio, el nombre de la campaña y el identificador del clic).</li>
-<li>El texto exacto de consentimiento para llamadas y mensajes que aparecía junto al botón que tocó, para tener constancia de lo que aceptó.</li>
+<li>El texto exacto de consentimiento para llamadas y mensajes que aparecía en el formulario, y si marcó la casilla, para tener constancia de lo que aceptó.</li>
 </ul>
 <p>En el sitio no pedimos su dirección, y nunca pedimos datos de pago a los dueños de casa.</p>
 
@@ -120,7 +120,7 @@ PRIVACY_ES = '''
 <p><strong>No vendemos su información personal.</strong> No compartimos su número de celular ni su consentimiento para recibir mensajes con terceros ni afiliados para su propia publicidad.</p>
 
 <h2>Llamadas y mensajes</h2>
-<p>Si nos da su número y toca el botón, usted acepta que nosotros y el profesional que le asignemos le llamemos o le enviemos mensajes sobre su solicitud, incluso por medios automatizados. No tiene que aceptar para comprar nada. Pueden aplicarse tarifas de mensajes y datos. Responda STOP a cualquier mensaje para dejar de recibirlos, o díganos en una llamada que no quiere más llamadas.</p>
+<p>Si marca la casilla del formulario de solicitud, usted acepta que Downstreet le llame y le envíe mensajes de texto a ese número sobre su proyecto, y que un profesional local que le asignemos le llame sobre el mismo. Marcar la casilla es opcional y no tiene que aceptar para comprar nada. Pueden aplicarse tarifas de mensajes y datos. Responda STOP a cualquier mensaje para dejar de recibirlos, o díganos en una llamada que no quiere más llamadas.</p>
 
 <h2>Cookies, almacenamiento del navegador y anuncios</h2>
 <ul>

@@ -270,7 +270,8 @@
   function keepTyping(from, to) {
     var tag = from.nodeName;
     if (tag === 'INPUT') {
-      if (/^(checkbox|radio|button|submit|reset|hidden|file)$/i.test(from.type || '')) { return; }
+      if (/^(checkbox|radio)$/i.test(from.type || '')) { if (!to.hasAttribute('checked')) { to.checked = from.checked; } return; }
+      if (/^(button|submit|reset|hidden|file)$/i.test(from.type || '')) { return; }
       if (!to.hasAttribute('value')) { to.value = from.value; }
     } else if (tag === 'TEXTAREA') {
       if (!to.textContent) { to.value = from.value; }
