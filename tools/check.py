@@ -95,7 +95,7 @@ def main():
             problems.append('Calculator: the Kitchen example did not show a $5,200 fee')
         p.go_back()
         p.wait_for_timeout(300)
-        if not p.url.endswith('/pro/') or 'Booked jobs' not in p.inner_text('body'):
+        if not p.url.endswith('/pro/') or 'Screened jobs' not in p.inner_text('body'):
             problems.append('Back button did not return to the Pro home page')
         # theme toggle
         before = p.evaluate("getComputedStyle(document.querySelector('#app > *')).backgroundColor")
