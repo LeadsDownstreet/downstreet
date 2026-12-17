@@ -65,6 +65,10 @@ CSS = ('.ds .hx .hs{cursor:pointer;outline:none;transition:filter .18s ease}.ds 
        '.ds .hx.hx-max{position:fixed !important;inset:0;z-index:1000}'
        '.ds .hx:fullscreen svg.house,.ds .hx.hx-max svg.house{height:100% !important}'
        '.ds .hx:fullscreen .hx-bar,.ds .hx.hx-max .hx-bar{position:absolute !important;left:12px !important;right:12px !important;bottom:12px !important;margin:0 !important;max-width:900px;margin-inline:auto !important}'
+       '@keyframes hxPopA{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(245,196,0,0)}15%{transform:scale(1.12);box-shadow:0 0 0 3px #F5C400,0 0 18px 4px rgba(245,196,0,.55)}60%{transform:scale(1.06);box-shadow:0 0 0 3px #F5C400,0 0 14px 2px rgba(245,196,0,.4)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(245,196,0,0)}}'
+       '@keyframes hxPopB{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(245,196,0,0)}15%{transform:scale(1.12);box-shadow:0 0 0 3px #F5C400,0 0 18px 4px rgba(245,196,0,.55)}60%{transform:scale(1.06);box-shadow:0 0 0 3px #F5C400,0 0 14px 2px rgba(245,196,0,.4)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(245,196,0,0)}}'
+       '.ds .hx-cta.pop-a{animation:hxPopA 1.2s ease-out}.ds .hx-cta.pop-b{animation:hxPopB 1.2s ease-out}'
+       '@media (prefers-reduced-motion: reduce){.ds .hx-cta.pop-a,.ds .hx-cta.pop-b{animation:none;box-shadow:0 0 0 3px #F5C400}}'
        '.ds .hx-fs:hover{border-color:#3B8CFF !important;color:#3B8CFF !important}'
        '@media (max-width: 640px){.ds .hx-bar{position:relative !important;left:auto !important;right:auto !important;bottom:auto !important;margin:-11% 8px 8px;flex-wrap:wrap}.ds .hx-txt{order:-1;flex:1 1 100% !important;padding:2px 4px 4px !important}.ds .hx-cta{margin-left:auto}}\n')
 
@@ -99,7 +103,7 @@ def hero_block(lang):
             + '<div style="display: flex; align-items: center; gap: 7px; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 10px; letter-spacing: 0.14em; white-space: nowrap"><span style="width: 7px; height: 7px; border-radius: 50%; background: #3B8CFF; flex: none"></span><span>{{hx.grp}}</span><span style="color: #8C887D">{{hx.count}}</span></div>'
             + '<div style="display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; overflow: hidden"><span style="font-family: \'Bricolage Grotesque\', sans-serif; font-weight: 800; font-size: 17px; line-height: 1.15; letter-spacing: -0.01em; flex: none">{{hx.title}}</span><span style="font-size: 13px; color: #A39F94; overflow: hidden; text-overflow: ellipsis; min-width: 0">{{hx.jobs}}</span></div></div>\n'
             + '<button type="button" class="hx-nav" aria-label="%s" onClick="{{hx.next}}" style="%s">&#8250;</button>\n' % (t['next'], nav)
-            + '<button type="button" class="hx-cta" onClick="{{hx.claim}}" style="flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: none; border-radius: 999px; background: #3B8CFF; color: #0D1012; font: 700 13.5px/1 Inter, sans-serif; cursor: pointer; white-space: nowrap">%s <span aria-hidden="true">&#8594;</span></button>\n' % t['cta']
+            + '<button type="button" class="hx-cta {{hx.pop}}" onClick="{{hx.claim}}" style="flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: none; border-radius: 999px; background: #3B8CFF; color: #0D1012; font: 700 13.5px/1 Inter, sans-serif; cursor: pointer; white-space: nowrap">%s <span aria-hidden="true">&#8594;</span></button>\n' % t['cta']
             + '</div>\n</div>')
 
 
@@ -175,6 +179,7 @@ METHODS = '''  hxVals() {
     }
     return {
       c: c, cls: (st.hxPick ? 'picking' : '') + (st.hxFull && !document.fullscreenElement ? ' hx-max' : ''),
+      pop: st.hxPop || '',
       full: full, fsLabel: st.hxFull ? T.exit : T.full,
       fsIcon: st.hxFull ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
       sx: sx, sw: 640 - sx, hit: sx - 18, arrows: 'translate(' + (sx - 320) + ' 0)',
@@ -200,7 +205,12 @@ METHODS = '''  hxVals() {
       click: function (e) {
         if (self.hxMoved) { self.hxMoved = false; return; }
         var key = keyOf(e);
-        if (key) { self.setState({hxK: key, hxPick: true}); } else if (self.state.hxPick) { self.setState({hxPick: false}); }
+        if (key) {
+          var pop = self.state.hxPop === 'pop-a' ? 'pop-b' : 'pop-a';
+          self.setState({hxK: key, hxPick: true, hxPop: pop});
+          clearTimeout(self.hxPopT);
+          self.hxPopT = setTimeout(function () { self.setState({hxPop: ''}); }, 1250);
+        } else if (self.state.hxPick) { self.setState({hxPick: false}); }
       }
     };
   }
