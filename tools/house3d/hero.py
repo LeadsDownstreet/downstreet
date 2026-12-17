@@ -1,0 +1,226 @@
+"""Pro home hero: the before/after slider house (all 30 trades).
+
+python3 tools/house3d/hero.py   rewrites the hero block, its data and its logic in
+src/pro.dc.html and src/pro.es.dc.html. Run tools/build.py after.
+
+engine.py draws the house in perspective; scene.py says where every trade sits.
+"""
+import io, json, os, re, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from engine import Cam, W, H, fmt  # noqa: E402
+import scene  # noqa: E402
+
+SRC = os.path.join(HERE, '..', '..', 'src')
+CAM = Cam((15.5, 4.2, -25), (13.5, 11, 10), fov=66, shift=(26, -70))
+
+ES_JOBS = {
+    'lights': 'Luces en el techo, se ponen en noviembre y se quitan en enero.',
+    'handy': 'Arreglos pequeños, trabajos sueltos y listas de pendientes.',
+    'paint': 'Pintura interior y exterior, molduras y retoques.',
+    'drywall': 'Colocar, encintar, resanar y texturizar.',
+    'gutter': 'Limpieza, protectores y canaletas nuevas sin uniones.',
+    'pressure': 'Banquetas, entradas, paredes exteriores y cercas.',
+    'appliance': 'Lavadoras, secadoras, refrigeradores y estufas.',
+    'floor': 'Madera, loseta, vinil y alfombra.',
+    'epoxy': 'Pisos de cochera y taller que brillan.',
+    'cabinets': 'Gabinetes nuevos, cambio de frentes, cuarzo y granito.',
+    'doors': 'Ventanas con corrientes de aire, puertas de entrada y de patio.',
+    'fence': 'Reparaciones por tormenta y cercas nuevas de cedro o hierro.',
+    'deck': 'Terrazas nuevas, reconstrucción y sellador.',
+    'insul': 'Aislamiento de ático y paredes que baja el recibo.',
+    'land': 'Pasto, jardineras, árboles y limpieza de temporada.',
+    'chim': 'Limpieza, tapas, coronas agrietadas e insertos de gas.',
+    'gen': 'Instalación y servicio de generadores para toda la casa.',
+    'water': 'Suavizadores, filtros y sistemas para toda la casa.',
+    'smart': 'Cámaras, timbres con video y cerraduras inteligentes.',
+    'kitchen': 'Remodelaciones completas de cocina, del diseño al azulejo.',
+    'bath': 'Cambio de tina a regadera, azulejo y baños completos.',
+    'basement': 'Acabado de sótanos, ventanas de escape y reparaciones.',
+    'addition': 'Cuartos nuevos, segundos pisos y remodelaciones grandes.',
+    'roof': 'Goteras, daños por tormenta o granizo y techos nuevos.',
+    'siding': 'Abolladuras por granizo, madera podrida y revestimiento nuevo.',
+    'found': 'Grietas, hundimientos, drenaje y pilotes.',
+    'concrete': 'Entradas agrietadas, banquetas y patios nuevos.',
+    'mason': 'Ladrillo, piedra, escalones y reparación de estuco.',
+    'solar': 'Instalación de paneles, baterías de respaldo y reparaciones.',
+    'septic': 'Líneas de drenaje, registros y servicio de fosas sépticas.',
+}
+
+TEXT = {
+    'en': dict(svg='A house in the Downstreet logo style, open on the right. Point at or tap any part to see its trade, and drag the blue handle to open more or less of it.',
+               eye='POINT AT THE HOUSE', count='30 TRADES', title='Find your trade', jobs='Hover or tap any part, or step through all 30.',
+               cta='Get these jobs', prev='Previous trade', next='Next trade', out='OUTSIDE', inn='INSIDE'),
+    'es': dict(svg='Una casa con el estilo del logo de Downstreet, abierta a la derecha. Señale o toque cualquier parte para ver su oficio y arrastre la manija azul para abrir más o menos.',
+               eye='SEÑALE LA CASA', count='30 OFICIOS', title='Encuentre su oficio', jobs='Pase el cursor o toque cualquier parte, o recorra los 30.',
+               cta='Quiero estos trabajos', prev='Oficio anterior', next='Oficio siguiente', out='AFUERA', inn='ADENTRO'),
+}
+
+CSS = ('.ds .hx .hs{cursor:pointer;outline:none;transition:filter .18s ease}.ds .hx .deco{transition:filter .18s ease}'
+       '.ds .hx.picking .hs:not(.on),.ds .hx.picking .deco{filter:brightness(.42) saturate(.75)}'
+       '.ds .hx .hs.on{filter:drop-shadow(0 0 2px #3B8CFF) drop-shadow(0 0 9px rgba(59,140,255,.85))}'
+       '.ds .hx-nav:hover{border-color:#3B8CFF !important;color:#3B8CFF !important}'
+       '@media (max-width: 640px){.ds .hx-bar{position:relative !important;left:auto !important;right:auto !important;bottom:auto !important;margin:-11% 8px 8px;flex-wrap:wrap}.ds .hx-txt{order:-1;flex:1 1 100% !important;padding:2px 4px 4px !important}.ds .hx-cta{margin-left:auto}}\n')
+
+
+def svg_markup(lang):
+    out_layer = scene.render(CAM, 'out')
+    in_layer = scene.render(CAM, 'in')
+    body = '<g class="layer-out">%s</g><g class="layer-in" clip-path="url(#hx-clip)">%s</g>' % (out_layer, in_layer)
+    body = re.sub(r'<g class="hs" data-k="([a-z]+)" tabindex="0" role="button" aria-label="[^"]*">', r'<g class="{{hx.c.\1}}" data-k="\1">', body)
+    handle = ('<g class="hx-h" style="cursor: ew-resize"><rect class="hx-hit" x="{{hx.hit}}" y="0" width="36" height="448" fill="transparent"/>'
+              '<line class="hx-l" x1="{{hx.sx}}" y1="0" x2="{{hx.sx}}" y2="448" stroke="#3B8CFF" stroke-width="3"/>'
+              '<circle class="hx-k" cx="{{hx.sx}}" cy="300" r="19" fill="#3B8CFF"/>'
+              '<path class="hx-a" transform="{{hx.arrows}}" d="M311 300 l-5 0 m5 -5 l-5 5 l5 5 M329 300 l5 0 m-5 -5 l5 5 l-5 5" stroke="#0D1012" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>')
+    return ('<svg class="house" viewBox="0 0 %d %d" style="width: 100%%; height: auto; display: block; touch-action: pan-y" role="group" aria-label="%s" '
+            'onPointerOver="{{hx.over}}" onPointerMove="{{hx.move}}" onPointerLeave="{{hx.leave}}" onPointerDown="{{hx.down}}" onPointerUp="{{hx.up}}" onPointerCancel="{{hx.up}}" onClick="{{hx.click}}">'
+            '<defs><clipPath id="hx-clip"><rect class="hx-c" x="{{hx.sx}}" y="0" width="{{hx.sw}}" height="%d"/></clipPath></defs>'
+            '<rect width="%d" height="%d" fill="#171B1F"/>%s%s</svg>') % (W, H, TEXT[lang]['svg'], H, W, H, body, handle)
+
+
+def hero_block(lang):
+    t = TEXT[lang]
+    pill = 'position: absolute; top: 14px; pointer-events: none; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 10.5px; letter-spacing: 0.14em; color: #F5F3EE; background: rgba(13,16,18,0.85); border-radius: 999px; padding: 6px 10px'
+    nav = 'width: 40px; height: 40px; flex: none; border-radius: 999px; border: 1px solid #3A4148; background: transparent; color: #F5F3EE; font: 600 22px/1 Inter, sans-serif; cursor: pointer; padding: 0 0 3px'
+    return ('<div class="hm hx {{hx.cls}}" style="position: relative; border-radius: 26px; overflow: hidden; border: 1px solid #2A3036; background: #171B1F; box-shadow: 0 30px 80px -40px rgba(0,0,0,0.6); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent">\n'
+            + svg_markup(lang) + '\n'
+            + '<div style="%s; left: 14px">%s</div><div style="%s; right: 14px">%s</div>\n' % (pill, t['out'], pill, t['inn'])
+            + '<div class="hx-bar" aria-live="polite" style="position: absolute; z-index: 2; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 8px; background: #0D1012; border: 1px solid #3A4148; border-radius: 16px; padding: 8px; color: #F5F3EE">\n'
+            + '<button type="button" class="hx-nav" aria-label="%s" onClick="{{hx.prev}}" style="%s">&#8249;</button>\n' % (t['prev'], nav)
+            + '<div class="hx-txt" style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 0 4px">'
+            + '<div style="display: flex; align-items: center; gap: 7px; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 10px; letter-spacing: 0.14em; white-space: nowrap"><span style="width: 7px; height: 7px; border-radius: 50%; background: #3B8CFF; flex: none"></span><span>{{hx.grp}}</span><span style="color: #8C887D">{{hx.count}}</span></div>'
+            + '<div style="display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; overflow: hidden"><span style="font-family: \'Bricolage Grotesque\', sans-serif; font-weight: 800; font-size: 17px; line-height: 1.15; letter-spacing: -0.01em; flex: none">{{hx.title}}</span><span style="font-size: 13px; color: #A39F94; overflow: hidden; text-overflow: ellipsis; min-width: 0">{{hx.jobs}}</span></div></div>\n'
+            + '<button type="button" class="hx-nav" aria-label="%s" onClick="{{hx.next}}" style="%s">&#8250;</button>\n' % (t['next'], nav)
+            + '<button type="button" class="hx-cta" onClick="{{hx.claim}}" style="flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: none; border-radius: 999px; background: #3B8CFF; color: #0D1012; font: 700 13.5px/1 Inter, sans-serif; cursor: pointer; white-space: nowrap">%s <span aria-hidden="true">&#8594;</span></button>\n' % t['cta']
+            + '</div>\n</div>')
+
+
+def boxes():
+    """Each trade's box on screen in the open (inside) layer, for the tour to slide the handle."""
+    out = {}
+    for p in scene.layer('in', CAM.pos[0]):
+        if not p.key:
+            continue
+        pts = []
+        for kind, data, st in p.items:
+            if kind == 'poly':
+                pts += [CAM.proj(q) for q in data[0]]
+            elif kind == 'line':
+                pts += [CAM.proj(q) for q in data]
+            elif kind == 'dot':
+                pts.append(CAM.proj(data[0]))
+        if pts:
+            xs = [max(-50, min(690, x)) for x, y in pts]
+            b = out.get(p.key, [9e9, 9e9, -9e9, -9e9])
+            out[p.key] = [min(b[0], min(xs)), 0, max(b[2], max(xs)), 0]
+    return {k: [round(v[0]), round(v[2])] for k, v in out.items()}
+
+
+def data_js(lang, groups_names):
+    rows = []
+    for (k, t, g, j), name in zip(scene.TRADES, groups_names):
+        rows.append('  [%s, %s, %s]' % (json.dumps(k), json.dumps(name, ensure_ascii=False), json.dumps(j if lang == 'en' else ES_JOBS[k], ensure_ascii=False)))
+    return ('// Hero house: [key, trade, jobs] in tour order, the inside-only trades, and each trade\'s left/right edge\n'
+            '// in the open layer (so the tour can slide the handle). Made by tools/house3d/hero.py.\n'
+            'var HX = [\n%s\n];\nvar HX_IN = %s;\nvar HX_X = %s;\n') % (',\n'.join(rows), json.dumps(sorted(scene.IN_ONLY)), json.dumps(boxes()))
+
+
+METHODS = '''  hxVals() {
+    var self = this, st = this.state, k = st.hxK, row = null, i, T = %s;
+    for (i = 0; i < HX.length; i++) { if (HX[i][0] === k) { row = HX[i]; } }
+    if (this.hxSx == null) { this.hxSx = 320; }
+    var sx = this.hxSx, c = {};
+    HX.forEach(function (r) { c[r[0]] = st.hxPick && r[0] === k ? 'hs on' : 'hs'; });
+    var grp = row ? GROUPS.filter(function (g) { return g.items.indexOf(row[1]) >= 0; })[0] : null;
+    function keyOf(e) { var g = e.target && e.target.closest ? e.target.closest('[data-k]') : null; return g ? g.getAttribute('data-k') : null; }
+    function pt(e) { var r = e.currentTarget.getBoundingClientRect(); return {x: (e.clientX - r.left) * 640 / r.width, y: (e.clientY - r.top) * 520 / r.height}; }
+    function slide(svg, x) {
+      x = Math.max(18, Math.min(622, x)); self.hxSx = x;
+      var q = function (s) { return svg.querySelector(s); };
+      q('.hx-c').setAttribute('x', x); q('.hx-c').setAttribute('width', 640 - x);
+      q('.hx-l').setAttribute('x1', x); q('.hx-l').setAttribute('x2', x);
+      q('.hx-k').setAttribute('cx', x); q('.hx-hit').setAttribute('x', x - 18);
+      q('.hx-a').setAttribute('transform', 'translate(' + (x - 320) + ' 0)');
+    }
+    function step(d) {
+      var n = HX.length, at = -1;
+      for (i = 0; i < n; i++) { if (HX[i][0] === self.state.hxK) { at = i; } }
+      var next = HX[(at < 0 ? (d > 0 ? 0 : n - 1) : (at + d + n) %% n)][0];
+      if (HX_IN.indexOf(next) >= 0 && HX_X[next] && HX_X[next][0] < self.hxSx) { self.hxSx = Math.max(18, HX_X[next][0] - 14); }
+      self.setState({hxK: next, hxPick: true});
+    }
+    return {
+      c: c, cls: st.hxPick ? 'picking' : '',
+      sx: sx, sw: 640 - sx, hit: sx - 18, arrows: 'translate(' + (sx - 320) + ' 0)',
+      grp: grp ? grp.name : T.eye, count: row ? (HX.indexOf(row) + 1) + ' / 30' : T.count,
+      title: row ? row[1] : T.title, jobs: row ? row[2] : T.jobs,
+      prev: function () { step(-1); }, next: function () { step(1); },
+      claim: function () { if (row) { self.claim(row[1]); } else { self.go('apply'); } },
+      over: function (e) {
+        if (e.pointerType !== 'mouse' || self.hxDrag) { return; }
+        var key = keyOf(e);
+        if (key && (key !== self.state.hxK || !self.state.hxPick)) { self.setState({hxK: key, hxPick: true}); }
+      },
+      move: function (e) { if (self.hxDrag) { slide(e.currentTarget, pt(e).x); } },
+      leave: function (e) { if (e.pointerType === 'mouse' && !self.hxDrag && self.state.hxPick) { self.setState({hxPick: false}); } },
+      down: function (e) {
+        if (e.target.closest && e.target.closest('.hx-h')) {
+          self.hxDrag = true; self.hxMoved = false;
+          try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+          e.preventDefault();
+        }
+      },
+      up: function () { if (self.hxDrag) { self.hxDrag = false; self.hxMoved = true; } },
+      click: function (e) {
+        if (self.hxMoved) { self.hxMoved = false; return; }
+        var key = keyOf(e);
+        if (key) { self.setState({hxK: key, hxPick: true}); } else if (self.state.hxPick) { self.setState({hxPick: false}); }
+      }
+    };
+  }
+'''
+
+
+def patch(path, lang):
+    t = io.open(path, encoding='utf-8').read()
+    # hero block: from <div class="hm ... up to the end of the hero grid
+    a = t.index('<div class="hm')
+    b = t.index('\n</div>\n</section>', a)
+    t = t[:a] + hero_block(lang) + t[b:]
+    # styles: drop the old house rules, add ours once
+    t = re.sub(r'\.ds \.house \.hs\{[^\n]*\n', '', t)
+    t = re.sub(r'\.ds \.hx \.hs\{[^\n]*\n', '', t)
+    t = t.replace('.ds .hm-truck{', CSS + '.ds .hm-truck{', 1)
+    # data: replace the old HOUSE table or an earlier HX table
+    names = []
+    m = re.search(r"var GROUPS = \[\n(.*?)\n\];", t, re.S)
+    items = []
+    for line in m.group(1).split('\n'):
+        items += re.findall(r"'((?:[^'\\]|\\.)*)'", line.split('items: [', 1)[1])
+    order_en = [g for grp in (
+        ['Christmas lights', 'Handyman', 'Painting', 'Drywall', 'Gutters & gutter cleaning', 'Pressure washing', 'Appliance repair'],
+        ['Flooring', 'Epoxy floor coatings', 'Cabinets & countertops', 'Windows & doors', 'Fencing', 'Decks', 'Insulation', 'Landscaping', 'Chimney & fireplace', 'Generators', 'Water treatment & softeners', 'Smart home & security'],
+        ['Kitchen remodeling', 'Bath remodeling', 'Basements', 'Home additions & remodels', 'Roofing', 'Siding', 'Foundation & waterproofing', 'Concrete & driveways', 'Masonry & stucco', 'Solar', 'Septic & sewer']) for g in grp]
+    assert len(items) == 30, (path, len(items))
+    local = dict(zip(order_en, items))
+    names = [local[tn] for k, tn, g, j in scene.TRADES]
+    t = re.sub(r"var HOUSE = \{\n.*?\n\};\n", '', t, flags=re.S)
+    t = re.sub(r"// Hero house: .*?\nvar HX_X = [^\n]*\n", '', t, flags=re.S)
+    g = t.index('var GROUPS = [')
+    t = t[:g] + data_js(lang, names) + t[g:]
+    # state
+    t = t.replace("open: 0, house: '',", "open: 0, hxK: '', hxPick: false,")
+    # methods: remove an earlier hxVals, add the new one before renderVals
+    t = re.sub(r"  hxVals\(\) \{\n.*?\n  \}\n(?=  renderVals\(\) \{)", '', t, flags=re.S)
+    t = t.replace('  renderVals() {', METHODS % json.dumps(TEXT[lang], ensure_ascii=False) + '  renderVals() {', 1)
+    # render values: replace the old house hooks or an earlier hx hook
+    t = re.sub(r"      hs: Object\.keys\(HOUSE\).*?\n      \}\)\(\),\n", "      hx: this.hxVals(),\n", t, flags=re.S)
+    assert t.count('hx: this.hxVals(),') == 1, path
+    io.open(path, 'w', encoding='utf-8').write(t)
+    print('ok', path)
+
+
+if __name__ == '__main__':
+    patch(os.path.join(SRC, 'pro.dc.html'), 'en')
+    patch(os.path.join(SRC, 'pro.es.dc.html'), 'es')
