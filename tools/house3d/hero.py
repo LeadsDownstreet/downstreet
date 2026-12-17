@@ -51,16 +51,21 @@ ES_JOBS = {
 TEXT = {
     'en': dict(svg='A house in the Downstreet logo style, open on the right. Point at or tap any part to see its trade, and drag the blue handle to open more or less of it.',
                eye='POINT AT THE HOUSE', count='30 TRADES', title='Find your trade', jobs='Hover or tap any part, or step through all 30.',
-               cta='Get these jobs', prev='Previous trade', next='Next trade', out='OUTSIDE', inn='INSIDE'),
+               cta='Get these jobs', prev='Previous trade', next='Next trade', out='OUTSIDE', inn='INSIDE', full='Full screen', exit='Exit full screen'),
     'es': dict(svg='Una casa con el estilo del logo de Downstreet, abierta a la derecha. Señale o toque cualquier parte para ver su oficio y arrastre la manija azul para abrir más o menos.',
                eye='SEÑALE LA CASA', count='30 OFICIOS', title='Encuentre su oficio', jobs='Pase el cursor o toque cualquier parte, o recorra los 30.',
-               cta='Quiero estos trabajos', prev='Oficio anterior', next='Oficio siguiente', out='AFUERA', inn='ADENTRO'),
+               cta='Quiero estos trabajos', prev='Oficio anterior', next='Oficio siguiente', out='AFUERA', inn='ADENTRO', full='Pantalla completa', exit='Salir de pantalla completa'),
 }
 
 CSS = ('.ds .hx .hs{cursor:pointer;outline:none;transition:filter .18s ease}.ds .hx .deco{transition:filter .18s ease}'
        '.ds .hx.picking .hs:not(.on),.ds .hx.picking .deco{filter:brightness(.42) saturate(.75)}'
        '.ds .hx .hs.on{filter:drop-shadow(0 0 2px #3B8CFF) drop-shadow(0 0 9px rgba(59,140,255,.85))}'
        '.ds .hx-nav:hover{border-color:#3B8CFF !important;color:#3B8CFF !important}'
+       '.ds .hx:fullscreen,.ds .hx.hx-max{border-radius:0 !important;border:0 !important;display:flex;flex-direction:column;justify-content:center;width:100vw;height:100vh;box-sizing:border-box}'
+       '.ds .hx.hx-max{position:fixed !important;inset:0;z-index:1000}'
+       '.ds .hx:fullscreen svg.house,.ds .hx.hx-max svg.house{height:100% !important}'
+       '.ds .hx:fullscreen .hx-bar,.ds .hx.hx-max .hx-bar{position:absolute !important;left:12px !important;right:12px !important;bottom:12px !important;margin:0 !important;max-width:900px;margin-inline:auto !important}'
+       '.ds .hx-fs:hover{border-color:#3B8CFF !important;color:#3B8CFF !important}'
        '@media (max-width: 640px){.ds .hx-bar{position:relative !important;left:auto !important;right:auto !important;bottom:auto !important;margin:-11% 8px 8px;flex-wrap:wrap}.ds .hx-txt{order:-1;flex:1 1 100% !important;padding:2px 4px 4px !important}.ds .hx-cta{margin-left:auto}}\n')
 
 
@@ -85,7 +90,9 @@ def hero_block(lang):
     nav = 'width: 40px; height: 40px; flex: none; border-radius: 999px; border: 1px solid #3A4148; background: transparent; color: #F5F3EE; font: 600 22px/1 Inter, sans-serif; cursor: pointer; padding: 0 0 3px'
     return ('<div class="hm hx {{hx.cls}}" style="position: relative; border-radius: 26px; overflow: hidden; border: 1px solid #2A3036; background: #171B1F; box-shadow: 0 30px 80px -40px rgba(0,0,0,0.6); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent">\n'
             + svg_markup(lang) + '\n'
-            + '<div style="%s; left: 14px">%s</div><div style="%s; right: 14px">%s</div>\n' % (pill, t['out'], pill, t['inn'])
+            + '<div style="%s; left: 14px">%s</div><div style="%s; right: 62px">%s</div>\n' % (pill, t['out'], pill, t['inn'])
+            + '<button type="button" class="hx-fs" aria-label="{{hx.fsLabel}}" title="{{hx.fsLabel}}" onClick="{{hx.full}}" style="position: absolute; top: 10px; right: 12px; z-index: 3; width: 40px; height: 40px; border-radius: 999px; border: 1px solid #3A4148; background: rgba(13,16,18,0.85); color: #F5F3EE; cursor: pointer; display: grid; place-items: center; padding: 0">'
+            + '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{hx.fsIcon}}"/></svg></button>\n'
             + '<div class="hx-bar" aria-live="polite" style="position: absolute; z-index: 2; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 8px; background: #0D1012; border: 1px solid #3A4148; border-radius: 16px; padding: 8px; color: #F5F3EE">\n'
             + '<button type="button" class="hx-nav" aria-label="%s" onClick="{{hx.prev}}" style="%s">&#8249;</button>\n' % (t['prev'], nav)
             + '<div class="hx-txt" style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 0 4px">'
@@ -134,7 +141,23 @@ METHODS = '''  hxVals() {
     HX.forEach(function (r) { c[r[0]] = st.hxPick && r[0] === k ? 'hs on' : 'hs'; });
     var grp = row ? GROUPS.filter(function (g) { return g.items.indexOf(row[1]) >= 0; })[0] : null;
     function keyOf(e) { var g = e.target && e.target.closest ? e.target.closest('[data-k]') : null; return g ? g.getAttribute('data-k') : null; }
-    function pt(e) { var r = e.currentTarget.getBoundingClientRect(); return {x: (e.clientX - r.left) * 640 / r.width, y: (e.clientY - r.top) * 520 / r.height}; }
+    function pt(e) {
+      var svg = e.currentTarget, m = svg.getScreenCTM(), p = svg.createSVGPoint();
+      p.x = e.clientX; p.y = e.clientY;
+      return m ? p.matrixTransform(m.inverse()) : {x: 320, y: 0};
+    }
+    function full(e) {
+      var box = e.currentTarget.closest('.hx');
+      if (!self.hxFsWired) {
+        self.hxFsWired = true;
+        document.addEventListener('fullscreenchange', function () { self.setState({hxFull: !!document.fullscreenElement}); });
+        document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && self.state.hxFull && !document.fullscreenElement) { self.setState({hxFull: false}); } });
+      }
+      if (document.fullscreenElement) { document.exitFullscreen(); return; }
+      if (self.state.hxFull) { self.setState({hxFull: false}); return; }
+      if (box.requestFullscreen) { box.requestFullscreen().catch(function () { self.setState({hxFull: true}); }); }
+      else { self.setState({hxFull: true}); }
+    }
     function slide(svg, x) {
       x = Math.max(18, Math.min(622, x)); self.hxSx = x;
       var q = function (s) { return svg.querySelector(s); };
@@ -151,7 +174,9 @@ METHODS = '''  hxVals() {
       self.setState({hxK: next, hxPick: true});
     }
     return {
-      c: c, cls: st.hxPick ? 'picking' : '',
+      c: c, cls: (st.hxPick ? 'picking' : '') + (st.hxFull && !document.fullscreenElement ? ' hx-max' : ''),
+      full: full, fsLabel: st.hxFull ? T.exit : T.full,
+      fsIcon: st.hxFull ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
       sx: sx, sw: 640 - sx, hit: sx - 18, arrows: 'translate(' + (sx - 320) + ' 0)',
       grp: grp ? grp.name : T.eye, count: row ? (HX.indexOf(row) + 1) + ' / 30' : T.count,
       title: row ? row[1] : T.title, jobs: row ? row[2] : T.jobs,
@@ -211,6 +236,8 @@ def patch(path, lang):
     t = t[:g] + data_js(lang, names) + t[g:]
     # state
     t = t.replace("open: 0, house: '',", "open: 0, hxK: '', hxPick: false,")
+    if 'hxFull: false,' not in t.split('this.state = {', 1)[1][:600]:
+        t = t.replace("open: 0, hxK: '', hxPick: false,", "open: 0, hxK: '', hxPick: false, hxFull: false,", 1)
     # methods: remove an earlier hxVals, add the new one before renderVals
     t = re.sub(r"  hxVals\(\) \{\n.*?\n  \}\n(?=  renderVals\(\) \{)", '', t, flags=re.S)
     t = t.replace('  renderVals() {', METHODS % json.dumps(TEXT[lang], ensure_ascii=False) + '  renderVals() {', 1)
