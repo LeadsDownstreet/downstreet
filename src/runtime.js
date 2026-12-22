@@ -320,6 +320,7 @@
       morphdom(root, next, {
         childrenOnly: true,
         onBeforeElUpdated: function (from, to) {
+          if (from.hasAttribute('data-keep') && to.hasAttribute('data-keep')) { return false; }
           keepTyping(from, to);
           from.__dc = to.__dc || null;
           bind(from);

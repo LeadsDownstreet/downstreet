@@ -439,6 +439,9 @@ def main():
 
     os.makedirs(os.path.join(OUT, 'assets'), exist_ok=True)
     shutil.copy(os.path.join(SRC, 'runtime.js'), os.path.join(OUT, 'assets', 'runtime.js'))
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'house3d'))
+    import export3d
+    export3d.write(os.path.join(OUT, 'assets', 'house3d.js'))
     config_path = os.path.join(OUT, 'assets', 'config.js')
     if not os.path.exists(config_path):
         open(config_path, 'w').write(
@@ -468,7 +471,7 @@ def main():
                   'function factory(DCLogic) {\n%s\nreturn Component;\n}\n'
                   'DC.mount({ template: TEMPLATE, factory: factory, routes: %s, titles: %s, alt: %s });\n'
                   '})();\n') % (site['source'], json.dumps(template, ensure_ascii=False, separators=(',', ':')),
-                                code.strip(), json.dumps(routes), json.dumps(titles, ensure_ascii=False), json.dumps(alt))
+                                code.strip().replace('__HOUSE3D__', base + 'assets/house3d.js?v=' + vhash(os.path.join(OUT, 'assets', 'house3d.js'))), json.dumps(routes), json.dumps(titles, ensure_ascii=False), json.dumps(alt))
         open(os.path.join(OUT, 'assets', site['id'] + '.js'), 'w', encoding='utf-8').write(bundle)
         for pid, route, title, desc in site['pages']:
             url = site_url + site['path'] + route
@@ -514,6 +517,7 @@ def main():
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         ctx = browser.new_context(viewport={'width': 1440, 'height': 900}, color_scheme='light', reduced_motion='no-preference')
+        ctx.add_init_script('window.DS_NO3D = true')   # saved pages keep the flat drawing until the 3D one loads
         page = ctx.new_page()
         page.on('pageerror', lambda e: errors.append(str(e)))
         for site, pid, fp, url in written:
