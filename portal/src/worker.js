@@ -153,7 +153,7 @@ const SEC_HEADERS = {
   'Cache-Control': 'no-store',
   'X-Robots-Tag': 'noindex, nofollow',
   'X-Content-Type-Options': 'nosniff',
-  'Referrer-Policy': 'no-referrer',
+  'Referrer-Policy': 'same-origin',
   'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; img-src 'self' data:; form-action 'self' https://checkout.stripe.com https://invoice.stripe.com https://buy.stripe.com; frame-ancestors 'none'; base-uri 'none'"
 };
 function html(s, status, extra) { return new Response(s, {status: status || 200, headers: Object.assign({}, SEC_HEADERS, extra || {})}); }
@@ -696,7 +696,7 @@ async function route(req, env) {
   let form = null;
   if (M === 'POST') {
     const origin = req.headers.get('Origin');
-    if (origin && origin !== url.origin) { return html('Forbidden', 403); }
+    if (origin && origin !== 'null' && origin !== url.origin) { return html('Forbidden', 403); }
     try { form = await req.formData(); } catch (e) { form = new FormData(); }
   }
   if (p === '/lang') {
