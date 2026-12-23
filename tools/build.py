@@ -42,13 +42,13 @@ SITES = [
         'og_image': 'assets/og-home.png',
         'theme_color': '#F5F3EE',
         'pages': [
-            ('home', '', 'Downstreet · Need a pro? There’s one down the street.',
+            ('home', '', 'Downstreet · Find a local home pro in Fort Worth, TX',
              'Tell us what needs fixing around the house. Downstreet finds a local pro near you in Fort Worth and nearby cities. Free for homeowners.'),
-            ('how', 'how-it-works/', 'How it works · Downstreet',
+            ('how', 'how-it-works/', 'How Downstreet works · Free local pros in Fort Worth',
              'Tell us the job, we find a local pro who does that work, and they call you. Free for homeowners, no obligation to hire.'),
-            ('services', 'services/', 'Services · Downstreet',
-             'Thirty kinds of home jobs, from Christmas lights and handyman work to roofing and remodels, around Fort Worth.'),
-            ('faq', 'faq/', 'Questions · Downstreet',
+            ('services', 'services/', 'Home services around Fort Worth, TX · Downstreet',
+             'Thirty kinds of home jobs, from Christmas lights and handyman work to roofing and remodels, around Fort Worth. Free for homeowners.'),
+            ('faq', 'faq/', 'Questions about Downstreet · Fort Worth home pros',
              'Is Downstreet free? Who are the pros? Who gets your number? Answers to common questions.'),
         ],
     },
@@ -64,18 +64,18 @@ SITES = [
         'pages': [
             ('home', '', 'Downstreet Pro · Screened jobs from down the street',
              'Homeowners near you ask Downstreet for help. We call them first and send the job to you alone. Pay 20% of the first $10,000 and 10% above, only after you get paid.'),
-            ('how', 'how-it-works/', 'How it works · Downstreet Pro',
+            ('how', 'how-it-works/', 'How Downstreet Pro works · Contractor jobs in Fort Worth',
              'We find homeowners, call them first and send you the job. You call them, do the work and report how it went.'),
-            ('pricing', 'pricing/', 'Pricing · Downstreet Pro',
+            ('pricing', 'pricing/', 'Contractor pricing: no fee until you get paid · Downstreet Pro',
              'No sign-up fee, no monthly fee, no per-lead fee. 20% of the first $10,000 you collect on a job and 10% of anything above. Try the fee calculator.'),
-            ('trades', 'trades/', 'Trades · Downstreet Pro',
+            ('trades', 'trades/', 'Trades we send jobs for · Downstreet Pro',
              'Thirty trades, one pro per job. See how yours works around Fort Worth.'),
-            ('areas', 'areas/', 'Service area · Downstreet Pro',
-             'Fort Worth and nearby cities. Check your ZIP code.'),
+            ('areas', 'areas/', 'Service area: Fort Worth and nearby cities · Downstreet Pro',
+             'Jobs in Fort Worth, Arlington, Bedford, Euless, Grapevine, Hurst, Keller, Mansfield, North Richland Hills, Southlake and nearby cities. Check your ZIP code.'),
             ('rules', 'rules-of-the-road/', 'Rules of the road · Downstreet Pro',
              'The plain rules every Downstreet Pro works by, and answers to common questions.'),
-            ('apply', 'get-leads/', 'Get leads · Downstreet Pro',
-             'Get jobs in your trade. Four quick steps.'),
+            ('apply', 'get-leads/', 'Get contractor leads in Fort Worth · Downstreet Pro',
+             'Get screened homeowner jobs in your trade around Fort Worth. No sign-up fee and no monthly fee. Four quick steps.'),
             ('report', 'report-a-job/', 'Report a job · Downstreet Pro',
              'Tell us how a lead went: booked, quoted, won, lost or a bad lead.'),
             ('portal', 'portal/', 'Pro portal · Downstreet Pro',
@@ -93,13 +93,13 @@ SITES = [
         'og_image': 'assets/og-home-es.png',
         'theme_color': '#F5F3EE',
         'pages': [
-            ('home', '', 'Downstreet · ¿Necesita un profesional? Hay uno a la vuelta de la esquina.',
+            ('home', '', 'Downstreet · Profesionales para su casa en Fort Worth, TX',
              'Díganos qué necesita arreglar en su casa. Downstreet le consigue un profesional local en Fort Worth y ciudades cercanas. Gratis para dueños de casa.'),
-            ('how', 'como-funciona/', 'Cómo funciona · Downstreet',
+            ('how', 'como-funciona/', 'Cómo funciona Downstreet · Profesionales locales gratis en Fort Worth',
              'Cuéntenos el trabajo, buscamos un profesional local que haga ese trabajo y él le llama. Gratis para dueños de casa, sin obligación de contratar.'),
-            ('services', 'servicios/', 'Servicios · Downstreet',
-             'Treinta tipos de trabajos para el hogar, desde luces de Navidad y reparaciones generales hasta techos y remodelaciones, en Fort Worth y alrededores.'),
-            ('faq', 'preguntas/', 'Preguntas · Downstreet',
+            ('services', 'servicios/', 'Servicios para el hogar en Fort Worth, TX · Downstreet',
+             'Treinta tipos de trabajos para el hogar, desde luces de Navidad y reparaciones generales hasta techos y remodelaciones, en Fort Worth y alrededores. Gratis para dueños de casa.'),
+            ('faq', 'preguntas/', 'Preguntas sobre Downstreet · Profesionales en Fort Worth',
              '¿Downstreet es gratis? ¿Quiénes son los profesionales? ¿Quién recibe su número? Respuestas a preguntas comunes.'),
         ],
     },
@@ -115,18 +115,18 @@ SITES = [
         'pages': [
             ('home', '', 'Downstreet Pro · Trabajos verificados a la vuelta de la esquina',
              'Dueños de casa cerca de usted le piden ayuda a Downstreet. Les llamamos primero y le mandamos el trabajo solo a usted. Pague el 20% de los primeros $10,000 y el 10% de lo que pase, solo después de que le pagan.'),
-            ('how', 'como-funciona/', 'Cómo funciona · Downstreet Pro',
+            ('how', 'como-funciona/', 'Cómo funciona Downstreet Pro · Trabajos en Fort Worth',
              'Buscamos dueños de casa, les llamamos primero y le mandamos el trabajo. Usted les llama, hace el trabajo y nos dice cómo le fue.'),
-            ('pricing', 'precios/', 'Precios · Downstreet Pro',
+            ('pricing', 'precios/', 'Precios para contratistas: sin cobro hasta que le pagan · Downstreet Pro',
              'Sin cuota de inscripción, sin mensualidad, sin cobro por cliente. 20% de los primeros $10,000 que cobra en un trabajo y 10% de lo que pase. Pruebe la calculadora.'),
-            ('trades', 'oficios/', 'Oficios · Downstreet Pro',
+            ('trades', 'oficios/', 'Oficios para los que mandamos trabajos · Downstreet Pro',
              'Treinta oficios, un pro por trabajo. Vea cómo funciona el suyo en Fort Worth y alrededores.'),
-            ('areas', 'zonas/', 'Zona de servicio · Downstreet Pro',
-             'Fort Worth y ciudades cercanas. Revise su código postal.'),
+            ('areas', 'zonas/', 'Zona de servicio: Fort Worth y ciudades cercanas · Downstreet Pro',
+             'Trabajos en Fort Worth, Arlington, Bedford, Euless, Grapevine, Hurst, Keller, Mansfield, North Richland Hills, Southlake y ciudades cercanas. Revise su código postal.'),
             ('rules', 'reglas-del-camino/', 'Reglas del camino · Downstreet Pro',
              'Las reglas claras con las que trabaja cada pro de Downstreet, y respuestas a preguntas comunes.'),
-            ('apply', 'recibir-clientes/', 'Recibir clientes · Downstreet Pro',
-             'Reciba trabajos de su oficio. Cuatro pasos rápidos.'),
+            ('apply', 'recibir-clientes/', 'Reciba clientes en Fort Worth · Downstreet Pro',
+             'Reciba trabajos verificados de dueños de casa en su oficio, en Fort Worth y alrededores. Sin cuota de inscripción y sin mensualidad. Cuatro pasos rápidos.'),
             ('report', 'reportar-trabajo/', 'Reportar un trabajo · Downstreet Pro',
              'Díganos cómo le fue con un cliente: agendado, cotizado, ganado, perdido o cliente malo.'),
             ('portal', 'portal/', 'Portal de pros · Downstreet Pro',
@@ -136,6 +136,47 @@ SITES = [
     },
 ]
 SITE_BY_ID = {s['id']: s for s in SITES}
+
+OG_ALT = {'home': 'Downstreet: find a local home pro in Fort Worth, Texas',
+          'home-es': 'Downstreet: profesionales para su casa en Fort Worth, Texas',
+          'pro': 'Downstreet Pro: screened jobs for local contractors in Fort Worth, Texas',
+          'pro-es': 'Downstreet Pro: trabajos verificados para contratistas en Fort Worth, Texas'}
+
+# Cities Downstreet starts in (same list as the FAQ and the Pro service-area page).
+CITIES = ['Fort Worth', 'Arlington', 'Bedford', 'Benbrook', 'Colleyville', 'Euless', 'Grapevine', 'Haltom City', 'Hurst',
+          'Keller', 'Mansfield', 'North Richland Hills', 'Saginaw', 'Southlake', 'Watauga', 'White Settlement']
+BUSINESS_DESC = ('Downstreet connects homeowners in Fort Worth, Texas, and nearby cities with a local pro for home jobs, '
+                 'free for homeowners. Downstreet Pro sends screened jobs to local contractors.')
+
+
+def structured_data(site_url, url, title, desc, lang, kind, noindex=False):
+    """JSON-LD for search engines: the business, the website and this page.
+    No phone, email or street address until they are real (site.json)."""
+    biz_id, web_id = site_url + '#business', site_url + '#website'
+    contact = {k: v for k, v in load_contact().items() if v}
+    business = {
+        '@type': 'HomeAndConstructionBusiness', '@id': biz_id, 'name': 'Downstreet', 'url': site_url,
+        'logo': site_url + 'assets/touch-home.png', 'image': site_url + 'assets/og-home.png',
+        'description': BUSINESS_DESC, 'knowsLanguage': ['en', 'es'],
+        'areaServed': [{'@type': 'City', 'name': c, 'containedInPlace': {'@type': 'State', 'name': 'Texas'}} for c in CITIES],
+    }
+    if contact.get('[PHONE]'):
+        business['telephone'] = contact['[PHONE]']
+    if contact.get('[EMAIL]'):
+        business['email'] = contact['[EMAIL]']
+    website = {'@type': 'WebSite', '@id': web_id, 'name': 'Downstreet', 'url': site_url,
+               'inLanguage': ['en-US', 'es-US'], 'publisher': {'@id': biz_id}}
+    page = {'@type': 'WebPage', '@id': url, 'url': url, 'name': title, 'description': desc,
+            'inLanguage': 'es-US' if lang == 'es' else 'en-US', 'isPartOf': {'@id': web_id}, 'about': {'@id': biz_id}}
+    graph = [business, website, page]
+    if kind == 'home-home' and not noindex:
+        graph.append({'@type': 'Service', 'name': 'Servicio para encontrar un profesional local' if lang == 'es' else 'Local home pro matching',
+                      'serviceType': 'Home services referral', 'provider': {'@id': biz_id},
+                      'areaServed': [{'@type': 'City', 'name': c} for c in CITIES], 'availableLanguage': ['en', 'es'],
+                      'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD',
+                                 'description': 'Gratis para dueños de casa' if lang == 'es' else 'Free for homeowners'}})
+    data = json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False, separators=(',', ':'))
+    return '<script type="application/ld+json">' + data.replace('</', '<\\/') + '</script>'
 
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
 # Python's HTML parser lowercases names; SVG needs these spelled exactly.
@@ -260,7 +301,13 @@ PAGE = '''<!doctype html>
 <meta property="og:image" content="{site_url}{og_image}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{og_alt}">
+<meta property="og:site_name" content="{og_site}">
+<meta property="og:locale:alternate" content="{og_locale_alt}">
 <meta name="twitter:card" content="summary_large_image">
+{ld}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {helmet}
 <style>#app:empty{{min-height:100vh}}</style>
 </head>
@@ -333,7 +380,19 @@ LEGAL_PAGE = '''<!doctype html>
 <link rel="alternate" hreflang="es" href="{es_url}">
 <link rel="alternate" hreflang="x-default" href="{en_url}">
 <link rel="icon" href="{base}assets/icon-home.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{base}assets/touch-home.png">
 <meta name="theme-color" content="#F5F3EE">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="{og_locale}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{canonical}">
+<meta property="og:site_name" content="Downstreet">
+<meta property="og:image" content="{site_url}assets/{og_image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+{ld}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;600;700&amp;display=swap">
@@ -388,14 +447,16 @@ def write_legal_pages(base, site_url):
     """Privacy policy and terms of use, English and Spanish. Returns their URLs for the sitemap."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import legal
-    urls = []
+    urls = []   # (url, en_url, es_url)
     for (lang, kind), (path, title, desc, heading, body) in legal.PAGES.items():
         other = 'es' if lang == 'en' else 'en'
         lab = legal.LABELS[lang]
         root = '' if lang == 'en' else 'es/'
         href = lambda k, l=lang: base + legal.PAGES[(l, k)][0]
         page = LEGAL_PAGE.format(
-            lang=lang, title=html.escape(title), desc=html.escape(desc), base=base,
+            lang=lang, title=html.escape(title), desc=html.escape(desc), base=base, site_url=site_url,
+            og_locale='es_US' if lang == 'es' else 'en_US', og_image='og-home-es.png' if lang == 'es' else 'og-home.png',
+            ld=structured_data(site_url, site_url + path, title, desc, lang, 'legal'),
             canonical=site_url + path, en_url=site_url + legal.PAGES[('en', kind)][0], es_url=site_url + legal.PAGES[('es', kind)][0],
             skip=lab['skip'], home=base + root, pro=base + root + 'pro/', other_url=base + legal.PAGES[(other, kind)][0],
             other_code=other, other_lang=lab['other_lang'], updated_label=lab['updated'], updated=legal.UPDATED[lang],
@@ -405,7 +466,7 @@ def write_legal_pages(base, site_url):
         folder = os.path.join(OUT, path)
         os.makedirs(folder, exist_ok=True)
         open(os.path.join(folder, 'index.html'), 'w', encoding='utf-8').write(page)
-        urls.append(site_url + path)
+        urls.append((site_url + path, site_url + legal.PAGES[('en', kind)][0], site_url + legal.PAGES[('es', kind)][0]))
     return urls
 
 
@@ -430,7 +491,12 @@ def main():
     ap.add_argument('--site-url', default='https://downstreetleads.com',
                     help='the address the site will live at, without a trailing slash')
     ap.add_argument('--no-prerender', action='store_true')
+    ap.add_argument('--heads-only', action='store_true',
+                    help='rewrite only the <head> of pages already in docs/ (plus sitemap, robots and legal pages); '
+                         'keeps the saved page text and the site bundles, so it works without Playwright')
     args = ap.parse_args()
+    if args.heads_only:
+        args.no_prerender = True
 
     site_url = args.site_url.rstrip('/') + '/'
     base = urlparse(site_url).path or '/'
@@ -438,10 +504,11 @@ def main():
         base += '/'
 
     os.makedirs(os.path.join(OUT, 'assets'), exist_ok=True)
-    shutil.copy(os.path.join(SRC, 'runtime.js'), os.path.join(OUT, 'assets', 'runtime.js'))
-    sys.path.insert(0, os.path.join(ROOT, 'tools', 'house3d'))
-    import export3d
-    export3d.write(os.path.join(OUT, 'assets', 'house3d.js'))
+    if not args.heads_only:
+        shutil.copy(os.path.join(SRC, 'runtime.js'), os.path.join(OUT, 'assets', 'runtime.js'))
+        sys.path.insert(0, os.path.join(ROOT, 'tools', 'house3d'))
+        import export3d
+        export3d.write(os.path.join(OUT, 'assets', 'house3d.js'))
     config_path = os.path.join(OUT, 'assets', 'config.js')
     if not os.path.exists(config_path):
         open(config_path, 'w').write(
@@ -472,7 +539,13 @@ def main():
                   'DC.mount({ template: TEMPLATE, factory: factory, routes: %s, titles: %s, alt: %s });\n'
                   '})();\n') % (site['source'], json.dumps(template, ensure_ascii=False, separators=(',', ':')),
                                 code.strip().replace('__HOUSE3D__', base + 'assets/house3d.js?v=' + vhash(os.path.join(OUT, 'assets', 'house3d.js'))), json.dumps(routes), json.dumps(titles, ensure_ascii=False), json.dumps(alt))
-        open(os.path.join(OUT, 'assets', site['id'] + '.js'), 'w', encoding='utf-8').write(bundle)
+        bundle_path = os.path.join(OUT, 'assets', site['id'] + '.js')
+        if args.heads_only:
+            # keep the saved bundle, but give it this build's page titles (the runtime sets document.title from them)
+            saved = open(bundle_path, encoding='utf-8').read()
+            m = re.search(r'(DC\.mount\(\{ template: TEMPLATE, factory: factory, routes: .*?, titles: )(\{.*?\})(, alt: )', saved)
+            bundle = saved[:m.start(2)] + json.dumps(titles, ensure_ascii=False) + saved[m.end(2):]
+        open(bundle_path, 'w', encoding='utf-8').write(bundle)
         for pid, route, title, desc in site['pages']:
             url = site_url + site['path'] + route
             robots = '<meta name="robots" content="noindex">\n' if pid in site.get('noindex', ()) else ''
@@ -485,19 +558,33 @@ def main():
             page = PAGE.format(v_config=asset('config.js'), v_morph=asset('morphdom.min.js'), v_runtime=asset('runtime.js'), v_site=asset(site['id'] + '.js'), noscript=('Active JavaScript para usar los formularios y las calculadoras de este sitio.' if site['lang'] == 'es' else 'Turn on JavaScript to use the forms and calculators on this site.'), lang=site['lang'], alternates=alternates, og_locale='es_US' if site['lang'] == 'es' else 'en_US', site_base=site_base, base=base, title=html.escape(title), desc=html.escape(desc),
                                robots=robots, canonical=url, favicon=site['favicon'], touch_icon='assets/touch-' + site['id'] + '.png',
                                theme_color=site['theme_color'], site_url=site_url, og_image=site['og_image'],
-                               helmet=helmet, prerendered='', site_id=site['id'])
+                               helmet=helmet, prerendered='', site_id=site['id'],
+                               og_alt=html.escape(OG_ALT[site['id']]), og_site='Downstreet Pro' if site['id'].startswith('pro') else 'Downstreet',
+                               og_locale_alt='en_US' if site['lang'] == 'es' else 'es_US',
+                               ld=structured_data(site_url, url, title, desc, site['lang'], site['id'].split('-')[0] + '-' + pid,
+                                                  pid in site.get('noindex', ())))
             folder = os.path.join(OUT, site['path'], route)
             os.makedirs(folder, exist_ok=True)
             fp = os.path.join(folder, 'index.html')
+            if args.heads_only:
+                old = open(fp, encoding='utf-8').read()
+                new_head = page[page.index('<head>'):page.index('</head>')]
+                tail = re.sub(r'assets/%s\.js\?v=[0-9a-f]+' % re.escape(site['id']), 'assets/%s.js?v=%s' % (site['id'], asset(site['id'] + '.js')),
+                              old[old.index('</head>'):])
+                page = old[:old.index('<head>')] + new_head + tail
             open(fp, 'w', encoding='utf-8').write(page)
-            written.append((site, pid, fp, url))
+            written.append((site, pid, fp, url, en_url, es_url))
 
     today = date.today().isoformat()
-    urls = [u for s, pid, fp, u in written if pid not in s.get('noindex', ())]
+    urls = [(u, en, es) for s, pid, fp, u, en, es in written if pid not in s.get('noindex', ())]
     urls += write_legal_pages(base, site_url)
+    alt = lambda en, es: (f'<xhtml:link rel="alternate" hreflang="en" href="{en}"/>'
+                          f'<xhtml:link rel="alternate" hreflang="es" href="{es}"/>'
+                          f'<xhtml:link rel="alternate" hreflang="x-default" href="{en}"/>')
     open(os.path.join(OUT, 'sitemap.xml'), 'w').write(
-        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + ''.join(f'<url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n' for u in urls) + '</urlset>\n')
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+        + ''.join(f'<url><loc>{u}</loc><lastmod>{today}</lastmod>{alt(en, es)}</url>\n' for u, en, es in urls) + '</urlset>\n')
     open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nSitemap: {site_url}sitemap.xml\n')
 
     if args.no_prerender:
@@ -520,7 +607,7 @@ def main():
         ctx.add_init_script('window.DS_NO3D = true')   # saved pages keep the flat drawing until the 3D one loads
         page = ctx.new_page()
         page.on('pageerror', lambda e: errors.append(str(e)))
-        for site, pid, fp, url in written:
+        for site, pid, fp, url, *_ in written:
             page.goto(local + base + site['path'] + dict((p[0], p[1]) for p in site['pages'])[pid])
             page.wait_for_function("document.documentElement.getAttribute('data-ready') === '1'", timeout=15000)
             inner = page.evaluate("document.getElementById('app').innerHTML")

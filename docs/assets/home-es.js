@@ -209,5 +209,5 @@ class Component extends DCLogic {
 }
 return Component;
 }
-DC.mount({ template: TEMPLATE, factory: factory, routes: {"home": "", "how": "como-funciona/", "services": "servicios/", "faq": "preguntas/"}, titles: {"home": "Downstreet · ¿Necesita un profesional? Hay uno a la vuelta de la esquina.", "how": "Cómo funciona · Downstreet", "services": "Servicios · Downstreet", "faq": "Preguntas · Downstreet"}, alt: {"base": "/", "routes": {"home": "", "how": "how-it-works/", "services": "services/", "faq": "faq/"}} });
+DC.mount({ template: TEMPLATE, factory: factory, routes: {"home": "", "how": "como-funciona/", "services": "servicios/", "faq": "preguntas/"}, titles: {"home": "Downstreet · Profesionales para su casa en Fort Worth, TX", "how": "Cómo funciona Downstreet · Profesionales locales gratis en Fort Worth", "services": "Servicios para el hogar en Fort Worth, TX · Downstreet", "faq": "Preguntas sobre Downstreet · Profesionales en Fort Worth"}, alt: {"base": "/", "routes": {"home": "", "how": "how-it-works/", "services": "services/", "faq": "faq/"}} });
 })();
