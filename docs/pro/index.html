@@ -81,6 +81,9 @@ body{margin:0}
 @keyframes ds-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: no-preference){.ds .tw::after{animation:ds-blink 1.1s steps(1) infinite}.ds .rise{animation:ds-rise .6s cubic-bezier(.2,.7,.2,1) both}.ds .rise2{animation-delay:.12s}}
 @media (prefers-reduced-motion: no-preference){@supports (animation-timeline: view()){.ds .reveal{animation:ds-rise linear both;animation-timeline:view();animation-range:entry 0% entry 35%}}}
+.ds .pill-link{transition:border-color .15s,background-color .15s,transform .15s}
+.ds .pill-link:hover{border-color:var(--accent-text) !important;transform:translateY(-1px)}
+.ds #go-pricing,.ds #go-rules,.ds #go-calculator{scroll-margin-top:96px}
 </style>
 <style>#app:empty{min-height:100vh}</style>
 </head>
@@ -127,9 +130,9 @@ body{margin:0}
 <button type="button" class="btn-o" style="min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: transparent; color: var(--text); font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; white-space: nowrap">How it works</button>
 </div>
 <ul style="list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px">
-<li style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-weight: 600; font-size: 15px"><span style="color: var(--accent-text)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><path d="M5 12.5 l4.5 4.5 L19 7.5"></path></svg></span>$0 to start</li>
-<li style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-weight: 600; font-size: 15px"><span style="color: var(--accent-text)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><path d="M5 12.5 l4.5 4.5 L19 7.5"></path></svg></span>One pro per job</li>
-<li style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-weight: 600; font-size: 15px"><span style="color: var(--accent-text)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><path d="M5 12.5 l4.5 4.5 L19 7.5"></path></svg></span>20%, then 10% after $10K</li>
+<li style="display: flex"><a class="pill-link" href="#go-pricing" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-weight: 600; font-size: 15px; color: var(--text); text-decoration: none; cursor: pointer"><span style="color: var(--accent-text)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><path d="M5 12.5 l4.5 4.5 L19 7.5"></path></svg></span>$0 to start</a></li>
+<li style="display: flex"><a class="pill-link" href="#go-rules" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-weight: 600; font-size: 15px; color: var(--text); text-decoration: none; cursor: pointer"><span style="color: var(--accent-text)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><path d="M5 12.5 l4.5 4.5 L19 7.5"></path></svg></span>One pro per job</a></li>
+<li style="display: flex"><a class="pill-link" href="#go-calculator" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-weight: 600; font-size: 15px; color: var(--text); text-decoration: none; cursor: pointer"><span style="color: var(--accent-text)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><path d="M5 12.5 l4.5 4.5 L19 7.5"></path></svg></span>20%, then 10% after $10K</a></li>
 </ul>
 </div>
 <div class="hm hx  rise rise2" style="position: relative; border-radius: 26px; overflow: hidden; border: 1px solid #2A3036; background: #171B1F; box-shadow: 0 30px 80px -40px rgba(0,0,0,0.6); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent">
@@ -270,7 +273,7 @@ body{margin:0}
 </div>
 </div>
 </section>
-<section class="reveal" style="background: var(--bg-2); padding: clamp(64px, 9vw, 116px) clamp(20px, 5vw, 64px)">
+<section id="go-pricing" class="reveal" style="background: var(--bg-2); padding: clamp(64px, 9vw, 116px) clamp(20px, 5vw, 64px)">
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px">
 <div style="display: flex; flex-direction: column; gap: 18px">
@@ -296,7 +299,7 @@ body{margin:0}
 <p style="margin: 0; color: #15191C">No sign-up fee, no monthly fee, no per-lead fee. Lose the job and you owe nothing.</p>
 </div>
 </div>
-<div class="calc" style="background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: clamp(20px, 3vw, 32px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: clamp(24px, 4vw, 44px)">
+<div id="go-calculator" class="calc" style="background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: clamp(20px, 3vw, 32px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: clamp(24px, 4vw, 44px)">
 <div style="display: flex; flex-direction: column; gap: 16px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-size: 11.5px">Fee calculator</p>
 <label style="display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; color: var(--text)">What the homeowner paid you
@@ -428,7 +431,7 @@ body{margin:0}
 <p style="margin: 0; font-size: 13px; color: var(--muted)">Marketplace terms vary by platform, trade and market, and they change often. Check each one’s current terms.</p>
 </div>
 </section>
-<section class="reveal" style="padding: clamp(64px, 9vw, 116px) clamp(20px, 5vw, 64px)">
+<section id="go-rules" class="reveal" style="padding: clamp(64px, 9vw, 116px) clamp(20px, 5vw, 64px)">
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px">
 <div style="display: flex; flex-direction: column; gap: 18px">
@@ -544,6 +547,6 @@ body{margin:0}
 <script src="/assets/config.js?v=09946a344a"></script>
 <script src="/assets/morphdom.min.js?v=d5851599ae"></script>
 <script src="/assets/runtime.js?v=774102160c"></script>
-<script src="/assets/pro.js?v=6b21ea2c58"></script>
+<script src="/assets/pro.js?v=339d7c13b7"></script>
 </body>
 </html>
