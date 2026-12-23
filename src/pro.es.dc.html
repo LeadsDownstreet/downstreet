@@ -67,13 +67,13 @@ body{margin:0}
 .ds .pill-link{transition:border-color .15s,background-color .15s,transform .15s}
 .ds .pill-link:hover{border-color:var(--accent-text) !important;transform:translateY(-1px)}
 .ds #go-pricing,.ds #go-rules,.ds #go-calculator{scroll-margin-top:96px}
-</style>
+@media (max-width: 640px){.ds header .brand-word{font-size:21px !important}.ds header .pro-tag{height:18px;padding:0 5px;font-size:10px}.ds header .btn-y{padding:10px 12px !important;font-size:14px !important}}@media (max-width: 350px){.ds header .brand-word{font-size:19px !important}.ds header nav{gap:8px !important}.ds header a[href="#top"] > span{gap:6px !important}.ds header .pro-tag{letter-spacing:.06em;padding:0 4px}}</style>
 </helmet>
 <div class="{{rootClass}}" style="{{rootVars}} background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 17px; line-height: 1.55; min-height: 100vh">
 <sc-if value="{{showSeason}}" hint-placeholder-val="{{ true }}">
 <div style="background: #3B8CFF; color: #1E2226; padding: 8px clamp(20px, 5vw, 64px)">
 <div style="max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: center; gap: 8px 16px; flex-wrap: wrap; font-weight: 600; font-size: 15px; position: relative; padding-right: 40px">
-<span>Es temporada de luces de Navidad.</span>
+<span>Es temporada de luces de Navidad</span>
 <button type="button" onClick="{{seasonClaim}}" style="background: none; border: none; padding: 4px 0; font: inherit; font-weight: 800; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Instaladores de luces: inscríbanse</button>
 <button type="button" onClick="{{seasonClose}}" aria-label="Cerrar" style="position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 8px; border: none; background: transparent; color: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><path d="M6 6 L18 18 M18 6 L6 18"/></svg></button>
 </div>
@@ -81,7 +81,7 @@ body{margin:0}
 </sc-if>
 <header style="position: sticky; top: 0; z-index: 50; padding: 14px clamp(20px, 5vw, 64px); border-bottom: 1px solid var(--line); background: var(--bg)">
 <nav style="max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 14px" aria-label="Principal">
-<a href="#top" onClick="{{goHome}}" style="display: inline-flex; align-items: center; text-decoration: none; color: var(--text); flex: none" aria-label="Inicio de Downstreet Pro"><span style="display: inline-flex; align-items: center; gap: 10px"><div style="{{mPro38.box}}" role="img" aria-label="Logotipo de Downstreet Pro: una casa con puerta azul y un camino hacia la calle"><sc-for list="{{mPro38.layers}}" as="l" hint-placeholder-count="3"><svg viewBox="0 0 100 100" style="{{l.svg}}" aria-hidden="true"><path d="{{l.d}}" style="{{l.st}}"></path></svg></sc-for></div><span class="brand-word" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 25px; line-height: 1; letter-spacing: -0.025em">Downstreet</span><span class="pro-tag">PRO</span></span></a>
+<a href="#top" onClick="{{goHome}}" style="display: inline-flex; align-items: center; text-decoration: none; color: var(--text); flex: none" aria-label="Inicio de Downstreet Pro"><span style="display: inline-flex; align-items: center; gap: 10px"><div style="{{mPro38.box}}" role="img" aria-label="Logotipo de Downstreet Pro: una casa con puerta azul y un camino hacia la calle"><sc-for list="{{mPro38.layers}}" as="l" hint-placeholder-count="3"><svg viewBox="0 0 100 100" style="{{l.svg}}" aria-hidden="true"><path d="{{l.d}}" style="{{l.st}}"></path></svg></sc-for></div><span class="brand-word" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 25px; line-height: 1; letter-spacing: -0.025em">Downstreet</span><span class="pro-tag">PARA PROS</span></span></a>
 <div class="nav-links" style="display: flex; align-items: center; gap: 2px; margin-left: 14px">
 <sc-for list="{{nav}}" as="n" hint-placeholder-count="5"><button type="button" onClick="{{n.go}}" aria-current="{{n.current}}" style="{{n.style}}">{{n.label}}</button></sc-for>
 </div>
@@ -111,7 +111,7 @@ body{margin:0}
 <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr)); gap: clamp(36px, 5vw, 64px); align-items: center">
 <div class="rise" style="display: flex; flex-direction: column; gap: 24px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted)"><span class="lane" aria-hidden="true"></span><span>Para contratistas <span class="sep">·</span> Fort Worth y ciudades cercanas</span></p>
-<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(46px, 7vw, 92px); line-height: 0.95; letter-spacing: -0.035em">Trabajos verificados <span class="hl">a la vuelta de la esquina.</span></h1>
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(46px, 7vw, 92px); line-height: 0.95; letter-spacing: -0.035em">Trabajos verificados <span class="hl">a la vuelta de la esquina</span></h1>
 <p class="tw-line" aria-hidden="true">Trabajos para <span class="tw hl" data-keep="1" data-type-words="techadores|pintores|remodeladores|albañiles|jardineros">techadores</span></p>
 <p style="margin: 0; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: var(--body); max-width: 640px">Dueños de casa cerca de usted le piden ayuda a Downstreet. Nosotros les llamamos primero, confirmamos que el trabajo es real y se lo mandamos solo a usted. No paga nada hasta que el cliente le haya pagado.</p>
 <div style="display: flex; gap: 12px; flex-wrap: wrap">
@@ -147,7 +147,7 @@ body{margin:0}
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 48px">
 <div style="display: flex; flex-direction: column; gap: 18px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted)"><span class="lane" aria-hidden="true"></span><span>Cómo le llega un trabajo</span></p>
-<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em">De la puerta de su casa <span class="hl">a su teléfono.</span></h2>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em">De la puerta de su casa <span class="hl">a su teléfono</span></h2>
 <p style="margin: 0; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: var(--body); max-width: 640px">No compra nombres de una lista. Nosotros hacemos el seguimiento y usted recibe un dueño de casa listo para hablar con usted.</p>
 </div>
 <div style="position: relative">
@@ -156,22 +156,22 @@ body{margin:0}
 <div style="position: relative; display: flex; flex-direction: column; gap: 12px">
 <div style="width: 78px; height: 78px; border-radius: 22px; background: var(--surface); border: 1.5px solid var(--line-strong); display: flex; align-items: center; justify-content: center"><div style="{{mHomeY36.box}}" role="img" aria-label="Logotipo de Downstreet"><sc-for list="{{mHomeY36.layers}}" as="l" hint-placeholder-count="3"><svg viewBox="0 0 100 100" style="{{l.svg}}" aria-hidden="true"><path d="{{l.d}}" style="{{l.st}}"></path></svg></sc-for></div></div>
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-size: 11.5px">Parada 1</p>
-<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.01em">Le piden a Downstreet.</h3>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.01em">Le piden a Downstreet</h3>
 <p style="margin: 0; color: var(--body)">Un dueño de casa cerca de usted nos dice qué se descompuso en nuestro sitio.</p>
 </div><div style="position: relative; display: flex; flex-direction: column; gap: 12px">
 <div style="width: 78px; height: 78px; border-radius: 22px; background: var(--surface); border: 1.5px solid var(--line-strong); display: flex; align-items: center; justify-content: center"><span style="color: var(--text)"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><path d="M6.5 3.5 h3 l1.5 4 -2 1.5 a11 11 0 0 0 6 6 l1.5 -2 4 1.5 v3 a2 2 0 0 1 -2 2 A16 16 0 0 1 4.5 5.5 a2 2 0 0 1 2 -2 Z"/></svg></span></div>
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-size: 11.5px">Parada 2</p>
-<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.01em">Nosotros llamamos primero.</h3>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.01em">Nosotros llamamos primero</h3>
 <p style="margin: 0; color: var(--body)">Devolvemos la llamada rápido, tomamos los detalles y preguntamos cuándo lo quieren arreglado.</p>
 </div><div style="position: relative; display: flex; flex-direction: column; gap: 12px">
 <div style="width: 78px; height: 78px; border-radius: 22px; background: var(--surface); border: 1.5px solid var(--line-strong); display: flex; align-items: center; justify-content: center"><span style="color: var(--text)"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10 H20.5 M8 3 V7 M16 3 V7"/><path d="M8.5 14.5 l2.5 2.5 4.5 -4.5"/></svg></span></div>
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-size: 11.5px">Parada 3</p>
-<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.01em">Le llega solo a usted.</h3>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.01em">Le llega solo a usted</h3>
 <p style="margin: 0; color: var(--body)">Nombre, teléfono, dirección y el trabajo. Acéptelo o páselo en 24 horas y, si lo acepta, llame al cliente en un día hábil.</p>
 </div><div style="position: relative; display: flex; flex-direction: column; gap: 12px">
 <div style="width: 78px; height: 78px; border-radius: 22px; background: var(--surface); border: 1.5px solid var(--line-strong); display: flex; align-items: center; justify-content: center"><div style="{{mPro36.box}}" role="img" aria-label="Logotipo de Downstreet Pro"><sc-for list="{{mPro36.layers}}" as="l" hint-placeholder-count="3"><svg viewBox="0 0 100 100" style="{{l.svg}}" aria-hidden="true"><path d="{{l.d}}" style="{{l.st}}"></path></svg></sc-for></div></div>
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-size: 11.5px">Parada 4</p>
-<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.01em">Usted hace el trabajo. Nosotros damos seguimiento.</h3>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.01em">Usted hace el trabajo. Nosotros damos seguimiento</h3>
 <p style="margin: 0; color: var(--body)">Después del trabajo, hablamos con el cliente para confirmar que quedó contento.</p>
 </div>
 </div>
@@ -187,7 +187,7 @@ body{margin:0}
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px">
 <div style="display: flex; flex-direction: column; gap: 18px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted)"><span class="lane" aria-hidden="true"></span><span>Un cliente, de principio a fin</span></p>
-<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em">No una lista de nombres. <span class="hl">Un trabajo verificado.</span></h2>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em">No una lista de nombres. <span class="hl">Un trabajo verificado</span></h2>
 <p style="margin: 0; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: var(--body); max-width: 640px">Recorra un cliente de ejemplo. Cada cliente que recibe llega así, y nadie más lo recibe.</p>
 </div>
 <div style="display: flex; flex-direction: column; gap: 22px">
@@ -251,7 +251,7 @@ body{margin:0}
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px">
 <div style="display: flex; flex-direction: column; gap: 18px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted)"><span class="lane" aria-hidden="true"></span><span>Precios</span></p>
-<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em">Usted paga <span class="hl">después de que le pagan.</span></h2>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em">Usted paga <span class="hl">después de que le pagan</span></h2>
 </div>
 <button type="button" class="btn-o" onClick="{{goPricing}}" style="min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: transparent; color: var(--text); font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; white-space: nowrap">Cuentas y letra chica <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><path d="M5 12 H18 M13 7 L18 12 L13 17"/></svg></button>
 </div>
@@ -319,7 +319,7 @@ body{margin:0}
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px">
 <div style="display: flex; flex-direction: column; gap: 18px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted)"><span class="lane" aria-hidden="true"></span><span>Oficios</span></p>
-<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em">Treinta oficios. <span class="hl">Un pro</span> por trabajo.</h2>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em">Treinta oficios. <span class="hl">Un pro</span> por trabajo</h2>
 <p style="margin: 0; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: var(--body); max-width: 640px">Desde luces de Navidad hasta remodelaciones de toda la casa. Toque el suyo para ver cómo funciona y cuánto pagaría.</p>
 </div>
 <button type="button" class="btn-o" onClick="{{goTrades}}" style="min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: transparent; color: var(--text); font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; white-space: nowrap">Los 30 oficios <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><path d="M5 12 H18 M13 7 L18 12 L13 17"/></svg></button>
@@ -342,7 +342,7 @@ body{margin:0}
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px">
 <div style="display: flex; flex-direction: column; gap: 18px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted)"><span class="lane" aria-hidden="true"></span><span>La diferencia</span></p>
-<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em">No es otro <span class="hl">mercado de clientes.</span></h2>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em">No es otro <span class="hl">mercado de clientes</span></h2>
 <p style="margin: 0; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: var(--body); max-width: 640px">Los mercados venden la misma solicitud a varios pros y le cobran gane o no el trabajo. Nosotros lo hacemos al revés.</p>
 </div>
 <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow-x: auto; position: relative">
@@ -350,7 +350,7 @@ body{margin:0}
 <caption style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Downstreet Pro comparado con los mercados de clientes</caption>
 <thead><tr>
 <th scope="col" style="width: 26%; text-align: left; padding: 18px"></th>
-<th scope="col" style="width: 37%; text-align: left; padding: 18px; background: var(--col-hl); border-top: 4px solid #3B8CFF"><span style="display: inline-flex; align-items: center; gap: 10px"><div style="{{mPro24.box}}" role="img" aria-label="Logotipo de Downstreet Pro: una casa con puerta azul y un camino hacia la calle"><sc-for list="{{mPro24.layers}}" as="l" hint-placeholder-count="3"><svg viewBox="0 0 100 100" style="{{l.svg}}" aria-hidden="true"><path d="{{l.d}}" style="{{l.st}}"></path></svg></sc-for></div><span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 19px; line-height: 1; letter-spacing: -0.025em">Downstreet</span><span class="pro-tag">PRO</span></span></th>
+<th scope="col" style="width: 37%; text-align: left; padding: 18px; background: var(--col-hl); border-top: 4px solid #3B8CFF"><span style="display: inline-flex; align-items: center; gap: 10px"><div style="{{mPro24.box}}" role="img" aria-label="Logotipo de Downstreet Pro: una casa con puerta azul y un camino hacia la calle"><sc-for list="{{mPro24.layers}}" as="l" hint-placeholder-count="3"><svg viewBox="0 0 100 100" style="{{l.svg}}" aria-hidden="true"><path d="{{l.d}}" style="{{l.st}}"></path></svg></sc-for></div><span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 19px; line-height: 1; letter-spacing: -0.025em">Downstreet</span><span class="pro-tag">PARA PROS</span></span></th>
 <th scope="col" style="width: 37%; text-align: left; padding: 18px; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12px; letter-spacing: 0.14em; color: var(--muted)">MERCADOS DE CLIENTES</th>
 </tr></thead>
 <tbody><tr>
@@ -389,7 +389,7 @@ body{margin:0}
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px">
 <div style="display: flex; flex-direction: column; gap: 18px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted)"><span class="lane" aria-hidden="true"></span><span>Reglas del camino</span></p>
-<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em">Reglas claras. <span class="hl">Iguales para todos los pros.</span></h2>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em">Reglas claras. <span class="hl">Iguales para todos los pros</span></h2>
 <p style="margin: 0; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: var(--body); max-width: 640px">Están escritas en el acuerdo de socio, así sabe exactamente a qué atenerse.</p>
 </div>
 <button type="button" class="btn-o" onClick="{{goRules}}" style="min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: transparent; color: var(--text); font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; white-space: nowrap">Preguntas y respuestas <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><path d="M5 12 H18 M13 7 L18 12 L13 17"/></svg></button>
@@ -434,7 +434,7 @@ body{margin:0}
 <section style="padding: clamp(44px, 6vw, 84px) clamp(20px, 5vw, 64px) clamp(36px, 5vw, 64px)">
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted)"><span class="lane" aria-hidden="true"></span><span>Cómo funciona</span></p>
-<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(42px, 6vw, 78px); line-height: 0.96; letter-spacing: -0.035em">Nosotros los encontramos. Nosotros los llamamos. <span class="hl">Usted hace el trabajo.</span></h1>
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(42px, 6vw, 78px); line-height: 0.96; letter-spacing: -0.035em">Nosotros los encontramos. Nosotros los llamamos. <span class="hl">Usted hace el trabajo</span></h1>
 <p style="margin: 0; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: var(--body); max-width: 640px">Downstreet es el lado del dueño de casa: anuncios locales, un sitio en el que confían y un equipo que les devuelve la llamada. Downstreet Pro es su lado: trabajos verificados, un pro por trabajo y una comisión solo después de que le pagan.</p>
 </div>
 </section>
@@ -458,7 +458,7 @@ body{margin:0}
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 44px">
 <div style="display: flex; flex-direction: column; gap: 18px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted)"><span class="lane" aria-hidden="true"></span><span>La ruta</span></p>
-<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em">Cuatro paradas de <span class="hl">su puerta a la suya.</span></h2>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em">Cuatro paradas de <span class="hl">su puerta a la suya</span></h2>
 </div>
 <div style="position: relative">
 <div class="route-line" aria-hidden="true"></div>
@@ -466,22 +466,22 @@ body{margin:0}
 <div style="position: relative; display: flex; flex-direction: column; gap: 12px">
 <div style="width: 78px; height: 78px; border-radius: 22px; background: var(--surface); border: 1.5px solid var(--line-strong); display: flex; align-items: center; justify-content: center"><div style="{{mHomeY36.box}}" role="img" aria-label="Logotipo de Downstreet"><sc-for list="{{mHomeY36.layers}}" as="l" hint-placeholder-count="3"><svg viewBox="0 0 100 100" style="{{l.svg}}" aria-hidden="true"><path d="{{l.d}}" style="{{l.st}}"></path></svg></sc-for></div></div>
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-size: 11.5px">Parada 1</p>
-<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.01em">Le piden a Downstreet.</h3>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.01em">Le piden a Downstreet</h3>
 <p style="margin: 0; color: var(--body)">Un dueño de casa cerca de usted nos dice qué se descompuso en nuestro sitio.</p>
 </div><div style="position: relative; display: flex; flex-direction: column; gap: 12px">
 <div style="width: 78px; height: 78px; border-radius: 22px; background: var(--surface); border: 1.5px solid var(--line-strong); display: flex; align-items: center; justify-content: center"><span style="color: var(--text)"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><path d="M6.5 3.5 h3 l1.5 4 -2 1.5 a11 11 0 0 0 6 6 l1.5 -2 4 1.5 v3 a2 2 0 0 1 -2 2 A16 16 0 0 1 4.5 5.5 a2 2 0 0 1 2 -2 Z"/></svg></span></div>
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-size: 11.5px">Parada 2</p>
-<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.01em">Nosotros llamamos primero.</h3>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.01em">Nosotros llamamos primero</h3>
 <p style="margin: 0; color: var(--body)">Devolvemos la llamada rápido, tomamos los detalles y preguntamos cuándo lo quieren arreglado.</p>
 </div><div style="position: relative; display: flex; flex-direction: column; gap: 12px">
 <div style="width: 78px; height: 78px; border-radius: 22px; background: var(--surface); border: 1.5px solid var(--line-strong); display: flex; align-items: center; justify-content: center"><span style="color: var(--text)"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10 H20.5 M8 3 V7 M16 3 V7"/><path d="M8.5 14.5 l2.5 2.5 4.5 -4.5"/></svg></span></div>
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-size: 11.5px">Parada 3</p>
-<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.01em">Le llega solo a usted.</h3>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.01em">Le llega solo a usted</h3>
 <p style="margin: 0; color: var(--body)">Nombre, teléfono, dirección y el trabajo. Acéptelo o páselo en 24 horas y, si lo acepta, llame al cliente en un día hábil.</p>
 </div><div style="position: relative; display: flex; flex-direction: column; gap: 12px">
 <div style="width: 78px; height: 78px; border-radius: 22px; background: var(--surface); border: 1.5px solid var(--line-strong); display: flex; align-items: center; justify-content: center"><div style="{{mPro36.box}}" role="img" aria-label="Logotipo de Downstreet Pro"><sc-for list="{{mPro36.layers}}" as="l" hint-placeholder-count="3"><svg viewBox="0 0 100 100" style="{{l.svg}}" aria-hidden="true"><path d="{{l.d}}" style="{{l.st}}"></path></svg></sc-for></div></div>
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-size: 11.5px">Parada 4</p>
-<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.01em">Usted hace el trabajo. Nosotros damos seguimiento.</h3>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.01em">Usted hace el trabajo. Nosotros damos seguimiento</h3>
 <p style="margin: 0; color: var(--body)">Después del trabajo, hablamos con el cliente para confirmar que quedó contento.</p>
 </div>
 </div>
@@ -492,7 +492,7 @@ body{margin:0}
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px">
 <div style="display: flex; flex-direction: column; gap: 18px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted)"><span class="lane" aria-hidden="true"></span><span>Un cliente, de principio a fin</span></p>
-<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em">Vea cómo un cliente <span class="hl">se vuelve un trabajo pagado.</span></h2>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em">Vea cómo un cliente <span class="hl">se vuelve un trabajo pagado</span></h2>
 </div>
 <div style="display: flex; flex-direction: column; gap: 22px">
 <div class="stage-row" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px" role="group" aria-label="Etapas del cliente">
@@ -554,7 +554,7 @@ body{margin:0}
 <section style="padding: clamp(44px, 6vw, 84px) clamp(20px, 5vw, 64px) clamp(36px, 5vw, 64px)">
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted)"><span class="lane" aria-hidden="true"></span><span>Precios</span></p>
-<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(42px, 6vw, 78px); line-height: 0.96; letter-spacing: -0.035em">Paga después <span class="hl">de que le pagan.</span></h1>
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(42px, 6vw, 78px); line-height: 0.96; letter-spacing: -0.035em">Paga después <span class="hl">de que le pagan</span></h1>
 <p style="margin: 0; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: var(--body); max-width: 640px">El 20% de los primeros $10,000 que cobra en un trabajo, más el 10% de lo que pase de $10,000. Una sola fórmula para todos los oficios, y nada en los trabajos que no gana.</p>
 </div>
 </section>
@@ -643,7 +643,7 @@ body{margin:0}
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px">
 <div style="display: flex; flex-direction: column; gap: 18px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted)"><span class="lane" aria-hidden="true"></span><span>La letra chica, en palabras claras</span></p>
-<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em">Cuándo paga <span class="hl">y cuándo no.</span></h2>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em">Cuándo paga <span class="hl">y cuándo no</span></h2>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 16px">
 <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 10px"><p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-size: 11.5px">Qué cuenta como trabajo</p><p style="margin: 0; font-size: 18px; font-weight: 600">Un contrato firmado, el trabajo hecho y el cliente que ya pagó. Nada antes de eso.</p></div>
@@ -656,7 +656,7 @@ body{margin:0}
 <caption style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Downstreet Pro comparado con los mercados de clientes</caption>
 <thead><tr>
 <th scope="col" style="width: 26%; text-align: left; padding: 18px"></th>
-<th scope="col" style="width: 37%; text-align: left; padding: 18px; background: var(--col-hl); border-top: 4px solid #3B8CFF"><span style="display: inline-flex; align-items: center; gap: 10px"><div style="{{mPro24.box}}" role="img" aria-label="Logotipo de Downstreet Pro: una casa con puerta azul y un camino hacia la calle"><sc-for list="{{mPro24.layers}}" as="l" hint-placeholder-count="3"><svg viewBox="0 0 100 100" style="{{l.svg}}" aria-hidden="true"><path d="{{l.d}}" style="{{l.st}}"></path></svg></sc-for></div><span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 19px; line-height: 1; letter-spacing: -0.025em">Downstreet</span><span class="pro-tag">PRO</span></span></th>
+<th scope="col" style="width: 37%; text-align: left; padding: 18px; background: var(--col-hl); border-top: 4px solid #3B8CFF"><span style="display: inline-flex; align-items: center; gap: 10px"><div style="{{mPro24.box}}" role="img" aria-label="Logotipo de Downstreet Pro: una casa con puerta azul y un camino hacia la calle"><sc-for list="{{mPro24.layers}}" as="l" hint-placeholder-count="3"><svg viewBox="0 0 100 100" style="{{l.svg}}" aria-hidden="true"><path d="{{l.d}}" style="{{l.st}}"></path></svg></sc-for></div><span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 19px; line-height: 1; letter-spacing: -0.025em">Downstreet</span><span class="pro-tag">PARA PROS</span></span></th>
 <th scope="col" style="width: 37%; text-align: left; padding: 18px; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12px; letter-spacing: 0.14em; color: var(--muted)">MERCADOS DE CLIENTES</th>
 </tr></thead>
 <tbody><tr>
@@ -694,7 +694,7 @@ body{margin:0}
 <section style="padding: clamp(44px, 6vw, 84px) clamp(20px, 5vw, 64px) clamp(36px, 5vw, 64px)">
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted)"><span class="lane" aria-hidden="true"></span><span>Oficios</span></p>
-<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(42px, 6vw, 78px); line-height: 0.96; letter-spacing: -0.035em">Encuentre su oficio. <span class="hl">Vea cuánto pagaría.</span></h1>
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(42px, 6vw, 78px); line-height: 0.96; letter-spacing: -0.035em">Encuentre su oficio. <span class="hl">Vea cuánto pagaría</span></h1>
 <p style="margin: 0; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: var(--body); max-width: 640px">Toque el suyo para ver trabajos y comisiones de ejemplo. Todas las comisiones de ejemplo usan la misma fórmula.</p>
 </div>
 </section>
@@ -730,7 +730,7 @@ body{margin:0}
 <section style="padding: clamp(44px, 6vw, 84px) clamp(20px, 5vw, 64px) clamp(36px, 5vw, 64px)">
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted)"><span class="lane" aria-hidden="true"></span><span>Zonas</span></p>
-<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(42px, 6vw, 78px); line-height: 0.96; letter-spacing: -0.035em">Fort Worth y <span class="hl">ciudades cercanas.</span></h1>
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(42px, 6vw, 78px); line-height: 0.96; letter-spacing: -0.035em">Fort Worth y <span class="hl">ciudades cercanas</span></h1>
 <p style="margin: 0; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: var(--body); max-width: 640px">Trabajos cercanos significan menos tiempo manejando. Empezamos con las ciudades de esta página y agregamos más a medida que se unen pros.</p>
 </div>
 </section>
@@ -759,7 +759,7 @@ body{margin:0}
 </div>
 <div id="request" style="background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 24px">
 <sc-if value="{{req.sent}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.01em">Recibido.</h2><p style="margin: 0; color: var(--body)">Le avisamos cuando haya lugar para {{req.what}}.</p><button type="button" onClick="{{req.again}}" style="min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: transparent; color: var(--text); font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; white-space: nowrap; align-self: flex-start">Enviar otra</button></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.01em">Recibido</h2><p style="margin: 0; color: var(--body)">Le avisamos cuando haya lugar para {{req.what}}.</p><button type="button" onClick="{{req.again}}" style="min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: transparent; color: var(--text); font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; white-space: nowrap; align-self: flex-start">Enviar otra</button></div>
 </sc-if>
 <sc-if value="{{req.notSent}}" hint-placeholder-val="{{ true }}">
 <form onSubmit="{{req.submit}}" style="position: relative; display: flex; flex-direction: column; gap: 14px">
@@ -789,7 +789,7 @@ body{margin:0}
 <section style="padding: clamp(44px, 6vw, 84px) clamp(20px, 5vw, 64px) clamp(36px, 5vw, 64px)">
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted)"><span class="lane" aria-hidden="true"></span><span>Reglas del camino</span></p>
-<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(42px, 6vw, 78px); line-height: 0.96; letter-spacing: -0.035em">Reglas claras. <span class="hl">Sin letra chica.</span></h1>
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(42px, 6vw, 78px); line-height: 0.96; letter-spacing: -0.035em">Reglas claras. <span class="hl">Sin letra chica</span></h1>
 <p style="margin: 0; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: var(--body); max-width: 640px">Ocho términos, iguales para todos los pros, escritos en el acuerdo de socio.</p>
 </div>
 </section>
@@ -831,7 +831,7 @@ body{margin:0}
 <section class="reveal" style="background: var(--bg-2); padding: clamp(64px, 9vw, 116px) clamp(20px, 5vw, 64px)">
 <div style="max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted)"><span class="lane" aria-hidden="true"></span><span>Preguntas de los pros</span></p>
-<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em">Buenas preguntas.</h2>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em">Buenas preguntas</h2>
 <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 6px clamp(18px, 4vw, 36px)">
 <sc-for list="{{faqs}}" as="q" hint-placeholder-count="8">
 <div style="{{q.row}}">
@@ -849,7 +849,7 @@ body{margin:0}
 <section style="padding: clamp(44px, 6vw, 84px) clamp(20px, 5vw, 64px) clamp(36px, 5vw, 64px)">
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted)"><span class="lane" aria-hidden="true"></span><span>Recibir clientes</span></p>
-<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(42px, 6vw, 78px); line-height: 0.96; letter-spacing: -0.035em">Reciba trabajos <span class="hl">de su oficio.</span></h1>
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(42px, 6vw, 78px); line-height: 0.96; letter-spacing: -0.035em">Reciba trabajos <span class="hl">de su oficio</span></h1>
 <p style="margin: 0; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: var(--body); max-width: 640px">Cuatro pasos rápidos. Leemos cada solicitud y le llamamos para configurar sus oficios y su zona de servicio.</p>
 </div>
 </section>
@@ -859,7 +859,7 @@ body{margin:0}
 <sc-if value="{{ap.done}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 16px; padding: 12px 0">
 <div style="{{mPro56.box}}" role="img" aria-label="Logotipo de Downstreet Pro"><sc-for list="{{mPro56.layers}}" as="l" hint-placeholder-count="3"><svg viewBox="0 0 100 100" style="{{l.svg}}" aria-hidden="true"><path d="{{l.d}}" style="{{l.st}}"></path></svg></sc-for></div>
-<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em; font-size: clamp(34px, 4vw, 48px)">Ya está en la lista{{ap.firstComma}}.</h2>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em; font-size: clamp(34px, 4vw, 48px)">Ya está en la lista{{ap.firstComma}}</h2>
 <p style="margin: 0; font-size: 19px; color: var(--body); max-width: 560px">Le llamaremos{{ap.phoneOrYou}} para hablar de trabajos de {{ap.tradeLower}} en {{ap.zipOrArea}}, repasar sus ciudades y tamaños de trabajo y explicarle el acuerdo.</p>
 <div style="display: flex; gap: 12px; flex-wrap: wrap"><button type="button" onClick="{{goPricing}}" style="min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: transparent; color: var(--text); font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; white-space: nowrap">Haga las cuentas</button><button type="button" onClick="{{goPortal}}" style="min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border-radius: 8px; border: none; background: #3B8CFF; color: #1E2226; font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; white-space: nowrap">Vea el portal de pros <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><path d="M5 12 H18 M13 7 L18 12 L13 17"/></svg></button></div>
 </div>
@@ -952,7 +952,7 @@ body{margin:0}
 </div>
 <aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
 <div style="background: #1A1E22; color: #F5F3EE; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
-<span style="display: inline-flex; align-items: center; gap: 10px"><div style="{{mProDark28.box}}" role="img" aria-label="Logotipo de Downstreet Pro: una casa con puerta azul y un camino hacia la calle"><sc-for list="{{mProDark28.layers}}" as="l" hint-placeholder-count="3"><svg viewBox="0 0 100 100" style="{{l.svg}}" aria-hidden="true"><path d="{{l.d}}" style="{{l.st}}"></path></svg></sc-for></div><span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 20px; line-height: 1; letter-spacing: -0.025em">Downstreet</span><span class="pro-tag">PRO</span></span>
+<span style="display: inline-flex; align-items: center; gap: 10px"><div style="{{mProDark28.box}}" role="img" aria-label="Logotipo de Downstreet Pro: una casa con puerta azul y un camino hacia la calle"><sc-for list="{{mProDark28.layers}}" as="l" hint-placeholder-count="3"><svg viewBox="0 0 100 100" style="{{l.svg}}" aria-hidden="true"><path d="{{l.d}}" style="{{l.st}}"></path></svg></sc-for></div><span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 20px; line-height: 1; letter-spacing: -0.025em">Downstreet</span><span class="pro-tag">PARA PROS</span></span>
 <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; font-size: 15.5px">
 <li style="display: flex; gap: 10px"><span style="color: #3B8CFF"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><path d="M5 12.5 l4.5 4.5 L19 7.5"/></svg></span>Clientes verificados, no listas de nombres</li>
 <li style="display: flex; gap: 10px"><span style="color: #3B8CFF"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><path d="M5 12.5 l4.5 4.5 L19 7.5"/></svg></span>Un pro por trabajo</li>
@@ -969,7 +969,7 @@ body{margin:0}
 <section style="padding: clamp(44px, 6vw, 84px) clamp(20px, 5vw, 64px) clamp(36px, 5vw, 64px)">
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted)"><span class="lane" aria-hidden="true"></span><span>Reportar un trabajo</span></p>
-<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(42px, 6vw, 78px); line-height: 0.96; letter-spacing: -0.035em">Cuéntenos cómo <span class="hl">le fue.</span></h1>
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(42px, 6vw, 78px); line-height: 0.96; letter-spacing: -0.035em">Cuéntenos cómo <span class="hl">le fue</span></h1>
 <p style="margin: 0; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: var(--body); max-width: 640px">Agendado, cotizado, ganado, perdido o no se presentó. Toma unos 30 segundos y mantiene sus clientes llegando.</p>
 </div>
 </section>
@@ -977,7 +977,7 @@ body{margin:0}
 <div style="max-width: 760px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: clamp(20px, 3.4vw, 36px)">
 <sc-if value="{{rp.done}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 14px">
-<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em; font-size: clamp(32px, 4vw, 44px)">Gracias. Registrado.</h2>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em; font-size: clamp(32px, 4vw, 44px)">Gracias. Registrado</h2>
 <p style="margin: 0; font-size: 19px; color: var(--body)">{{rp.doneText}}</p>
 <div style="display: flex; gap: 12px; flex-wrap: wrap"><button type="button" onClick="{{rp.again}}" style="min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: transparent; color: var(--text); font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; white-space: nowrap">Reportar otro</button><button type="button" onClick="{{goPortal}}" style="min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border-radius: 8px; border: none; background: #3B8CFF; color: #1E2226; font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; white-space: nowrap">Volver al portal <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><path d="M5 12 H18 M13 7 L18 12 L13 17"/></svg></button></div>
 </div>
@@ -1025,7 +1025,7 @@ body{margin:0}
 <section style="padding: clamp(44px, 6vw, 84px) clamp(20px, 5vw, 64px) clamp(36px, 5vw, 64px)">
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted)"><span class="lane" aria-hidden="true"></span><span>Portal de pros <span class="sep">·</span> <span style="color: var(--accent-text)">vista previa con datos de ejemplo</span></span></p>
-<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(42px, 6vw, 78px); line-height: 0.96; letter-spacing: -0.035em">Sus clientes, <span class="hl">en un solo lugar.</span></h1>
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(42px, 6vw, 78px); line-height: 0.96; letter-spacing: -0.035em">Sus clientes, <span class="hl">en un solo lugar</span></h1>
 <p style="margin: 0; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: var(--body); max-width: 640px">Cada solicitud que le mandamos, cómo va y lo que debe en los trabajos que ya le pagaron.</p>
 </div>
 </section>
@@ -1064,7 +1064,7 @@ body{margin:0}
 <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 48px; align-items: center">
 <div style="display: flex; flex-direction: column; gap: 22px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); color: #3B8CFF"><span class="lane" aria-hidden="true"></span><span>Downstreet Pro</span></p>
-<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em">Su próximo trabajo está <span style="color: #3B8CFF">a la vuelta de la esquina.</span></h2>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em">Su próximo trabajo está <span style="color: #3B8CFF">a la vuelta de la esquina</span></h2>
 <p style="margin: 0; font-size: 19px; line-height: 1.5; color: #C9C6BE; max-width: 520px">Díganos su oficio y su zona. Si encaja, lo damos de alta y empezamos a mandarle trabajos.</p>
 <div style="display: flex; flex-direction: column; gap: 12px">
 <label style="display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; color: var(--text); color: #F5F3EE">¿Trabaja en nuestra zona? Escriba el código postal de su negocio
@@ -1091,7 +1091,7 @@ body{margin:0}
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px">
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 32px">
 <div style="display: flex; flex-direction: column; gap: 14px; grid-column: span 1">
-<span style="display: inline-flex; align-items: center; gap: 10px"><div style="{{mPro32.box}}" role="img" aria-label="Logotipo de Downstreet Pro: una casa con puerta azul y un camino hacia la calle"><sc-for list="{{mPro32.layers}}" as="l" hint-placeholder-count="3"><svg viewBox="0 0 100 100" style="{{l.svg}}" aria-hidden="true"><path d="{{l.d}}" style="{{l.st}}"></path></svg></sc-for></div><span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 21px; line-height: 1; letter-spacing: -0.025em">Downstreet</span><span class="pro-tag">PRO</span></span>
+<span style="display: inline-flex; align-items: center; gap: 10px"><div style="{{mPro32.box}}" role="img" aria-label="Logotipo de Downstreet Pro: una casa con puerta azul y un camino hacia la calle"><sc-for list="{{mPro32.layers}}" as="l" hint-placeholder-count="3"><svg viewBox="0 0 100 100" style="{{l.svg}}" aria-hidden="true"><path d="{{l.d}}" style="{{l.st}}"></path></svg></sc-for></div><span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 21px; line-height: 1; letter-spacing: -0.025em">Downstreet</span><span class="pro-tag">PARA PROS</span></span>
 <p style="margin: 0; color: var(--body); max-width: 300px">Trabajos verificados de dueños de casa cerca de usted, para pros de Fort Worth y sus alrededores. Usted paga después de que le pagan.</p>
 <p style="margin: 0; font-weight: 600">[PHONE]<br>[EMAIL]</p>
 </div>
