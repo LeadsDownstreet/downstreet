@@ -63,7 +63,7 @@ a{color:#1E2226}
 <svg viewBox="0 0 100 100" style="{{l.svg}}" aria-hidden="true"><path d="{{l.d}}" style="{{l.st}}"></path></svg>
 </sc-for>
 </div>
-<span class="brand-word" style="font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 27px; line-height: 1; letter-spacing: -0.025em">Downstreet</span>
+<span class="brand-word" style="font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 27px; line-height: 1; letter-spacing: -0.01em">Downstreet</span>
 </a>
 <div class="tabs">
 <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
@@ -81,14 +81,14 @@ a{color:#1E2226}
 <section id="top" data-sticky-hide style="padding: clamp(40px, 7vw, 88px) clamp(20px, 5vw, 64px) clamp(48px, 7vw, 88px)">
 <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: clamp(36px, 5vw, 64px); align-items: start">
 <div class="rise" style="display: flex; flex-direction: column; gap: 22px">
-<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.14em; color: var(--muted)">PROFESIONALES PARA EL HOGAR · FORT WORTH Y ALREDEDORES</div>
-<h1 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: clamp(44px, 6.2vw, 80px); line-height: 1.04; letter-spacing: -0.03em">¿Necesita un profesional? Hay uno <span class="hl">a la vuelta de la esquina</span></h1>
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--muted)">Profesionales para el hogar · Fort Worth y alrededores</div>
+<h1 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: clamp(44px, 6.2vw, 80px); line-height: 1.04; letter-spacing: -0.01em">¿Necesita un profesional? Hay uno <span class="hl">a la vuelta de la esquina</span></h1>
 <p class="tw-line" aria-hidden="true">Le ayudamos con <span class="tw hl" data-keep="1" data-type-words="su techo|una cerca nueva|pintura|las canaletas|luces de Navidad|su cocina|tablaroca">su techo</span></p>
 <p style="margin: 0; max-width: 520px; font-size: 20px; color: var(--body)">Díganos qué necesita. Le llamamos para hablar del trabajo y luego le conectamos con un profesional local.</p>
 <p style="margin: 0; font-weight: 600; color: var(--body)">Gratis para dueños de casa · Sin obligación de contratar</p>
 </div>
 
-<div class="rise rise2" id="get" style="background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: clamp(22px, 3.4vw, 36px); box-shadow: 0 18px 40px -28px rgba(30,34,38,0.45)">
+<div class="rise rise2" id="get" style="background: var(--surface); border-radius: 12px; padding: clamp(22px, 3.4vw, 36px); box-shadow: 0 18px 40px -28px rgba(30,34,38,0.45)">
 <sc-if value="{{sent}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 14px; min-height: 520px; justify-content: center">
 <div style="{{m56.box}}" role="img" aria-label="Logotipo de Downstreet">
@@ -96,7 +96,7 @@ a{color:#1E2226}
 <svg viewBox="0 0 100 100" style="{{l.svg}}" aria-hidden="true"><path d="{{l.d}}" style="{{l.st}}"></path></svg>
 </sc-for>
 </div>
-<div style="font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 34px; line-height: 1.05; letter-spacing: -0.02em">{{thanksTitle}}</div>
+<div style="font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 34px; line-height: 1.05; letter-spacing: -0.01em">{{thanksTitle}}</div>
 <p style="margin: 0; color: var(--body)">{{thanksBody}}</p>
 <button type="button" onClick="{{reset}}" style="align-self: flex-start; min-height: 44px; margin-top: 6px; background: none; border: 2px solid var(--text); border-radius: 8px; padding: 10px 22px; font: inherit; font-weight: 600; color: var(--text); cursor: pointer">Enviar otra solicitud</button>
 </div>
@@ -105,7 +105,7 @@ a{color:#1E2226}
 <form onSubmit="{{submit}}" style="position: relative; display: flex; flex-direction: column; gap: 14px">
 <input type="text" name="ds_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px">
-<h2 id="form-title" tabindex="-1" style="margin: 0; outline: none; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.1; letter-spacing: -0.02em">{{formTitle}}</h2>
+<h2 id="form-title" tabindex="-1" style="margin: 0; outline: none; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.1; letter-spacing: -0.01em">{{formTitle}}</h2>
 <span style="font-size: 13px; font-weight: 600; color: var(--muted)">{{stepLabel}}</span>
 </div>
 <input type="hidden" name="service" value="{{tradeVal}}">
@@ -139,7 +139,7 @@ a{color:#1E2226}
 <div style="display: flex; flex-direction: column; gap: 16px; max-height: 360px; overflow-y: auto; padding: 2px 4px 2px 2px">
 <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
 <div style="display: flex; flex-direction: column; gap: 8px">
-<span style="font-size: 13px; font-weight: 700; letter-spacing: 0.1em; color: var(--text)">{{g.name}}</span>
+<span style="font-size: 13px; font-weight: 700; letter-spacing: 0; color: var(--text)">{{g.name}}</span>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
 <sc-for list="{{g.items}}" as="c" hint-placeholder-count="10">
 <button type="button" class="chip" onClick="{{c.choose}}" aria-pressed="{{c.pressed}}" style="{{c.small}}">{{c.label}}</button>
@@ -183,9 +183,9 @@ a{color:#1E2226}
 </div>
 </section>
 
-<section class="reveal" style="background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: clamp(48px, 7vw, 80px) clamp(20px, 5vw, 64px)">
+<section class="reveal" style="background: var(--surface); padding: clamp(48px, 7vw, 80px) clamp(20px, 5vw, 64px)">
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px">
-<h2 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.05; letter-spacing: -0.02em">Cómo funciona</h2>
+<h2 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.05; letter-spacing: -0.01em">Cómo funciona</h2>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 28px 40px">
 <sc-for list="{{stepsShort}}" as="s" hint-placeholder-count="3">
 <div style="display: flex; gap: 16px; align-items: flex-start">
@@ -217,19 +217,17 @@ a{color:#1E2226}
 <section style="padding: clamp(56px, 8vw, 104px) clamp(20px, 5vw, 64px)">
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 44px">
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 760px">
-<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.14em; color: var(--muted)">CÓMO FUNCIONA</div>
-<h1 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: clamp(38px, 5.4vw, 64px); line-height: 1; letter-spacing: -0.025em">Usted da el primer paso.<br><span class="hl">Nosotros hacemos el resto</span></h1>
+<h1 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: clamp(38px, 5.4vw, 64px); line-height: 1; letter-spacing: -0.01em">Usted da el primer paso<br>y <span class="hl">nosotros hacemos el resto</span></h1>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px">
 <sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
-<div style="background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 30px; display: flex; flex-direction: column; gap: 14px">
+<div style="background: var(--surface); border-radius: 12px; padding: 30px; display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
 <div style="{{s.icon64.box}}" role="img" aria-label="{{s.alt}}">
 <sc-for list="{{s.icon64.layers}}" as="l" hint-placeholder-count="4">
 <svg viewBox="0 0 100 100" style="{{l.svg}}" aria-hidden="true"><path d="{{l.d}}" style="{{l.st}}"></path></svg>
 </sc-for>
 </div>
-<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.14em; color: var(--muted)">PASO {{s.n}}</div>
 </div>
 <h3 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.1">{{s.title}}</h3>
 <p style="margin: 0; color: var(--body)">{{s.body}}</p>
@@ -237,14 +235,14 @@ a{color:#1E2226}
 </sc-for>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px">
-<div style="background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 30px; display: flex; flex-direction: column; gap: 8px">
-<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.14em; color: var(--muted)">LO QUE NOS PAGA</div>
-<div style="font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 72px; line-height: 1; letter-spacing: -0.03em">$0</div>
+<div style="background: var(--surface); border-radius: 12px; padding: 30px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--muted)">Lo que nos paga</div>
+<div style="font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 72px; line-height: 1; letter-spacing: -0.01em">$0</div>
 <p style="margin: 0; color: var(--body)">Las solicitudes son gratis. Downstreet nunca les cobra a los dueños de casa.</p>
 </div>
-<div style="background: var(--band); color: #F5F3EE; border-radius: 22px; padding: 30px; display: flex; flex-direction: column; gap: 8px">
-<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.14em; color: #F5C400">CÓMO NOS PAGAN</div>
-<div style="font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.1; letter-spacing: -0.02em">El profesional paga una comisión, solo si usted lo contrata</div>
+<div style="background: var(--band); color: #F5F3EE; border-radius: 12px; padding: 30px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0; color: #F5C400">Cómo nos pagan</div>
+<div style="font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.1; letter-spacing: -0.01em">El profesional paga una comisión, solo si usted lo contrata</div>
 <p style="margin: 0; color: #CFCCC4">Así es gratis para usted, y por eso solo enviamos profesionales que vale la pena contratar.</p>
 </div>
 </div>
@@ -257,15 +255,14 @@ a{color:#1E2226}
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px">
 <div style="display: flex; flex-direction: column; gap: 14px">
-<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.14em; color: var(--muted)">SERVICIOS</div>
-<h1 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: clamp(38px, 5.4vw, 64px); line-height: 1; letter-spacing: -0.025em">Encuentre su trabajo</h1>
+<h1 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: clamp(38px, 5.4vw, 64px); line-height: 1; letter-spacing: -0.01em">Encuentre su trabajo</h1>
 </div>
 <p style="margin: 0; max-width: 400px; color: var(--body)">Toque uno para empezar una solicitud. ¿No ve el suyo? Elija «Otro».</p>
 </div>
 <div style="display: flex; flex-direction: column; gap: 30px">
 <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
 <div style="display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px"><h3 style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; color: var(--text)">{{g.name}}</h3><span style="font-size: 15px; color: var(--muted)">{{g.desc}}</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px"><h3 style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0; color: var(--text)">{{g.name}}</h3><span style="font-size: 15px; color: var(--muted)">{{g.desc}}</span></div>
 <div style="display: flex; flex-wrap: wrap; gap: 10px">
 <sc-for list="{{g.items}}" as="c" hint-placeholder-count="12">
 <button type="button" class="chip" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="{{c.style}}">{{c.label}}</button>
@@ -285,10 +282,10 @@ a{color:#1E2226}
 <section style="padding: clamp(56px, 8vw, 104px) clamp(20px, 5vw, 64px)">
 <div style="max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px">
 <div style="display: flex; flex-direction: column; gap: 14px">
-<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.14em; color: var(--muted)">Preguntas</div>
-<h1 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: clamp(38px, 5.4vw, 64px); line-height: 1; letter-spacing: -0.025em">Buenas preguntas</h1>
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--muted)">Preguntas</div>
+<h1 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: clamp(38px, 5.4vw, 64px); line-height: 1; letter-spacing: -0.01em">Buenas preguntas</h1>
 </div>
-<div style="background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 6px clamp(20px, 4vw, 40px)">
+<div style="background: var(--surface); border-radius: 12px; padding: 6px clamp(20px, 4vw, 40px)">
 <sc-for list="{{faqs}}" as="f" hint-placeholder-count="6">
 <div style="{{f.row}}">
 <button type="button" onClick="{{f.toggle}}" aria-expanded="{{f.expanded}}" style="width: 100%; min-height: 64px; display: flex; justify-content: space-between; align-items: center; gap: 16px; background: none; border: none; padding: 18px 0; font: inherit; font-weight: 600; font-size: 19px; color: var(--text); text-align: left; cursor: pointer">
@@ -305,13 +302,13 @@ a{color:#1E2226}
 
 <sc-if value="{{showBand}}" hint-placeholder-val="{{ true }}">
 <section class="reveal" data-sticky-hide style="padding: 0 clamp(20px, 5vw, 64px) clamp(48px, 7vw, 80px)">
-<div class="on-dark" style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; background: var(--band); color: #F5F3EE; border-radius: 24px; padding: clamp(24px, 4vw, 40px); display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px">
+<div class="on-dark" style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; background: var(--band); color: #F5F3EE; border-radius: 12px; padding: clamp(24px, 4vw, 40px); display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px">
 <div style="{{mBand.box}}" role="img" aria-label="Logotipo de Downstreet">
 <sc-for list="{{mBand.layers}}" as="l" hint-placeholder-count="3">
 <svg viewBox="0 0 100 100" style="{{l.svg}}" aria-hidden="true"><path d="{{l.d}}" style="{{l.st}}"></path></svg>
 </sc-for>
 </div>
-<h2 style="flex: 1 1 280px; margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: clamp(26px, 3.4vw, 36px); line-height: 1.08; letter-spacing: -0.02em">El profesional indicado está más cerca de lo que cree</h2>
+<h2 style="flex: 1 1 280px; margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: clamp(26px, 3.4vw, 36px); line-height: 1.08; letter-spacing: -0.01em">El profesional indicado está más cerca de lo que cree</h2>
 <button type="button" class="btn-yellow" onClick="{{goForm}}" style="min-height: 54px; display: inline-flex; align-items: center; gap: 10px; background: #F5C400; color: #1E2226; border: none; border-radius: 8px; padding: 14px 28px; font: inherit; font-weight: 700; font-size: 18px; cursor: pointer"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="flex: none"><path d="M7 22 V13 C7 9.5 9.5 7 13 7 H15" style="fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: butt"></path><path d="M14 2 L21.5 7 L14 12 Z" style="fill: currentColor"></path></svg>Pedir un pro</button>
 </div>
 </section>
@@ -374,9 +371,9 @@ function mkL(L, theme, px) {
 }
 // Each job: n = name shown, g = group, s = words an ad link can use (?job=fence), w = extra words the search box knows.
 var JOB_GROUPS = [
-  {name:'AFUERA', desc:'El techo, el jardín y el exterior de la casa.'},
-  {name:'ADENTRO', desc:'Cuartos, pisos, paredes y aparatos.'},
-  {name:'REMODELACIONES', desc:'Proyectos más grandes que cambian o agregan un cuarto.'}
+  {name:'Afuera', desc:'El techo, el jardín y el exterior de la casa.'},
+  {name:'Adentro', desc:'Cuartos, pisos, paredes y aparatos.'},
+  {name:'Remodelaciones', desc:'Proyectos más grandes que cambian o agregan un cuarto.'}
 ];
 var JOBS = [
   {n:'Luces de Navidad', g:0, s:'lights|christmas-lights', w:'luces navideñas navidad decoración christmas lights christmas lights'},

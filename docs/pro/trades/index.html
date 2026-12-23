@@ -36,21 +36,21 @@ body{margin:0}
 .ds button,.ds a,.ds input,.ds select{-webkit-tap-highlight-color:transparent}
 .ds button:focus-visible,.ds a:focus-visible,.ds input:focus-visible,.ds select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .ds input:focus,.ds select:focus{border-color:var(--text)}
-.ds ::placeholder{color:var(--muted);opacity:.7}
+.ds ::placeholder{color:var(--muted);opacity:1}
 .ds .sep{margin-right:0.2em}
 .ds .hl{color:#3B8CFF}
 .ds.light .hl{color:inherit;background:linear-gradient(transparent 62%,#3B8CFF 62%,#3B8CFF 93%,transparent 93%);padding:0 .04em}
 .ds .lane{display:inline-block;width:24px;height:4px;flex:none;background:repeating-linear-gradient(90deg,#3B8CFF 0 8px,transparent 8px 13px)}
-.ds .pro-tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;background:#3B8CFF;color:#1E2226;font-family:Epilogue,system-ui,sans-serif;font-weight:800;font-size:12px;letter-spacing:.12em;line-height:1;flex:none}
+.ds .pro-tag{display:inline-flex;align-items:center;color:inherit;font-family:Epilogue,system-ui,sans-serif;font-weight:500;font-size:17px;line-height:1;flex:none;white-space:nowrap}
 .ds .btn-y:hover{background:#62A4FF}
 .ds .btn-o:hover{border-color:var(--text)}
 .ds .icon-btn{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;padding:0}
 .ds .icon-btn:hover{border-color:var(--text)}
-.ds .blade{display:inline-flex;align-items:center;min-height:46px;box-sizing:border-box;padding:10px 18px;border:none;border-radius:8px;background:var(--blade);color:#F5F3EE;font-family:Overpass,Epilogue,sans-serif;font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:inset 0 0 0 4px var(--blade),inset 0 0 0 5.5px rgba(245,243,238,.75)}
-.ds .blade:hover{box-shadow:inset 0 0 0 4px var(--blade),inset 0 0 0 5.5px #3B8CFF}
-.ds .blade.on{background:#3B8CFF;color:#1E2226;box-shadow:inset 0 0 0 4px #3B8CFF,inset 0 0 0 5.5px #1E2226}
+.ds .blade{display:inline-flex;align-items:center;min-height:46px;box-sizing:border-box;padding:10px 18px;border:none;border-radius:8px;background:var(--blade);color:#F5F3EE;font-family: 'Epilogue', sans-serif;font-weight:800;font-size:14px;letter-spacing: 0;cursor:pointer;box-shadow:none}
+.ds .blade:hover{box-shadow:inset 0 0 0 2px #3B8CFF}
+.ds .blade.on{background:#3B8CFF;color:#1E2226;box-shadow:none}
 .ds .blade-sm{min-height:30px;padding:5px 12px;font-size:12px;cursor:default}
-.ds .route-line{position:absolute;left:39px;right:calc(25% - 60px);top:37px;height:4px;background:repeating-linear-gradient(90deg,#3B8CFF 0 16px,transparent 16px 28px);opacity:.9}
+.ds .route-line{position:absolute;left:39px;right:calc(25% - 60px);top:37px;height:4px;background:repeating-linear-gradient(90deg,#3B8CFF 0 16px,transparent 16px 28px)}
 .ds .range{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:999px;background:var(--surface-2);outline-offset:6px;margin:6px 0}
 .ds .range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;border-radius:50%;background:#3B8CFF;border:3px solid #1E2226;cursor:pointer}
 .ds .range::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#3B8CFF;border:3px solid #1E2226;cursor:pointer}
@@ -73,8 +73,8 @@ body{margin:0}
 @media (max-width: 520px){.ds .theme-btn{display:none !important}.ds .menu-theme{display:block}.ds header nav{gap:10px !important}}
 @media (max-width: 360px){.ds header .brand-word{font-size:21px !important}}
 @media (max-width: 1100px){.ds .route-line{display:none}}
-@media (max-width: 700px){.ds .hm-card{position:static !important;width:auto !important;margin:12px;border-radius:16px}.ds .hm-label{top:12px;bottom:auto !important}.ds .hide-sm{display:none !important}.ds .stage-row{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
-@media (max-width: 440px){.ds .hide-xs{display:none !important}.ds .pro-tag{height:18px;padding:0 5px;font-size:10px}}
+@media (max-width: 700px){.ds .hm-card{position:static !important;width:auto !important;margin:12px;border-radius: 12px}.ds .hm-label{top:12px;bottom:auto !important}.ds .hide-sm{display:none !important}.ds .stage-row{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
+@media (max-width: 440px){.ds .hide-xs{display:none !important}.ds .pro-tag{font-size:15px}}
 .lang-short{display:none}.lang-link:hover{border-color:var(--text) !important}
 .ds .tw-line{margin:0;font-weight:700;font-size:clamp(17px,1.7vw,22px);line-height:1.45;min-height:1.45em;white-space:nowrap;overflow:hidden}
 .ds .tw::after{content:"";display:inline-block;width:3px;height:1em;margin-left:3px;vertical-align:-0.14em;background:currentColor;border-radius:1px}
@@ -82,15 +82,15 @@ body{margin:0}
 @keyframes ds-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: no-preference){.ds .tw::after{animation:ds-blink 1.1s steps(1) infinite}.ds .rise{animation:ds-rise .6s cubic-bezier(.2,.7,.2,1) both}.ds .rise2{animation-delay:.12s}}
 @media (prefers-reduced-motion: no-preference){@supports (animation-timeline: view()){.ds .reveal{animation:ds-rise linear both;animation-timeline:view();animation-range:entry 0% entry 35%}}}
-.ds .pill-link{transition:border-color .15s,background-color .15s,transform .15s}
-.ds .pill-link:hover{border-color:var(--accent-text) !important;transform:translateY(-1px)}
+.ds .pill-link{transition:text-decoration-color .15s}
+.ds .pill-link:hover{text-decoration-color:currentColor !important}
 .ds #go-pricing,.ds #go-rules,.ds #go-calculator{scroll-margin-top:96px}
-@media (max-width: 640px){.ds header .brand-word{font-size:21px !important}.ds header .pro-tag{height:18px;padding:0 5px;font-size:10px}.ds header .btn-y{padding:10px 12px !important;font-size:14px !important}}@media (max-width: 350px){.ds header .brand-word{font-size:18px !important}.ds header nav{gap:8px !important}.ds header a[href="#top"] > span{gap:6px !important}.ds header .pro-tag{letter-spacing:.06em;padding:0 4px}}.ds .sticky-cta{display:none}@media (max-width: 719px){.ds .sticky-cta{display:block;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom, 0px));z-index:60;transform:translateY(160%);opacity:0;pointer-events:none;transition:transform .25s ease,opacity .25s ease}html.ds-cta-on .ds .sticky-cta{transform:none;opacity:1;pointer-events:auto}.ds footer{padding-bottom:96px !important}}@media (prefers-reduced-motion: reduce){.ds .sticky-cta{transition:none}}.ds .sticky-btn{width:100%;min-height:52px;border:none;border-radius:10px;font:inherit;font-weight:700;font-size:17px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.28);background:#3B8CFF;color:#1E2226}.ds .sticky-btn:focus-visible{outline:3px solid currentColor;outline-offset:2px}</style>
+@media (max-width: 640px){.ds header .brand-word{font-size:21px !important}.ds header .pro-tag{font-size:15px}.ds header .btn-y{padding:10px 12px !important;font-size:14px !important}}@media (max-width: 350px){.ds header .brand-word{font-size:18px !important}.ds header nav{gap:8px !important}.ds header a[href="#top"] > span{gap:6px !important}.ds header .pro-tag{font-size:14px}}.ds .sticky-cta{display:none}@media (max-width: 719px){.ds .sticky-cta{display:block;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom, 0px));z-index:60;transform:translateY(160%);opacity:0;pointer-events:none;transition:transform .25s ease,opacity .25s ease}html.ds-cta-on .ds .sticky-cta{transform:none;opacity:1;pointer-events:auto}.ds footer{padding-bottom:96px !important}}@media (prefers-reduced-motion: reduce){.ds .sticky-cta{transition:none}}.ds .sticky-btn{width:100%;min-height:52px;border:none;border-radius:10px;font:inherit;font-weight:700;font-size:17px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.28);background:#3B8CFF;color:#1E2226}.ds .sticky-btn:focus-visible{outline:3px solid currentColor;outline-offset:2px}</style>
 <style>#app:empty{min-height:100vh}</style>
 </head>
 <body>
 <div id="app">
-<div class="ds dark" style="--bg: #111417; --bg-2: #15191C; --surface: #1A1E22; --surface-2: #22272C; --line: #2A3036; --line-strong: #454C53; --text: #F5F3EE; --body: #C9C6BE; --muted: #A39F94; --accent-text: #3B8CFF; --focus: #3B8CFF; --col-hl: rgba(59,140,255,0.06); --blade: #2A3036; --input-bg: #111417; --field-line: #454C53; background: var(--bg); color: var(--text); font-family: Epilogue, system-ui, sans-serif; font-size: 17px; line-height: 1.55; min-height: 100vh">
+<div class="ds dark" style="--bg: #111417; --bg-2: #15191C; --surface: #1A1E22; --surface-2: #22272C; --line: #2A3036; --line-strong: #454C53; --text: #F5F3EE; --body: #C9C6BE; --muted: #A39F94; --accent-text: #3B8CFF; --focus: #3B8CFF; --col-hl: #EAEDEF; --blade: #2A3036; --input-bg: #111417; --field-line: #454C53; background: var(--bg); color: var(--text); font-family: Epilogue, system-ui, sans-serif; font-size: 17px; line-height: 1.55; min-height: 100vh">
 
 <div style="background: #3B8CFF; color: #1E2226; padding: 8px clamp(20px, 5vw, 64px)">
 <div style="max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: center; gap: 8px 16px; flex-wrap: wrap; font-weight: 600; font-size: 15px; position: relative; padding-right: 40px">
@@ -102,7 +102,7 @@ body{margin:0}
 
 <header style="position: sticky; top: 0; z-index: 50; padding: 14px clamp(20px, 5vw, 64px); border-bottom: 1px solid var(--line); background: var(--bg)">
 <nav style="max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 14px" aria-label="Main">
-<a href="#top" style="display: inline-flex; align-items: center; text-decoration: none; color: var(--text); flex: none" aria-label="Downstreet Pro home"><span style="display: inline-flex; align-items: center; gap: 10px"><div style="position: relative; width: 38px; height: 38px; flex: none" role="img" aria-label="Downstreet Pro logo: a house with a blue door and a path to the street"><svg viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible" aria-hidden="true"><path d="M50 6 L89 36 V72 H11 V36 Z" style="fill: #F5F3EE; stroke: #F5F3EE; stroke-width: 6px; stroke-linecap: round; stroke-linejoin: round"></path></svg><svg viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible" aria-hidden="true"><path d="M40 42 H60 V72 H40 Z" style="fill: #3B8CFF; stroke: none; stroke-width: 0px; stroke-linecap: round; stroke-linejoin: round"></path></svg><svg viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible" aria-hidden="true"><path d="M42 79 H58 L68 98 H32 Z" style="fill: #3B8CFF; stroke: none; stroke-width: 0px; stroke-linecap: round; stroke-linejoin: round"></path></svg></div><span class="brand-word" style="font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 25px; line-height: 1; letter-spacing: -0.025em">Downstreet</span><span class="pro-tag">FOR PROS</span></span></a>
+<a href="#top" style="display: inline-flex; align-items: center; text-decoration: none; color: var(--text); flex: none" aria-label="Downstreet Pro home"><span style="display: inline-flex; align-items: center; gap: 10px"><div style="position: relative; width: 38px; height: 38px; flex: none" role="img" aria-label="Downstreet Pro logo: a house with a blue door and a path to the street"><svg viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible" aria-hidden="true"><path d="M50 6 L89 36 V72 H11 V36 Z" style="fill: #F5F3EE; stroke: #F5F3EE; stroke-width: 6px; stroke-linecap: round; stroke-linejoin: round"></path></svg><svg viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible" aria-hidden="true"><path d="M40 42 H60 V72 H40 Z" style="fill: #3B8CFF; stroke: none; stroke-width: 0px; stroke-linecap: round; stroke-linejoin: round"></path></svg><svg viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible" aria-hidden="true"><path d="M42 79 H58 L68 98 H32 Z" style="fill: #3B8CFF; stroke: none; stroke-width: 0px; stroke-linecap: round; stroke-linejoin: round"></path></svg></div><span class="brand-word" style="font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 25px; line-height: 1; letter-spacing: -0.01em">Downstreet</span><span class="pro-tag">For Pros</span></span></a>
 <div class="nav-links" style="display: flex; align-items: center; gap: 2px; margin-left: 14px">
 <button type="button" style="min-height: 44px; padding: 10px 13px; border: none; border-radius: 8px; font: inherit; font-size: 15px; white-space: nowrap; cursor: pointer; background: transparent; color: var(--body); font-weight: 500">How it works</button><button type="button" style="min-height: 44px; padding: 10px 13px; border: none; border-radius: 8px; font: inherit; font-size: 15px; white-space: nowrap; cursor: pointer; background: transparent; color: var(--body); font-weight: 500">Pricing</button><button type="button" aria-current="page" style="min-height: 44px; padding: 10px 13px; border: none; border-radius: 8px; font: inherit; font-size: 15px; white-space: nowrap; cursor: pointer; background: var(--surface-2); color: var(--text); font-weight: 700">Trades</button><button type="button" style="min-height: 44px; padding: 10px 13px; border: none; border-radius: 8px; font: inherit; font-size: 15px; white-space: nowrap; cursor: pointer; background: transparent; color: var(--body); font-weight: 500">Areas</button><button type="button" style="min-height: 44px; padding: 10px 13px; border: none; border-radius: 8px; font: inherit; font-size: 15px; white-space: nowrap; cursor: pointer; background: transparent; color: var(--body); font-weight: 500">Rules of the road</button>
 </div>
@@ -124,17 +124,16 @@ body{margin:0}
 
 <section style="padding: clamp(44px, 6vw, 84px) clamp(20px, 5vw, 64px) clamp(36px, 5vw, 64px)">
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px">
-<p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Epilogue, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted)"><span class="lane" aria-hidden="true"></span><span>Trades</span></p>
-<h1 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: clamp(42px, 6vw, 78px); line-height: 1.04; letter-spacing: -0.035em">Find your trade. <span class="hl">See what you’d pay</span></h1>
+<h1 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: clamp(42px, 6vw, 78px); line-height: 1.04; letter-spacing: -0.01em">Find your trade <span class="hl">and see what you’d pay</span></h1>
 <p style="margin: 0; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: var(--body); max-width: 640px">Tap yours to see example jobs and fees. Every example fee below uses the same formula.</p>
 </div>
 </section>
 <section class="reveal" style="padding: 0 clamp(20px, 5vw, 64px) clamp(56px, 8vw, 100px)">
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 34px">
 
-<div style="display: flex; flex-direction: column; gap: 14px; padding-top: 22px; border-top: 1px solid var(--line)">
+<div style="display: flex; flex-direction: column; gap: 14px; padding-top: 22px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 20px">
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px"><h2 style="margin: 0; font-family: Overpass, Epilogue, sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 0.16em">LIGHT WORK</h2><span style="color: var(--muted)">Quick jobs, often done in a day or two.</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px"><h2 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 0">Light work</h2><span style="color: var(--muted)">Quick jobs, often done in a day or two.</span></div>
 <span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--surface-2); font-size: 14px; font-weight: 600">Example: a $1,200 job pays a $240 fee</span>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 10px">
@@ -156,9 +155,9 @@ body{margin:0}
 </div>
 </div>
 
-<div style="display: flex; flex-direction: column; gap: 14px; padding-top: 22px; border-top: 1px solid var(--line)">
+<div style="display: flex; flex-direction: column; gap: 14px; padding-top: 22px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 20px">
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px"><h2 style="margin: 0; font-family: Overpass, Epilogue, sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 0.16em">MID-SIZE</h2><span style="color: var(--muted)">Installs and upgrades, a few days to a week or so.</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px"><h2 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 0">Mid-size</h2><span style="color: var(--muted)">Installs and upgrades, a few days to a week or so.</span></div>
 <span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--surface-2); font-size: 14px; font-weight: 600">Example: a $6,500 job pays a $1,300 fee</span>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 10px">
@@ -190,9 +189,9 @@ body{margin:0}
 </div>
 </div>
 
-<div style="display: flex; flex-direction: column; gap: 14px; padding-top: 22px; border-top: 1px solid var(--line)">
+<div style="display: flex; flex-direction: column; gap: 14px; padding-top: 22px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 20px">
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px"><h2 style="margin: 0; font-family: Overpass, Epilogue, sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 0.16em">HEAVY DUTY</h2><span style="color: var(--muted)">Big projects with bigger crews and longer timelines.</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px"><h2 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 0">Heavy duty</h2><span style="color: var(--muted)">Big projects with bigger crews and longer timelines.</span></div>
 <span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--surface-2); font-size: 14px; font-weight: 600">Example: a $28,000 job pays a $3,800 fee</span>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 10px">
@@ -223,7 +222,7 @@ body{margin:0}
 </div>
 
 
-<div style="background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<div style="background: var(--surface); border-radius: 12px; padding: 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
 <div><h2 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.01em">Don’t see your trade?</h2><p style="margin: 4px 0 0; color: var(--body)">Tell us what you do and where. We add trades when there’s demand.</p></div>
 <button type="button" class="btn-o" style="min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: transparent; color: var(--text); font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; white-space: nowrap">Request a trade <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><path d="M5 12 H18 M13 7 L18 12 L13 17"></path></svg></button>
 </div>
@@ -239,12 +238,11 @@ body{margin:0}
 <section class="on-dark reveal" data-sticky-hide="" style="background: #1A1E22; color: #F5F3EE; padding: clamp(64px, 9vw, 116px) clamp(20px, 5vw, 64px)">
 <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 48px; align-items: center">
 <div style="display: flex; flex-direction: column; gap: 22px">
-<p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Epilogue, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); color: #3B8CFF"><span class="lane" aria-hidden="true"></span><span>Downstreet Pro</span></p>
-<h2 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 1.04; letter-spacing: -0.03em">Your next job is <span style="color: #3B8CFF">around the corner</span></h2>
+<h2 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 1.04; letter-spacing: -0.01em">Your next job is <span style="color: #3B8CFF">around the corner</span></h2>
 <p style="margin: 0; font-size: 19px; line-height: 1.5; color: #C9C6BE; max-width: 520px">Tell us your trade and your area. If it’s a fit, we’ll get you set up and start sending you jobs.</p>
 <div style="display: flex; flex-direction: column; gap: 12px">
 <label style="display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; color: var(--text); color: #F5F3EE">Do you work in our area? Enter your shop’s ZIP
-<input type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="76107" value="" style="min-height: 50px; width: 100%; box-sizing: border-box; border: 1px solid var(--field-line); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; font-weight: 400; background: #0F1214; color: #F5F3EE; border-color: #3A4148; max-width: 260px; font-weight: 700; letter-spacing: 0.08em">
+<input type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="76107" value="" style="min-height: 50px; width: 100%; box-sizing: border-box; border: 1px solid var(--field-line); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; font-weight: 400; background: #0F1214; color: #F5F3EE; border-color: #3A4148; max-width: 260px; font-weight: 700; letter-spacing: 0">
 </label>
 
 
@@ -264,31 +262,31 @@ body{margin:0}
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px">
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 32px">
 <div style="display: flex; flex-direction: column; gap: 14px; grid-column: span 1">
-<span style="display: inline-flex; align-items: center; gap: 10px"><div style="position: relative; width: 32px; height: 32px; flex: none" role="img" aria-label="Downstreet Pro logo: a house with a blue door and a path to the street"><svg viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible" aria-hidden="true"><path d="M50 6 L89 36 V72 H11 V36 Z" style="fill: #F5F3EE; stroke: #F5F3EE; stroke-width: 6px; stroke-linecap: round; stroke-linejoin: round"></path></svg><svg viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible" aria-hidden="true"><path d="M40 42 H60 V72 H40 Z" style="fill: #3B8CFF; stroke: none; stroke-width: 0px; stroke-linecap: round; stroke-linejoin: round"></path></svg><svg viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible" aria-hidden="true"><path d="M42 79 H58 L68 98 H32 Z" style="fill: #3B8CFF; stroke: none; stroke-width: 0px; stroke-linecap: round; stroke-linejoin: round"></path></svg></div><span style="font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 21px; line-height: 1; letter-spacing: -0.025em">Downstreet</span><span class="pro-tag">FOR PROS</span></span>
+<span style="display: inline-flex; align-items: center; gap: 10px"><div style="position: relative; width: 32px; height: 32px; flex: none" role="img" aria-label="Downstreet Pro logo: a house with a blue door and a path to the street"><svg viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible" aria-hidden="true"><path d="M50 6 L89 36 V72 H11 V36 Z" style="fill: #F5F3EE; stroke: #F5F3EE; stroke-width: 6px; stroke-linecap: round; stroke-linejoin: round"></path></svg><svg viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible" aria-hidden="true"><path d="M40 42 H60 V72 H40 Z" style="fill: #3B8CFF; stroke: none; stroke-width: 0px; stroke-linecap: round; stroke-linejoin: round"></path></svg><svg viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible" aria-hidden="true"><path d="M42 79 H58 L68 98 H32 Z" style="fill: #3B8CFF; stroke: none; stroke-width: 0px; stroke-linecap: round; stroke-linejoin: round"></path></svg></div><span style="font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 21px; line-height: 1; letter-spacing: -0.01em">Downstreet</span><span class="pro-tag">For Pros</span></span>
 <p style="margin: 0; color: var(--body); max-width: 300px">Screened jobs from homeowners near you, for pros in and around Fort Worth. You pay after you’re paid.</p>
 
 </div>
-<div style="display: flex; flex-direction: column; gap: 4px"><p style="margin: 0 0 6px; font-family: Overpass, Epilogue, sans-serif; font-weight: 800; font-size: 11.5px; letter-spacing: 0.16em; color: var(--muted)">OFFER</p>
+<div style="display: flex; flex-direction: column; gap: 4px"><p style="margin: 0 0 6px; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 11.5px; letter-spacing: 0; color: var(--muted)">Offer</p>
 <button type="button" style="background: none; border: none; padding: 4px 0; font: inherit; color: var(--body); cursor: pointer; text-align: left">How it works</button>
 <button type="button" style="background: none; border: none; padding: 4px 0; font: inherit; color: var(--body); cursor: pointer; text-align: left">Pricing and calculator</button>
 <button type="button" style="background: none; border: none; padding: 4px 0; font: inherit; color: var(--body); cursor: pointer; text-align: left">Rules of the road</button>
 <button type="button" style="background: none; border: none; padding: 4px 0; font: inherit; color: var(--body); cursor: pointer; text-align: left">Get leads</button>
 <button type="button" style="background: none; border: none; padding: 4px 0; font: inherit; color: var(--body); cursor: pointer; text-align: left">Report a job</button>
 </div>
-<div style="display: flex; flex-direction: column; gap: 4px"><p style="margin: 0 0 6px; font-family: Overpass, Epilogue, sans-serif; font-weight: 800; font-size: 11.5px; letter-spacing: 0.16em; color: var(--muted)">COVERAGE</p>
+<div style="display: flex; flex-direction: column; gap: 4px"><p style="margin: 0 0 6px; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 11.5px; letter-spacing: 0; color: var(--muted)">Coverage</p>
 <button type="button" style="background: none; border: none; padding: 4px 0; font: inherit; color: var(--body); cursor: pointer; text-align: left">Trades</button>
 <button type="button" style="background: none; border: none; padding: 4px 0; font: inherit; color: var(--body); cursor: pointer; text-align: left">Areas</button>
 <button type="button" style="background: none; border: none; padding: 4px 0; font: inherit; color: var(--body); cursor: pointer; text-align: left">Request a trade</button>
 <button type="button" style="background: none; border: none; padding: 4px 0; font: inherit; color: var(--body); cursor: pointer; text-align: left">Pro portal</button>
 </div>
-<div style="display: flex; flex-direction: column; gap: 10px"><p style="margin: 0 0 6px; font-family: Overpass, Epilogue, sans-serif; font-weight: 800; font-size: 11.5px; letter-spacing: 0.16em; color: var(--muted)">FOR HOMEOWNERS</p>
-<a href="/" style="display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 700"><div style="position: relative; width: 28px; height: 28px; flex: none" role="img" aria-label="Downstreet logo"><svg viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible" aria-hidden="true"><path d="M50 6 L89 36 V72 H11 V36 Z" style="fill: #F5F3EE; stroke: #F5F3EE; stroke-width: 6px; stroke-linecap: round; stroke-linejoin: round"></path></svg><svg viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible" aria-hidden="true"><path d="M40 42 H60 V72 H40 Z" style="fill: #3B8CFF; stroke: none; stroke-width: 0px; stroke-linecap: round; stroke-linejoin: round"></path></svg><svg viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible" aria-hidden="true"><path d="M42 79 H58 L68 98 H32 Z" style="fill: #3B8CFF; stroke: none; stroke-width: 0px; stroke-linecap: round; stroke-linejoin: round"></path></svg></div><span style="font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.02em">Downstreet</span></a>
+<div style="display: flex; flex-direction: column; gap: 10px"><p style="margin: 0 0 6px; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 11.5px; letter-spacing: 0; color: var(--muted)">For homeowners</p>
+<a href="/" style="display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 700"><div style="position: relative; width: 28px; height: 28px; flex: none" role="img" aria-label="Downstreet logo"><svg viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible" aria-hidden="true"><path d="M50 6 L89 36 V72 H11 V36 Z" style="fill: #F5F3EE; stroke: #F5F3EE; stroke-width: 6px; stroke-linecap: round; stroke-linejoin: round"></path></svg><svg viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible" aria-hidden="true"><path d="M40 42 H60 V72 H40 Z" style="fill: #3B8CFF; stroke: none; stroke-width: 0px; stroke-linecap: round; stroke-linejoin: round"></path></svg><svg viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible" aria-hidden="true"><path d="M42 79 H58 L68 98 H32 Z" style="fill: #3B8CFF; stroke: none; stroke-width: 0px; stroke-linecap: round; stroke-linejoin: round"></path></svg></div><span style="font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.01em">Downstreet</span></a>
 <p style="margin: 0; color: var(--body); font-size: 15px">Where homeowners ask for help. Need a pro? There’s one down the street.</p>
 </div>
 </div>
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 22px; border-top: 1px solid var(--line); font-family: Overpass, Epilogue, sans-serif; font-weight: 800; font-size: 11px; letter-spacing: 0.14em; color: var(--muted)">
-<span>A REFERRAL SERVICE <span class="sep">·</span> INDEPENDENT PROS DO THE WORK</span>
-<span>© 2026 LEADS BY DELTA <span class="sep">·</span> FORT WORTH, TX <span class="sep">·</span> <a href="/privacy/" style="color: inherit">Privacy</a> <span class="sep">·</span> <a href="/terms/" style="color: inherit">Terms</a></span>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 22px; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 11px; letter-spacing: 0; color: var(--muted)">
+<span>A referral service <span class="sep">·</span> Independent pros do the work</span>
+<span>© 2026 Leads by Delta <span class="sep">·</span> Fort Worth, TX <span class="sep">·</span> <a href="/privacy/" style="color: inherit">Privacy</a> <span class="sep">·</span> <a href="/terms/" style="color: inherit">Terms</a></span>
 </div>
 </div>
 </footer>
@@ -298,6 +296,6 @@ body{margin:0}
 <script src="/assets/config.js?v=56cf5601ae"></script>
 <script src="/assets/morphdom.min.js?v=d5851599ae"></script>
 <script src="/assets/runtime.js?v=dc507e4933"></script>
-<script src="/assets/pro.js?v=ba3a40e6c6"></script>
+<script src="/assets/pro.js?v=5845182f84"></script>
 </body>
 </html>
