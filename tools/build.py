@@ -345,11 +345,11 @@ NOT_FOUND = '''<!doctype html>
 <title>Page not found · Downstreet</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="{base}assets/icon-home.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;600;700;800&amp;display=swap">
 <style>
-body{{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F5F3EE;color:#1E2226;font-family:Inter,system-ui,sans-serif;padding:24px;box-sizing:border-box}}
+body{{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F5F3EE;color:#1E2226;font-family:Epilogue,system-ui,sans-serif;padding:24px;box-sizing:border-box}}
 main{{max-width:520px;display:flex;flex-direction:column;gap:18px}}
-h1{{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(40px,8vw,64px);line-height:1;letter-spacing:-0.03em}}
+h1{{margin:0;font-family:'Epilogue',sans-serif;font-weight:800;font-size:clamp(40px,8vw,64px);line-height:1;letter-spacing:-0.03em}}
 p{{margin:0;font-size:18px;line-height:1.5;color:#45484C}}
 nav{{display:flex;flex-wrap:wrap;gap:12px}}
 a{{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;text-decoration:none}}
@@ -395,21 +395,21 @@ LEGAL_PAGE = '''<!doctype html>
 {ld}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;600;700;800&amp;display=swap">
 <style>
 :root{{--ink:#1E2226;--ground:#F5F3EE;--body:#3B3F44;--muted:#6A6E73;--line:#DDD9D0;--y:#F5C400}}
 @media (prefers-color-scheme: dark){{:root{{--ink:#F5F3EE;--ground:#15191C;--body:#D3D0C8;--muted:#9A9C9F;--line:#2C3237}}}}
 *{{box-sizing:border-box}}
-body{{margin:0;background:var(--ground);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:17px;line-height:1.65;-webkit-text-size-adjust:100%}}
+body{{margin:0;background:var(--ground);color:var(--ink);font-family:Epilogue,system-ui,sans-serif;font-size:17px;line-height:1.65;-webkit-text-size-adjust:100%}}
 .skip{{position:absolute;left:-9999px}}.skip:focus{{left:16px;top:12px;background:var(--y);color:#1E2226;padding:8px 12px;border-radius:8px;z-index:9}}
 header{{position:sticky;top:0;z-index:5;background:var(--ground);border-bottom:1px solid var(--line)}}
 .bar{{max-width:760px;margin:0 auto;padding:14px 22px;display:flex;align-items:center;gap:14px}}
-.brand{{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:22px;letter-spacing:-0.025em}}
+.brand{{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-family:'Epilogue',sans-serif;font-weight:800;font-size:22px;letter-spacing:-0.025em}}
 .lang{{margin-left:auto;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}}
 main{{max-width:760px;margin:0 auto;padding:40px 22px 64px}}
 .eyebrow{{font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted)}}
-h1{{margin:6px 0 10px;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(36px,6vw,52px);line-height:1.05;letter-spacing:-0.03em}}
-h2{{margin:36px 0 8px;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:24px;line-height:1.2;letter-spacing:-0.015em}}
+h1{{margin:6px 0 10px;font-family:'Epilogue',sans-serif;font-weight:800;font-size:clamp(36px,6vw,52px);line-height:1.05;letter-spacing:-0.03em}}
+h2{{margin:36px 0 8px;font-family:'Epilogue',sans-serif;font-weight:800;font-size:24px;line-height:1.2;letter-spacing:-0.015em}}
 h3{{margin:18px 0 4px;font-size:17px}}
 p,li{{color:var(--body)}}p{{margin:0 0 12px}}ul{{margin:0 0 12px;padding-left:22px}}li{{margin:4px 0}}
 .lede{{font-size:19px;color:var(--ink)}}

@@ -83,15 +83,15 @@ def svg(lang):
             '<rect width="640" height="520" fill="#171B1F"/><g transform="translate(0 70) scale(0.88)">%s</g></svg>' % (label, ''.join(parts)))
 
 CARD = '''<div class="hm-card" aria-live="polite" style="position: absolute; top: 16px; right: 16px; width: 272px; box-sizing: border-box; background: #0D1012; border: 1px solid #3A4148; border-radius: 18px; padding: 16px; color: #F5F3EE; display: flex; flex-direction: column; gap: 9px">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 11px; letter-spacing: 0.14em"><span style="display: inline-flex; align-items: center; gap: 8px"><span class="blink" style="width: 8px; height: 8px; border-radius: 50%; background: #3B8CFF"></span>{{houseCard.eyebrow}}</span><span style="color: #A39F94">{{houseCard.group}}</span></div>
-<div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 20px; line-height: 1.12; letter-spacing: -0.01em">{{houseCard.title}}</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; font-family: Overpass, Epilogue, sans-serif; font-weight: 800; font-size: 11px; letter-spacing: 0.14em"><span style="display: inline-flex; align-items: center; gap: 8px"><span class="blink" style="width: 8px; height: 8px; border-radius: 50%; background: #3B8CFF"></span>{{houseCard.eyebrow}}</span><span style="color: #A39F94">{{houseCard.group}}</span></div>
+<div style="font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 20px; line-height: 1.12; letter-spacing: -0.01em">{{houseCard.title}}</div>
 <div style="font-size: 13.5px; line-height: 1.45; color: #A39F94">{{houseCard.body}}</div>
 <sc-if value="{{houseCard.picked}}" hint-placeholder-val="{{ false }}">
 <div style="height: 1px; background: #2E353B"></div>
 <button type="button" onClick="{{houseCard.claim}}" style="display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; background: #3B8CFF; color: #1E2226; border: none; border-radius: 999px; padding: 8px 14px; min-height: 40px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer">{{houseCard.cta}}<span aria-hidden="true">&#8594;</span></button>
 </sc-if>
 </div>
-<div class="hm-label" style="position: absolute; left: 16px; top: 18px; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 10.5px; letter-spacing: 0.14em; color: #8C887D">{{houseCard.hint}}</div>
+<div class="hm-label" style="position: absolute; left: 16px; top: 18px; font-family: Overpass, Epilogue, sans-serif; font-weight: 800; font-size: 10.5px; letter-spacing: 0.14em; color: #8C887D">{{houseCard.hint}}</div>
 '''
 
 CSS = ('.ds .house .hs{cursor:pointer;outline:none;transition:filter .15s ease}'
