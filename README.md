@@ -2,7 +2,7 @@
 
 Two sites in one repository, served by GitHub Pages from the `docs/` folder:
 
-| Site | For | Address (GitHub Pages) |
+| Site | For | Address |
 |---|---|---|
 | **Downstreet** | Homeowners asking for a pro | `/` |
 | **Downstreet Pro** | Contractors getting booked jobs | `/pro/` |
@@ -43,15 +43,12 @@ docs/                the built website. GitHub Pages serves this folder. Don't e
 Forms post to the Google Apps Script URL in `docs/assets/config.js`. Until that's set, they work on
 the page but submissions aren't saved. Setup: `apps-script/README.md`.
 
-## Your own domain (later)
+## Domain
 
-1. Buy the domain, then in the repository go to **Settings › Pages › Custom domain** and enter it.
-2. At your domain registrar, add the DNS records GitHub shows you.
-3. Rebuild with the new address so links, the sitemap and share images point at it:
-
-   ```bash
-   python3 tools/build.py --site-url https://yourdomain.com
-   ```
+The site lives at **https://downstreetleads.com** (bought at Cloudflare). `docs/CNAME` tells GitHub
+Pages to serve that address, and Cloudflare's DNS points it here: four A records for `@`
+(185.199.108.153, .109.153, .110.153, .111.153) and a CNAME for `www` to `leadsdownstreet.github.io`,
+all set to DNS only. `python3 tools/build.py` builds for this address by default.
 
 ## Still to fill before running ads
 

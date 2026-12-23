@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Build the Downstreet website into docs/ (what GitHub Pages serves).
 
-    python3 tools/build.py                       # address: https://leadsdownstreet.github.io/downstreet/
-    python3 tools/build.py --site-url https://downstreet.com   # after you add your own domain
+    python3 tools/build.py                       # address: https://downstreetleads.com/
+    python3 tools/build.py --site-url https://example.com      # to build for another address
 
 Each page in src/*.dc.html is the same file as its board on the design canvas.
 The build turns each one into real pages (one web address per tab), writes the
@@ -427,7 +427,7 @@ def serve(directory):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--site-url', default='https://leadsdownstreet.github.io/downstreet',
+    ap.add_argument('--site-url', default='https://downstreetleads.com',
                     help='the address the site will live at, without a trailing slash')
     ap.add_argument('--no-prerender', action='store_true')
     args = ap.parse_args()

@@ -3,7 +3,7 @@
 
     python3 tools/check.py [--shots folder]
 
-Serves docs/ at /downstreet/, then on desktop and phone widths: loads every
+Serves docs/ at /, then on desktop and phone widths: loads every
 page, checks for script errors and sideways scrolling, and runs the main
 interactions (menus, tabs, back button, calculator, forms, theme toggle).
 """
@@ -16,7 +16,7 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build import OUT, SITES, serve  # noqa: E402
 
-BASE = '/downstreet/'
+BASE = '/'
 
 
 def main():
@@ -24,8 +24,7 @@ def main():
     ap.add_argument('--shots', default='')
     args = ap.parse_args()
     tmp = tempfile.mkdtemp()
-    os.symlink(OUT, os.path.join(tmp, BASE.strip('/')))
-    srv = serve(tmp)
+    srv = serve(OUT)
     root = f'http://127.0.0.1:{srv.server_address[1]}{BASE}'
     problems, notes = [], []
 

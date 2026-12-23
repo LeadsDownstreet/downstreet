@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://leadsdownstreet.github.io/downstreet/sitemap.xml
+Sitemap: https://downstreetleads.com/sitemap.xml
