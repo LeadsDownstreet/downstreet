@@ -77,6 +77,12 @@ body{margin:0}
 @media (max-width: 700px){.ds .hm-card{position:static !important;width:auto !important;margin:12px;border-radius:16px}.ds .hm-label{top:12px;bottom:auto !important}.ds .hide-sm{display:none !important}.ds .stage-row{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
 @media (max-width: 440px){.ds .hide-xs{display:none !important}.ds .pro-tag{height:18px;padding:0 5px;font-size:10px}}
 .lang-short{display:none}.lang-link:hover{border-color:var(--text) !important}
+.ds .tw-line{margin:0;font-weight:700;font-size:clamp(18px,1.7vw,22px);line-height:1.45;min-height:1.45em;white-space:nowrap;overflow:hidden}
+.ds .tw::after{content:"";display:inline-block;width:3px;height:1em;margin-left:3px;vertical-align:-0.14em;background:currentColor;border-radius:1px}
+@keyframes ds-blink{50%{opacity:0}}
+@keyframes ds-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: no-preference){.ds .tw::after{animation:ds-blink 1.1s steps(1) infinite}.ds .rise{animation:ds-rise .6s cubic-bezier(.2,.7,.2,1) both}.ds .rise2{animation-delay:.12s}}
+@media (prefers-reduced-motion: no-preference){@supports (animation-timeline: view()){.ds .reveal{animation:ds-rise linear both;animation-timeline:view();animation-range:entry 0% entry 35%}}}
 </style>
 <style>#app:empty{min-height:100vh}</style>
 </head>
@@ -123,7 +129,7 @@ body{margin:0}
 <p style="margin: 0; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: var(--body); max-width: 640px">Ocho términos, iguales para todos los pros, escritos en el acuerdo de socio.</p>
 </div>
 </section>
-<section style="padding: 0 clamp(20px, 5vw, 64px) clamp(56px, 8vw, 100px)">
+<section class="reveal" style="padding: 0 clamp(20px, 5vw, 64px) clamp(56px, 8vw, 100px)">
 <div style="max-width: 1200px; margin: 0 auto"><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 16px"><div style="background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
 <svg viewBox="0 0 72 72" width="72" height="72" style="display: block; flex: none" aria-hidden="true"><rect x="4" y="20" width="64" height="32" rx="3" fill="#1E2226" stroke="#F5F3EE" stroke-width="2"></rect><path d="M10 30 H46 V25 L62 36 L46 47 V42 H10 Z" fill="#F5F3EE"></path><text x="29" y="39.5" text-anchor="middle" font-family="Overpass, Inter, sans-serif" font-weight="800" font-size="8.5" letter-spacing="0.4" fill="#1E2226">UN PRO</text></svg>
 <h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.01em">Solo para usted</h3>
@@ -158,7 +164,7 @@ body{margin:0}
 <p style="margin: 0; color: var(--body)">Mes a mes con 14 días de aviso. Los trabajos ya abiertos se liquidan igual.</p>
 </div></div></div>
 </section>
-<section style="background: var(--bg-2); padding: clamp(64px, 9vw, 116px) clamp(20px, 5vw, 64px)">
+<section class="reveal" style="background: var(--bg-2); padding: clamp(64px, 9vw, 116px) clamp(20px, 5vw, 64px)">
 <div style="max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted)"><span class="lane" aria-hidden="true"></span><span>Preguntas de los pros</span></p>
 <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 62px); line-height: 0.98; letter-spacing: -0.03em">Buenas preguntas.</h2>
@@ -235,7 +241,7 @@ body{margin:0}
 
 
 
-<section class="on-dark" style="background: #1A1E22; color: #F5F3EE; padding: clamp(64px, 9vw, 116px) clamp(20px, 5vw, 64px)">
+<section class="on-dark reveal" style="background: #1A1E22; color: #F5F3EE; padding: clamp(64px, 9vw, 116px) clamp(20px, 5vw, 64px)">
 <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 48px; align-items: center">
 <div style="display: flex; flex-direction: column; gap: 22px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Inter, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); color: #3B8CFF"><span class="lane" aria-hidden="true"></span><span>Downstreet Pro</span></p>
@@ -296,6 +302,6 @@ body{margin:0}
 <script src="/assets/config.js?v=09946a344a"></script>
 <script src="/assets/morphdom.min.js?v=d5851599ae"></script>
 <script src="/assets/runtime.js?v=774102160c"></script>
-<script src="/assets/pro-es.js?v=1a9b0118fa"></script>
+<script src="/assets/pro-es.js?v=a234e6dd53"></script>
 </body>
 </html>
