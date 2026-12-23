@@ -67,7 +67,7 @@ body{margin:0}
 .ds .pill-link{transition:border-color .15s,background-color .15s,transform .15s}
 .ds .pill-link:hover{border-color:var(--accent-text) !important;transform:translateY(-1px)}
 .ds #go-pricing,.ds #go-rules,.ds #go-calculator{scroll-margin-top:96px}
-@media (max-width: 640px){.ds header .brand-word{font-size:21px !important}.ds header .pro-tag{height:18px;padding:0 5px;font-size:10px}.ds header .btn-y{padding:10px 12px !important;font-size:14px !important}}@media (max-width: 350px){.ds header .brand-word{font-size:18px !important}.ds header nav{gap:8px !important}.ds header a[href="#top"] > span{gap:6px !important}.ds header .pro-tag{letter-spacing:.06em;padding:0 4px}}</style>
+@media (max-width: 640px){.ds header .brand-word{font-size:21px !important}.ds header .pro-tag{height:18px;padding:0 5px;font-size:10px}.ds header .btn-y{padding:10px 12px !important;font-size:14px !important}}@media (max-width: 350px){.ds header .brand-word{font-size:18px !important}.ds header nav{gap:8px !important}.ds header a[href="#top"] > span{gap:6px !important}.ds header .pro-tag{letter-spacing:.06em;padding:0 4px}}.ds .sticky-cta{display:none}@media (max-width: 719px){.ds .sticky-cta{display:block;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom, 0px));z-index:60;transform:translateY(160%);opacity:0;pointer-events:none;transition:transform .25s ease,opacity .25s ease}html.ds-cta-on .ds .sticky-cta{transform:none;opacity:1;pointer-events:auto}.ds footer{padding-bottom:96px !important}}@media (prefers-reduced-motion: reduce){.ds .sticky-cta{transition:none}}.ds .sticky-btn{width:100%;min-height:52px;border:none;border-radius:10px;font:inherit;font-weight:700;font-size:17px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.28);background:#3B8CFF;color:#1E2226}.ds .sticky-btn:focus-visible{outline:3px solid currentColor;outline-offset:2px}</style>
 </helmet>
 <div class="{{rootClass}}" style="{{rootVars}} background: var(--bg); color: var(--text); font-family: Epilogue, system-ui, sans-serif; font-size: 17px; line-height: 1.55; min-height: 100vh">
 <sc-if value="{{showSeason}}" hint-placeholder-val="{{ true }}">
@@ -107,7 +107,7 @@ body{margin:0}
 </header>
 <main id="main">
 <sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
-<section id="top" style="padding: clamp(40px, 6vw, 84px) clamp(20px, 5vw, 64px) clamp(56px, 7vw, 100px)">
+<section id="top" data-sticky-hide style="padding: clamp(40px, 6vw, 84px) clamp(20px, 5vw, 64px) clamp(56px, 7vw, 100px)">
 <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr)); gap: clamp(36px, 5vw, 64px); align-items: center">
 <div class="rise" style="display: flex; flex-direction: column; gap: 24px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Epilogue, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted)"><span class="lane" aria-hidden="true"></span><span>Para contratistas <span class="sep">·</span> Fort Worth y ciudades cercanas</span></p>
@@ -762,7 +762,7 @@ body{margin:0}
 <div style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.01em">Recibido</h2><p style="margin: 0; color: var(--body)">Le avisamos cuando haya lugar para {{req.what}}.</p><button type="button" onClick="{{req.again}}" style="min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: transparent; color: var(--text); font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; white-space: nowrap; align-self: flex-start">Enviar otra</button></div>
 </sc-if>
 <sc-if value="{{req.notSent}}" hint-placeholder-val="{{ true }}">
-<form onSubmit="{{req.submit}}" style="position: relative; display: flex; flex-direction: column; gap: 14px">
+<form onSubmit="{{req.submit}}" data-sticky-hide style="position: relative; display: flex; flex-direction: column; gap: 14px">
 <input type="text" name="ds_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0">
 <h2 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.01em">Pedir un oficio o una zona</h2>
 <label style="display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; color: var(--text)">Su oficio
@@ -960,7 +960,7 @@ body{margin:0}
 <li style="display: flex; gap: 10px"><span style="color: #3B8CFF"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><path d="M5 12.5 l4.5 4.5 L19 7.5"/></svg></span>Mes a mes, con 14 días de aviso</li>
 </ul>
 </div>
-<div style="background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: var(--muted)">¿Prefiere hablar?</span><span style="font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 22px">Llame al [PHONE]</span></div>
+<sc-if value="{{hasPhone}}" hint-placeholder-val="{{ false }}"><div style="background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: var(--muted)">¿Prefiere hablar?</span><span style="font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 22px">Llame al [PHONE]</span></div></sc-if>
 </aside>
 </div>
 </section>
@@ -1060,7 +1060,7 @@ body{margin:0}
 </section>
 </sc-if>
 <sc-if value="{{showBand}}" hint-placeholder-val="{{ true }}">
-<section class="on-dark reveal" style="background: #1A1E22; color: #F5F3EE; padding: clamp(64px, 9vw, 116px) clamp(20px, 5vw, 64px)">
+<section class="on-dark reveal" data-sticky-hide style="background: #1A1E22; color: #F5F3EE; padding: clamp(64px, 9vw, 116px) clamp(20px, 5vw, 64px)">
 <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 48px; align-items: center">
 <div style="display: flex; flex-direction: column; gap: 22px">
 <p style="display: flex; align-items: center; gap: 10px; margin: 0; font-family: Overpass, Epilogue, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); color: #3B8CFF"><span class="lane" aria-hidden="true"></span><span>Downstreet Pro</span></p>
@@ -1079,7 +1079,7 @@ body{margin:0}
 </div>
 <div style="display: flex; gap: 12px; flex-wrap: wrap">
 <button type="button" class="btn-y" onClick="{{goApply}}" style="min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border-radius: 8px; border: none; background: #3B8CFF; color: #1E2226; font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; white-space: nowrap">Recibir clientes <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><path d="M5 12 H18 M13 7 L18 12 L13 17"/></svg></button>
-<span style="min-height: 50px; display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 8px; border: 1.5px solid #3E454C; font-weight: 700"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><path d="M6.5 3.5 h3 l1.5 4 -2 1.5 a11 11 0 0 0 6 6 l1.5 -2 4 1.5 v3 a2 2 0 0 1 -2 2 A16 16 0 0 1 4.5 5.5 a2 2 0 0 1 2 -2 Z"/></svg>Llame al [PHONE]</span>
+<sc-if value="{{hasPhone}}" hint-placeholder-val="{{ false }}"><span style="min-height: 50px; display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 8px; border: 1.5px solid #3E454C; font-weight: 700"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><path d="M6.5 3.5 h3 l1.5 4 -2 1.5 a11 11 0 0 0 6 6 l1.5 -2 4 1.5 v3 a2 2 0 0 1 -2 2 A16 16 0 0 1 4.5 5.5 a2 2 0 0 1 2 -2 Z"/></svg>Llame al [PHONE]</span></sc-if>
 </div>
 </div>
 <div style="display: flex; justify-content: center"><div style="{{mBand.box}}" role="img" aria-label="Logotipo de Downstreet Pro: una casa con puerta azul y un camino hacia la calle"><sc-for list="{{mBand.layers}}" as="l" hint-placeholder-count="3"><svg viewBox="0 0 100 100" style="{{l.svg}}" aria-hidden="true"><path d="{{l.d}}" style="{{l.st}}"></path></svg></sc-for></div></div>
@@ -1087,13 +1087,14 @@ body{margin:0}
 </section>
 </sc-if>
 </main>
+<div class="sticky-cta"><button type="button" class="sticky-btn" onClick="{{goApply}}">Recibir clientes</button></div>
 <footer style="padding: clamp(48px, 7vw, 80px) clamp(20px, 5vw, 64px) 36px; border-top: 1px solid var(--line)">
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px">
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 32px">
 <div style="display: flex; flex-direction: column; gap: 14px; grid-column: span 1">
 <span style="display: inline-flex; align-items: center; gap: 10px"><div style="{{mPro32.box}}" role="img" aria-label="Logotipo de Downstreet Pro: una casa con puerta azul y un camino hacia la calle"><sc-for list="{{mPro32.layers}}" as="l" hint-placeholder-count="3"><svg viewBox="0 0 100 100" style="{{l.svg}}" aria-hidden="true"><path d="{{l.d}}" style="{{l.st}}"></path></svg></sc-for></div><span style="font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 21px; line-height: 1; letter-spacing: -0.025em">Downstreet</span><span class="pro-tag">PARA PROS</span></span>
 <p style="margin: 0; color: var(--body); max-width: 300px">Trabajos verificados de dueños de casa cerca de usted, para pros de Fort Worth y sus alrededores. Usted paga después de que le pagan.</p>
-<p style="margin: 0; font-weight: 600">[PHONE]<br>[EMAIL]</p>
+<sc-if value="{{hasContact}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-weight: 600"><sc-if value="{{hasPhone}}" hint-placeholder-val="{{ false }}">[PHONE]</sc-if><sc-if value="{{hasBoth}}" hint-placeholder-val="{{ false }}"><br></sc-if><sc-if value="{{hasEmail}}" hint-placeholder-val="{{ false }}">[EMAIL]</sc-if></p></sc-if>
 </div>
 <div style="display: flex; flex-direction: column; gap: 4px"><p style="margin: 0 0 6px; font-family: Overpass, Epilogue, sans-serif; font-weight: 800; font-size: 11.5px; letter-spacing: 0.16em; color: var(--muted)">OFERTA</p>
 <button type="button" onClick="{{goHow}}" style="background: none; border: none; padding: 4px 0; font: inherit; color: var(--body); cursor: pointer; text-align: left">Cómo funciona</button>
@@ -1279,6 +1280,26 @@ function dsSubmit(kind, data) { try { if (typeof window !== 'undefined' && windo
 function inSeason() { try { var m = new Date().getMonth(); return m >= 9; } catch (err) { return true; } }
 // Typewriter: types each word in data-type-words once, then stops on the first. Still under Reduce Motion
 // and while the page's own Pause animation switch is off.
+function dsSticky() {
+  try {
+    var root = document.documentElement;
+    if (!('IntersectionObserver' in window)) { root.classList.add('ds-cta-on'); return; }
+    if (/\/(get-leads|recibir-clientes|report-a-job|reportar-trabajo|portal)\//.test(location.pathname)) { root.classList.remove('ds-cta-on'); return; }
+    function update() {
+      var any = false;
+      window.__dsVis.forEach(function (v, k) { if (v && document.contains(k)) { any = true; } });
+      root.classList.toggle('ds-cta-on', !any);
+    }
+    if (!window.__dsIO) {
+      window.__dsVis = new Map();
+      window.__dsIO = new IntersectionObserver(function (es) { es.forEach(function (e) { window.__dsVis.set(e.target, e.isIntersecting); }); update(); }, { threshold: 0 });
+    }
+    var els = document.querySelectorAll('[data-sticky-hide]');
+    for (var i = 0; i < els.length; i++) { if (!els[i].__dsObs) { els[i].__dsObs = 1; window.__dsIO.observe(els[i]); } }
+    update();
+  } catch (err) {}
+}
+
 function dsTypewriter() {
   var el = null;
   try { el = document.querySelector('[data-type-words]'); } catch (err) { return; }
@@ -1580,7 +1601,7 @@ class Component extends DCLogic {
     };
   }
   renderVals() {
-    if (typeof window !== 'undefined') { setTimeout(dsTypewriter, 0); }
+    if (typeof window !== 'undefined') { setTimeout(dsTypewriter, 0); setTimeout(dsSticky, 0); }
     var self = this, st = this.state, page = st.page, mode = st.dark ? 'dark' : 'light';
     var TAB = 'min-height: 44px; padding: 10px 13px; border: none; border-radius: 8px; font: inherit; font-size: 15px; white-space: nowrap; cursor: pointer; ';
     var MTAB = 'min-height: 48px; padding: 12px 6px; border: none; border-bottom: 1px solid var(--line); background: transparent; font: inherit; font-size: 18px; text-align: left; cursor: pointer; color: var(--text); ';
@@ -1752,7 +1773,9 @@ class Component extends DCLogic {
     ];
 
     var pal = st.dark ? 'dark' : 'light';
+    var PH = '[PHONE]', EM = '[EMAIL]', hasPh = PH.charAt(0) !== '[', hasEm = EM.charAt(0) !== '[';
     return {
+      hasPhone: hasPh, hasEmail: hasEm, hasBoth: hasPh && hasEm, hasContact: hasPh || hasEm,
       rootClass: 'ds ' + mode + (st.motion ? '' : ' still'),
       rootVars: vars(mode),
       isHome: page === 'home', isHow: page === 'how', isPricing: page === 'pricing', isTrades: page === 'trades', isAreas: page === 'areas',

@@ -10,6 +10,7 @@
 <link rel="alternate" hreflang="es" href="https://downstreetleads.com/es/como-funciona/">
 <link rel="alternate" hreflang="x-default" href="https://downstreetleads.com/how-it-works/">
 <link rel="icon" href="/assets/icon-home.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icon-home-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="/assets/touch-home-es.png">
 <meta name="theme-color" content="#F5F3EE">
 <meta property="og:type" content="website">
@@ -70,7 +71,7 @@ a{color:#1E2226}
 @keyframes ds-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: no-preference){.ds .tw::after{animation:ds-blink 1.1s steps(1) infinite}.ds .rise{animation:ds-rise .6s cubic-bezier(.2,.7,.2,1) both}.ds .rise2{animation-delay:.12s}}
 @media (prefers-reduced-motion: no-preference){@supports (animation-timeline: view()){.ds .reveal{animation:ds-rise linear both;animation-timeline:view();animation-range:entry 0% entry 35%}}}
-</style>
+.ds .sticky-cta{display:none}@media (max-width: 719px){.ds .sticky-cta{display:block;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom, 0px));z-index:60;transform:translateY(160%);opacity:0;pointer-events:none;transition:transform .25s ease,opacity .25s ease}html.ds-cta-on .ds .sticky-cta{transform:none;opacity:1;pointer-events:auto}.ds footer{padding-bottom:96px !important}}@media (prefers-reduced-motion: reduce){.ds .sticky-cta{transition:none}}.ds .sticky-btn{width:100%;min-height:52px;border:none;border-radius:10px;font:inherit;font-weight:700;font-size:17px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.28);background:#F5C400;color:#1E2226}.ds .sticky-btn:focus-visible{outline:3px solid currentColor;outline-offset:2px}</style>
 <style>#app:empty{min-height:100vh}</style>
 </head>
 <body>
@@ -185,7 +186,7 @@ a{color:#1E2226}
 
 
 
-<section class="reveal" style="padding: 0 clamp(20px, 5vw, 64px) clamp(48px, 7vw, 80px)">
+<section class="reveal" data-sticky-hide="" style="padding: 0 clamp(20px, 5vw, 64px) clamp(48px, 7vw, 80px)">
 <div class="on-dark" style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; background: var(--band); color: #F5F3EE; border-radius: 24px; padding: clamp(24px, 4vw, 40px); display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px">
 <div style="position: relative; width: 64px; height: 64px; flex: none" role="img" aria-label="Logotipo de Downstreet">
 
@@ -201,6 +202,7 @@ a{color:#1E2226}
 </div>
 </section>
 
+<div class="sticky-cta"><button type="button" class="sticky-btn">Pedir un pro</button></div>
 <footer style="padding: 36px clamp(20px, 5vw, 64px) 44px; border-top: 1px solid var(--line)">
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: center; justify-content: space-between; font-size: 15px; color: var(--muted)">
 <div style="display: flex; align-items: center; gap: 12px">
@@ -229,9 +231,9 @@ a{color:#1E2226}
 </div>
 </div>
 <noscript><p style="font-family:system-ui,sans-serif;padding:16px">Active JavaScript para usar los formularios y las calculadoras de este sitio.</p></noscript>
-<script src="/assets/config.js?v=09946a344a"></script>
+<script src="/assets/config.js?v=56cf5601ae"></script>
 <script src="/assets/morphdom.min.js?v=d5851599ae"></script>
-<script src="/assets/runtime.js?v=774102160c"></script>
-<script src="/assets/home-es.js?v=d5801f8b10"></script>
+<script src="/assets/runtime.js?v=dc507e4933"></script>
+<script src="/assets/home-es.js?v=5e746b79aa"></script>
 </body>
 </html>

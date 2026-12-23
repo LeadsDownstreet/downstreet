@@ -2,8 +2,10 @@
 // submitUrl: the Google Apps Script web app that saves every form (see apps-script/README.md).
 // metaPixelId: your Meta (Facebook/Instagram) Pixel ID, e.g. '123456789012345'. Leave '' to keep it off.
 // ga4Id: your Google Analytics 4 measurement ID, e.g. 'G-ABC123XYZ'. Leave '' to keep it off.
+// cfBeaconToken: your Cloudflare Web Analytics token (free, no cookies). Leave '' to keep it off.
 window.DS_CONFIG = {
   submitUrl: 'https://script.google.com/macros/s/AKfycbzZ0rrS3lUxmLnvFHG7VLuVSOwydx-sx8vSE_FXqqksd3yehNwRbZt_JPAkly1RmBl7/exec',
   metaPixelId: '',
-  ga4Id: ''
+  ga4Id: '',
+  cfBeaconToken: ''
 };

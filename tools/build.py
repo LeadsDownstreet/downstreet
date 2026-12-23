@@ -291,6 +291,7 @@ PAGE = '''<!doctype html>
 {robots}<link rel="canonical" href="{canonical}">
 {alternates}
 <link rel="icon" href="{base}{favicon}" type="image/svg+xml">
+<link rel="icon" href="{base}{favicon_png}" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="{base}{touch_icon}">
 <meta name="theme-color" content="{theme_color}">
 <meta property="og:type" content="website">
@@ -345,6 +346,7 @@ NOT_FOUND = '''<!doctype html>
 <title>Page not found · Downstreet</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="{base}assets/icon-home.svg" type="image/svg+xml">
+<link rel="icon" href="{base}assets/icon-home-48.png" sizes="48x48" type="image/png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;600;700;800&amp;display=swap">
 <style>
 body{{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F5F3EE;color:#1E2226;font-family:Epilogue,system-ui,sans-serif;padding:24px;box-sizing:border-box}}
@@ -380,6 +382,7 @@ LEGAL_PAGE = '''<!doctype html>
 <link rel="alternate" hreflang="es" href="{es_url}">
 <link rel="alternate" hreflang="x-default" href="{en_url}">
 <link rel="icon" href="{base}assets/icon-home.svg" type="image/svg+xml">
+<link rel="icon" href="{base}assets/icon-home-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="{base}assets/touch-home.png">
 <meta name="theme-color" content="#F5F3EE">
 <meta property="og:type" content="website">
@@ -556,7 +559,7 @@ def main():
                           f'<link rel="alternate" hreflang="x-default" href="{en_url}">')
             asset = lambda n: vhash(os.path.join(OUT, 'assets', n))
             page = PAGE.format(v_config=asset('config.js'), v_morph=asset('morphdom.min.js'), v_runtime=asset('runtime.js'), v_site=asset(site['id'] + '.js'), noscript=('Active JavaScript para usar los formularios y las calculadoras de este sitio.' if site['lang'] == 'es' else 'Turn on JavaScript to use the forms and calculators on this site.'), lang=site['lang'], alternates=alternates, og_locale='es_US' if site['lang'] == 'es' else 'en_US', site_base=site_base, base=base, title=html.escape(title), desc=html.escape(desc),
-                               robots=robots, canonical=url, favicon=site['favicon'], touch_icon='assets/touch-' + site['id'] + '.png',
+                               robots=robots, canonical=url, favicon=site['favicon'], favicon_png=site['favicon'].replace('.svg', '-48.png'), touch_icon='assets/touch-' + site['id'] + '.png',
                                theme_color=site['theme_color'], site_url=site_url, og_image=site['og_image'],
                                helmet=helmet, prerendered='', site_id=site['id'],
                                og_alt=html.escape(OG_ALT[site['id']]), og_site='Downstreet Pro' if site['id'].startswith('pro') else 'Downstreet',

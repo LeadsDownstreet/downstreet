@@ -195,6 +195,13 @@
       window.fbq('init', String(cfg.metaPixelId));
       window.fbq('track', 'PageView');
     }
+    if (cfg.cfBeaconToken) {
+      var cb = document.createElement('script');
+      cb.defer = true;
+      cb.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+      cb.setAttribute('data-cf-beacon', JSON.stringify({ token: String(cfg.cfBeaconToken) }));
+      document.head.appendChild(cb);
+    }
     if (cfg.ga4Id) {
       var g = document.createElement('script');
       g.async = true;
