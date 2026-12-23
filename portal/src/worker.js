@@ -60,7 +60,7 @@ const W = {
     r_Wrong_number: 'Wrong number', r_Duplicate: 'Duplicate', r_Outside: 'Outside my area', r_Trade: 'Not my trade', r_Fake: 'Not a real job',
     invH: 'Your invoices', invNone: 'No invoices yet.', invoice: 'Invoice', amountH: 'Amount', due: 'Due', i_open: 'Open', i_zelle_sent: 'Zelle sent', i_paid: 'Paid', i_void: 'Canceled', i_processing: 'Processing',
     payH: 'Pay {no}', payFor: 'Referral fee for {lead}, {job}', payCard: 'Pay by card or bank', payCardP: 'Secure checkout by Stripe.', cardOff: 'Card and bank payments aren’t switched on yet. Please pay by Zelle for now.',
-    testMode: 'Test mode: no real money moves. Use card 4242 4242 4242 4242, any future date and any CVC.',
+    testMode: 'Test mode: no real money moves. Use Stripe’s test card: 4242 four times, any future date and any CVC.',
     zelleH: 'Pay by Zelle', zelleP: 'Send {amt} by Zelle to {to}. Put {no} in the memo.', zelleAsk: 'Ask Downstreet for the Zelle details', zelleBtn: 'I sent it by Zelle', zelleSent: 'Thanks. We’ll mark it paid as soon as the Zelle arrives.',
     paidMsg: 'Paid {date}. Thank you!', paidNow: 'Payment received. Thank you!', procMsg: 'Your bank payment is processing. It usually clears in a few business days.', voidMsg: 'This invoice was canceled.',
     notFound: 'We couldn’t find that page.', expiredSession: 'Please sign in again.', tryAgain: 'Something went wrong. Please try again.'
@@ -87,7 +87,7 @@ const W = {
     r_Wrong_number: 'Número equivocado', r_Duplicate: 'Repetido', r_Outside: 'Fuera de mi zona', r_Trade: 'No es mi oficio', r_Fake: 'No era un trabajo real',
     invH: 'Sus facturas', invNone: 'Todavía no hay facturas.', invoice: 'Factura', amountH: 'Cantidad', due: 'Vence', i_open: 'Abierta', i_zelle_sent: 'Zelle enviado', i_paid: 'Pagada', i_void: 'Cancelada', i_processing: 'En proceso',
     payH: 'Pagar {no}', payFor: 'Cuota por {lead}, {job}', payCard: 'Pagar con tarjeta o banco', payCardP: 'Pago seguro con Stripe.', cardOff: 'Los pagos con tarjeta o banco todavía no están activados. Por ahora pague por Zelle.',
-    testMode: 'Modo de prueba: no se mueve dinero real. Use la tarjeta 4242 4242 4242 4242, cualquier fecha futura y cualquier CVC.',
+    testMode: 'Modo de prueba: no se mueve dinero real. Use la tarjeta de prueba de Stripe: 4242 cuatro veces, cualquier fecha futura y cualquier CVC.',
     zelleH: 'Pagar por Zelle', zelleP: 'Mande {amt} por Zelle a {to}. Ponga {no} en la nota.', zelleAsk: 'Pida a Downstreet los datos de Zelle', zelleBtn: 'Ya lo mandé por Zelle', zelleSent: 'Gracias. La marcaremos pagada en cuanto llegue el Zelle.',
     paidMsg: 'Pagada el {date}. ¡Gracias!', paidNow: 'Pago recibido. ¡Gracias!', procMsg: 'Su pago bancario está en proceso. Normalmente se completa en unos días hábiles.', voidMsg: 'Esta factura fue cancelada.',
     notFound: 'No encontramos esa página.', expiredSession: 'Por favor entre de nuevo.', tryAgain: 'Algo salió mal. Intente de nuevo.'
