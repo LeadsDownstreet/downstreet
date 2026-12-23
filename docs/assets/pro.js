@@ -157,7 +157,8 @@ function chipStyle(on) { return CHIP + (on ? 'background: #3B8CFF; color: #1E222
 var SEND_FAIL = 'That didn’t go through. Check your connection and try again.', SENDING = 'Sending…';
 function dsSubmit(kind, data) { try { if (typeof window !== 'undefined' && window.DS_SUBMIT) { return window.DS_SUBMIT(kind, data); } } catch (err) { return Promise.reject(err); } return Promise.resolve({ok: true, saved: false}); }
 function inSeason() { try { var m = new Date().getMonth(); return m >= 9; } catch (err) { return true; } }
-// Typewriter: cycles the words in data-type-words on the hero line. Still under Reduce Motion.
+// Typewriter: types each word in data-type-words once, then stops on the first. Still under Reduce Motion
+// and while the page's own Pause animation switch is off.
 function dsTypewriter() {
   var el = null;
   try { el = document.querySelector('[data-type-words]'); } catch (err) { return; }
@@ -167,15 +168,15 @@ function dsTypewriter() {
   if (words.length < 2) { return; }
   var mq = null;
   try { mq = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)'); } catch (err) {}
-  var i = 0, n = words[0].length, back = false;
+  var i = 0, n = words[0].length, back = false, looped = false;
   function step() {
     if (!el.isConnected) { return; }
-    if (mq && mq.matches) { i = 0; n = words[0].length; back = false; el.textContent = words[0]; setTimeout(step, 1500); return; }
+    if ((mq && mq.matches) || window.__dsMotionOff) { n = words[i].length; back = false; el.textContent = words[i]; setTimeout(step, 1500); return; }
     if (!back) {
-      if (n >= words[i].length) { back = true; setTimeout(step, 1900); return; }
+      if (n >= words[i].length) { if (looped && i === 0) { return; } back = true; setTimeout(step, 1900); return; }
       n++;
     } else {
-      if (n <= 0) { back = false; i = (i + 1) % words.length; setTimeout(step, 350); return; }
+      if (n <= 0) { back = false; i = (i + 1) % words.length; if (i === 0) { looped = true; } setTimeout(step, 350); return; }
       n--;
     }
     el.textContent = words[i].slice(0, n);
@@ -654,6 +655,7 @@ class Component extends DCLogic {
       themeLabel: st.dark ? 'Switch to light mode' : 'Switch to dark mode',
       toggleTheme: function () { var next = !self.state.dark; try { window.localStorage.setItem('downstreet-pro-theme', next ? 'dark' : 'light'); } catch (err) {} self.setState({dark: next}); },
       motionOn: !!st.motion, motionOff: !st.motion,
+      _motionFlag: (function () { try { window.__dsMotionOff = !st.motion; } catch (err) {} return 0; })(),
       motionLabel: st.motion ? 'Pause animation' : 'Play animation',
       toggleMotion: function () { self.setState({motion: !self.state.motion}); },
       menuOpen: !!st.menu, menuClosed: !st.menu, menuExpanded: st.menu ? 'true' : 'false',
