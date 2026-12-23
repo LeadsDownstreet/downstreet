@@ -35,8 +35,8 @@ function mkL(L, pal, px) {
 }
 
 var THEME = {
-  dark: {'--bg': '#111417', '--bg-2': '#15191C', '--surface': '#1A1E22', '--surface-2': '#22272C', '--line': '#2A3036', '--line-strong': '#454C53', '--text': '#F5F3EE', '--body': '#C9C6BE', '--muted': '#A39F94', '--accent-text': '#3B8CFF', '--focus': '#3B8CFF', '--col-hl': '#EAEDEF', '--blade': '#2A3036', '--input-bg': '#111417', '--field-line': '#454C53'},
-  light: {'--bg': '#F5F3EE', '--bg-2': '#ECE9E1', '--surface': '#FFFFFF', '--surface-2': '#F1EEE6', '--line': '#E1DDD3', '--line-strong': '#BDB9AE', '--text': '#1E2226', '--body': '#45484C', '--muted': '#5E5A4E', '--accent-text': '#1D5FD1', '--focus': '#1E2226', '--col-hl': '#162233', '--blade': '#1E2226', '--input-bg': '#FFFFFF', '--field-line': '#BDB9AE'}
+  dark: {'--bg': '#111417', '--bg-2': '#15191C', '--surface': '#1A1E22', '--surface-2': '#22272C', '--line': '#2A3036', '--line-strong': '#454C53', '--text': '#F5F3EE', '--body': '#C9C6BE', '--muted': '#A39F94', '--accent-text': '#3B8CFF', '--focus': '#3B8CFF', '--col-hl': '#1C252F', '--blade': '#2A3036', '--input-bg': '#111417', '--field-line': '#454C53'},
+  light: {'--bg': '#F5F3EE', '--bg-2': '#ECE9E1', '--surface': '#FFFFFF', '--surface-2': '#F1EEE6', '--line': '#E1DDD3', '--line-strong': '#BDB9AE', '--text': '#1E2226', '--body': '#45484C', '--muted': '#5E5A4E', '--accent-text': '#1D5FD1', '--focus': '#1E2226', '--col-hl': '#E7F1FF', '--blade': '#1E2226', '--input-bg': '#FFFFFF', '--field-line': '#BDB9AE'}
 };
 function vars(mode) { var v = THEME[mode]; return Object.keys(v).map(function (k) { return k + ': ' + v[k] + ';'; }).join(' '); }
 
