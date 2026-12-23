@@ -62,7 +62,7 @@ SITES = [
         'og_image': 'assets/og-pro.png',
         'theme_color': '#111417',
         'pages': [
-            ('home', '', 'Downstreet Pro · Screened jobs from down the street',
+            ('home', '', 'Downstreet Pro · Screened jobs from Downstreet',
              'Homeowners near you ask Downstreet for help. We call them first and send the job to you alone. Pay 20% of the first $10,000 and 10% above, only after you get paid.'),
             ('how', 'how-it-works/', 'How Downstreet Pro works · Contractor jobs in Fort Worth',
              'We find homeowners, call them first and send you the job. You call them, do the work and report how it went.'),
