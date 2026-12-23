@@ -1,0 +1,90 @@
+-- Downstreet Pro portal database (Cloudflare D1)
+CREATE TABLE IF NOT EXISTS contractors (
+  id INTEGER PRIMARY KEY,
+  email TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  business TEXT,
+  phone TEXT,
+  trade TEXT,
+  lang TEXT NOT NULL DEFAULT 'en',
+  is_admin INTEGER NOT NULL DEFAULT 0,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS jobs (
+  id INTEGER PRIMARY KEY,
+  lead_id TEXT UNIQUE,
+  contractor_id INTEGER NOT NULL REFERENCES contractors(id),
+  title TEXT NOT NULL,
+  trade TEXT,
+  zip TEXT,
+  city TEXT,
+  homeowner_name TEXT,
+  homeowner_phone TEXT,
+  address TEXT,
+  details TEXT,
+  status TEXT NOT NULL DEFAULT 'New',
+  next_step TEXT,
+  amount_cents INTEGER,
+  collected_on TEXT,
+  bad_reason TEXT,
+  sent_on TEXT,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS jobs_by_contractor ON jobs(contractor_id);
+CREATE TABLE IF NOT EXISTS invoices (
+  id INTEGER PRIMARY KEY,
+  contractor_id INTEGER NOT NULL REFERENCES contractors(id),
+  job_id INTEGER UNIQUE REFERENCES jobs(id),
+  amount_cents INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open',
+  due_on TEXT,
+  method TEXT,
+  stripe_session TEXT,
+  stripe_url TEXT,
+  paid_at TEXT,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS invoices_by_contractor ON invoices(contractor_id);
+CREATE TABLE IF NOT EXISTS codes (
+  id INTEGER PRIMARY KEY,
+  email TEXT NOT NULL,
+  ip TEXT,
+  salt TEXT NOT NULL,
+  code_hash TEXT NOT NULL,
+  expires_at INTEGER NOT NULL,
+  tries INTEGER NOT NULL DEFAULT 0,
+  used INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS codes_by_email ON codes(email, created_at);
+CREATE TABLE IF NOT EXISTS links (
+  token_hash TEXT PRIMARY KEY,
+  contractor_id INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL,
+  used INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  contractor_id INTEGER NOT NULL,
+  csrf TEXT NOT NULL,
+  expires_at INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS outbox (
+  id TEXT PRIMARY KEY,
+  to_email TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  body TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS events (
+  id INTEGER PRIMARY KEY,
+  contractor_id INTEGER,
+  job_id INTEGER,
+  invoice_id INTEGER,
+  actor TEXT,
+  kind TEXT NOT NULL,
+  detail TEXT,
+  at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

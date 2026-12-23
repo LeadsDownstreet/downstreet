@@ -1,0 +1,13 @@
+name = "downstreet-portal"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+DEMO_MODE = "1"
+SITE_URL = "https://downstreetleads.com/pro/"
+ZELLE_TO = ""
+
+[[d1_databases]]
+binding = "DB"
+database_name = "downstreet-portal"
+database_id = "e5f0d5f7-8d45-4e17-832f-b6385fdeb444"
