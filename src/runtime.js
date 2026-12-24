@@ -372,5 +372,47 @@
     return comp;
   }
 
+  // A soft stretch when a mouse wheel or trackpad keeps going past the bottom of the page, then it eases back.
+  // Apple devices and phones already do this on their own, so it only runs where the browser doesn't
+  // (mostly Windows and Linux). It never stops or changes normal scrolling, and it stays off for
+  // reduced motion and when the site's pause-animation button is on.
+  (function bottomStretch() {
+    try {
+      if (/Mac|iPhone|iPad|iPod|Android/.test(navigator.userAgent || '')) { return; }
+      if (window.matchMedia && (matchMedia('(pointer: coarse)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches)) { return; }
+    } catch (err) { return; }
+    var pull = 0, timer = 0, MAX = 64, moved = [];
+    function parts() {
+      var app = document.getElementById('app'), root = app && app.firstElementChild;
+      if (!root) { return []; }
+      return Array.prototype.filter.call(root.children, function (c) {
+        var pos = getComputedStyle(c).position;
+        return c.tagName !== 'HEADER' && pos !== 'fixed' && pos !== 'sticky';
+      });
+    }
+    function set(y, ease) {
+      moved.forEach(function (c) {
+        c.style.transition = ease;
+        c.style.transform = y ? 'translateY(' + y.toFixed(1) + 'px)' : '';
+      });
+    }
+    function release() {
+      pull = 0;
+      set(0, 'transform .5s cubic-bezier(.2,.8,.2,1)');
+      setTimeout(function () { if (!pull) { moved.forEach(function (c) { c.style.transition = ''; }); moved = []; } }, 520);
+    }
+    window.addEventListener('wheel', function (e) {
+      if (e.ctrlKey || e.deltaY <= 0 || document.querySelector('.ds.still')) { if (pull) { release(); } return; }
+      var doc = document.scrollingElement || document.documentElement;
+      if (doc.scrollTop + window.innerHeight < doc.scrollHeight - 2) { return; }
+      if (getComputedStyle(document.documentElement).overflow === 'hidden') { return; }   // a full-screen view is open
+      if (!moved.length) { moved = parts(); }
+      pull = Math.min(MAX, pull + (MAX - pull) * Math.min(0.5, Math.abs(e.deltaY) / 500));
+      set(-pull, 'transform .08s linear');
+      clearTimeout(timer);
+      timer = setTimeout(release, 150);
+    }, {passive: true});
+  })();
+
   window.DC = { mount: mount, DCLogic: DCLogic };
 })();
