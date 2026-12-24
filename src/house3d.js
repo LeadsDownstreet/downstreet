@@ -149,7 +149,7 @@
 
     // o: az, el, px, py, z (view), sx (slider), key, dim 0..1
     function draw(o) {
-      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      var dpr = Math.min(window.innerWidth < 720 ? 1.5 : 2, window.devicePixelRatio || 1);   // phones: fewer pixels, faster
       var cw = Math.round(canvas.clientWidth * dpr), ch = Math.round(canvas.clientHeight * dpr);
       if (!cw || !ch) { return; }
       if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }

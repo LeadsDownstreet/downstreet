@@ -237,8 +237,11 @@ class Component extends DCLogic {
       var z = self.hxZ, vw = 640 / z, vh = 520 / z;
       self.hxPx = Math.max(0, Math.min(640 - vw, self.hxPx)); self.hxPy = Math.max(0, Math.min(520 - vh, self.hxPy));
       var x = self.hxSx, ky = Math.min(430, self.hxPy + vh * 0.58);
-      return {vb: self.hxPx + ' ' + self.hxPy + ' ' + vw + ' ' + vh, ky: ky, kr: 19 / z, lw: 3 / z, hitW: 36 / z, hit: x - 18 / z,
-              arrows: 'translate(' + x + ' ' + ky + ') scale(' + (1 / z) + ') translate(-320 -300)'};
+      // Phones: keep the handle at least ~36px across and its grab strip ~48px wide on screen.
+      var u = 1; try { if (window.innerWidth < 720) { u = Math.max(1, 640 / Math.max(260, window.innerWidth - 40)); } } catch (err) {}
+      var kr = Math.max(19, 18 * u), hw = Math.max(36, 48 * u);
+      return {vb: self.hxPx + ' ' + self.hxPy + ' ' + vw + ' ' + vh, ky: ky, kr: kr / z, lw: 3 / z, hitW: hw / z, hit: x - hw / 2 / z,
+              arrows: 'translate(' + x + ' ' + ky + ') scale(' + (kr / 19 / z) + ') translate(-320 -300)'};
     }
     function view(svg) {
       var v = vals(), q = function (s) { return svg.querySelector(s); }, x = self.hxSx;
@@ -273,7 +276,7 @@ class Component extends DCLogic {
       if (!api) {
         if (self.hx3Req) { return; }
         self.hx3Req = true;
-        var s = document.createElement('script'); s.src = '/assets/house3d.js?v=ab8d30b9e0'; s.async = true;
+        var s = document.createElement('script'); s.src = '/assets/house3d.js?v=8f2c497ad5'; s.async = true;
         s.onload = sync; document.head.appendChild(s); return;
       }
       if (self.hx3 && self.hx3.canvas === cv) { paint(); return; }
