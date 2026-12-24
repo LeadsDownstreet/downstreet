@@ -27,7 +27,7 @@
     var R = mix(35.72, 52, w), t = [mix(13.5, 5, w), mix(11, 7.5, w), mix(10, 13, w)];
     var p = [t[0] + R * Math.cos(el) * Math.sin(az), Math.max(2.5, t[1] + R * Math.sin(el)), t[2] - R * Math.cos(el) * Math.cos(az)];
     var f = norm(sub(t, p)), r = norm(cross([0, 1, 0], f));
-    return {p: p, w: f, r: r, u: cross(f, r), cx: 320 + mix(26, 0, w), cy: 260 + mix(-70, -62, w), high: el > LIFT};
+    return {p: p, w: f, r: r, u: cross(f, r), cx: 320 + mix(26, 0, w), cy: 260 + mix(-70, -62, w), high: el > LIFT, roof: 1 - smooth((el - LIFT) / (16 * RAD) + .5)};   // roof fades out over 16° around LIFT
   }
   function project(c, q) {
     var d = sub(q, c.p), z = dot(d, c.w);
@@ -121,7 +121,7 @@
     'o.xy+=O/V*2.*o.w;gl_Position=o;' +
     'vec3 h=c.rgb;if(B>0.){float y=dot(h,vec3(.3,.59,.11));h=mix(h,mix(vec3(y),h,.75)*.42,T(t)*B);}C=vec4(h,c.a);}';
   VS = VS.replace('void main()', 'uniform float S;float T(float t){return abs(t-S)<.5?0.:1.;}void main()');
-  var FS = 'precision mediump float;varying vec4 C;uniform vec4 H;void main(){gl_FragColor=H.a>0.?H:C;}';
+  var FS = 'precision mediump float;varying vec4 C;uniform vec4 H;uniform float A;void main(){gl_FragColor=H.a>0.?H:vec4(C.rgb,C.a*A);}';
 
   function create(canvas, lost) {
     var gl = canvas.getContext('webgl', {antialias: true, alpha: false, powerPreference: 'low-power'});
@@ -142,7 +142,7 @@
       var l = gl.getAttribLocation(pg, a[0]); gl.enableVertexAttribArray(l);
       gl.vertexAttribPointer(l, a[1], gl.FLOAT, false, STRIDE * 4, off * 4); off += a[1];
     });
-    var U = {}; ['P', 'R', 'U', 'W', 'M', 'V', 'O', 'K', 'G', 'B', 'S', 'H'].forEach(function (n) { U[n] = gl.getUniformLocation(pg, n); });
+    var U = {}; ['P', 'R', 'U', 'W', 'M', 'V', 'O', 'K', 'G', 'B', 'S', 'H', 'A'].forEach(function (n) { U[n] = gl.getUniformLocation(pg, n); });
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(23 / 255, 27 / 255, 31 / 255, 1);
     canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); if (lost) { lost(); } });
@@ -165,13 +165,25 @@
       [[OUT, 0, cut], [IN, cut, cw - cut]].forEach(function (m) {
         if (m[2] <= 0) { return; }
         gl.scissor(m[1], 0, m[2], ch);
-        function pass(test) { ranges.forEach(function (r) { if (shown(r.fl, m[0], c.high) && test(r)) { gl.drawArrays(gl.TRIANGLES, r.s, r.n); } }); }
-        gl.uniform4f(U.H, 0, 0, 0, 0); gl.uniform2f(U.O, 0, 0);
-        pass(function (r) { return !r.glass; });
+        // Inside view from above: the roof fades instead of snapping off.
+        var fade = m[0] === IN ? c.roof : 1, thin = fade < .995, gone = fade < .005;
+        function pass(test) { ranges.forEach(function (r) { if ((r.fl & m[0]) && !(gone && m[0] === IN && (r.fl & ROOF)) && test(r)) { gl.drawArrays(gl.TRIANGLES, r.s, r.n); } }); }
+        function solid(r) { return !thin || !(r.fl & ROOF) || m[0] !== IN; }
+        gl.uniform4f(U.H, 0, 0, 0, 0); gl.uniform2f(U.O, 0, 0); gl.uniform1f(U.A, 1);
+        pass(function (r) { return !r.glass && solid(r); });
         gl.depthMask(false);
-        pass(function (r) { return r.glass; });
+        pass(function (r) { return r.glass && solid(r); });
+        if (thin && !gone && m[0] === IN) {
+          // depth first, so only the nearest roof surface shows, blended once (no flicker or doubled layers)
+          gl.depthMask(true); gl.colorMask(false, false, false, false);
+          pass(function (r) { return (r.fl & ROOF) && !r.glass; });
+          gl.colorMask(true, true, true, true); gl.depthMask(false);
+          gl.uniform1f(U.A, fade);
+          pass(function (r) { return !!(r.fl & ROOF); });
+          gl.uniform1f(U.A, 1);
+        }
         if (o.key && o.dim > 0.5) {     // blue outline around the picked part
-          var mine = function (r) { return r.key === key; };
+          var mine = function (r) { return r.key === key && solid(r); };
           gl.uniform4f(U.H, 59 / 255, 140 / 255, 1, 1);
           for (var i = 0; i < 12; i++) { var a = i * Math.PI / 6, w = 2.6 * dpr; gl.uniform2f(U.O, Math.cos(a) * w, Math.sin(a) * w); pass(mine); }
           gl.uniform4f(U.H, 0, 0, 0, 0); gl.uniform2f(U.O, 0, 0); pass(mine);

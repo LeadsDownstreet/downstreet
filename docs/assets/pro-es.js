@@ -276,7 +276,7 @@ class Component extends DCLogic {
       if (!api) {
         if (self.hx3Req) { return; }
         self.hx3Req = true;
-        var s = document.createElement('script'); s.src = '/assets/house3d.js?v=8f2c497ad5'; s.async = true;
+        var s = document.createElement('script'); s.src = '/assets/house3d.js?v=6b127870d1'; s.async = true;
         s.onload = sync; document.head.appendChild(s); return;
       }
       if (self.hx3 && self.hx3.canvas === cv) { paint(); return; }
