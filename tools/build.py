@@ -63,9 +63,9 @@ SITES = [
         'theme_color': '#111417',
         'pages': [
             ('home', '', 'Downstreet Pro · Screened jobs from Downstreet',
-             'Homeowners near you ask Downstreet for help. We call them first and send the job to you alone. Pay 20% of the first $10,000 and 10% above, only after you get paid.'),
+             'Homeowners near you ask Downstreet for help. We contact them first and send the job to you alone. Pay 20% of the first $10,000 and 10% above, only after you get paid.'),
             ('how', 'how-it-works/', 'How Downstreet Pro works · Contractor jobs in Fort Worth',
-             'We find homeowners, call them first and send you the job. You call them, do the work and report how it went.'),
+             'We find homeowners, contact them first and send you the job. You call them, do the work and report how it went.'),
             ('pricing', 'pricing/', 'Contractor pricing: no fee until you get paid · Downstreet Pro',
              'No sign-up fee, no monthly fee, no per-lead fee. 20% of the first $10,000 you collect on a job and 10% of anything above. Try the fee calculator.'),
             ('trades', 'trades/', 'Trades we send jobs for · Downstreet Pro',
@@ -114,9 +114,9 @@ SITES = [
         'theme_color': '#111417',
         'pages': [
             ('home', '', 'Downstreet Pro · Trabajos verificados a la vuelta de la esquina',
-             'Dueños de casa cerca de usted le piden ayuda a Downstreet. Les llamamos primero y le mandamos el trabajo solo a usted. Pague el 20% de los primeros $10,000 y el 10% de lo que pase, solo después de que le pagan.'),
+             'Dueños de casa cerca de usted le piden ayuda a Downstreet. Nos comunicamos con ellos primero y le mandamos el trabajo solo a usted. Pague el 20% de los primeros $10,000 y el 10% de lo que pase, solo después de que le pagan.'),
             ('how', 'como-funciona/', 'Cómo funciona Downstreet Pro · Trabajos en Fort Worth',
-             'Buscamos dueños de casa, les llamamos primero y le mandamos el trabajo. Usted les llama, hace el trabajo y nos dice cómo le fue.'),
+             'Buscamos dueños de casa, nos comunicamos con ellos primero y le mandamos el trabajo. Usted les llama, hace el trabajo y nos dice cómo le fue.'),
             ('pricing', 'precios/', 'Precios para contratistas: sin cobro hasta que le pagan · Downstreet Pro',
              'Sin cuota de inscripción, sin mensualidad, sin cobro por cliente. 20% de los primeros $10,000 que cobra en un trabajo y 10% de lo que pase. Pruebe la calculadora.'),
             ('trades', 'oficios/', 'Oficios para los que mandamos trabajos · Downstreet Pro',
@@ -170,11 +170,11 @@ def add_trade_pages():
         for key, t in trades_for(site).items():
             if site['lang'] == 'es':
                 title = f"Trabajos de {t['name'][0].lower() + t['name'][1:]} en Fort Worth · Downstreet Pro"
-                desc = (f"{t['desc']} Dueños de casa en Fort Worth y alrededores le piden ayuda a Downstreet; les llamamos primero "
+                desc = (f"{t['desc']} Dueños de casa en Fort Worth y alrededores le piden ayuda a Downstreet; nos comunicamos con ellos primero "
                         f"y le mandamos el trabajo a un solo pro. Usted paga solo después de que le pagan.")
             else:
                 title = f"{t['name']} jobs in Fort Worth · Downstreet Pro"
-                desc = (f"{t['desc']} Homeowners around Fort Worth ask Downstreet for help; we call them first and send the job "
+                desc = (f"{t['desc']} Homeowners around Fort Worth ask Downstreet for help; we contact them first and send the job "
                         f"to one pro. You pay only after you get paid.")
             site['pages'].append(('t-' + key, t['route'], title, desc))
 
