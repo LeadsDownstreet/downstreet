@@ -137,6 +137,48 @@ SITES = [
 ]
 SITE_BY_ID = {s['id']: s for s in SITES}
 
+# ---- one page per trade on the Pro site (src/trades.json + the trade names in each Pro source)
+TRADE_PREFIX = {'en': 'trades/', 'es': 'oficios/'}
+
+
+def _slug(text):
+    import unicodedata
+    text = unicodedata.normalize('NFKD', text).encode('ascii', 'ignore').decode()
+    text = re.sub(r'\([^)]*\)', '', text.lower()).replace('&', ' ')
+    return re.sub(r'[^a-z0-9]+', '-', text).strip('-')
+
+
+def trade_rows(site):
+    src = open(os.path.join(SRC, site['source']), encoding='utf-8').read()
+    return json.loads(re.search(r'var HX = (\[.*?\n\]);', src, re.S).group(1))
+
+
+def trades_for(site):
+    data = json.load(open(os.path.join(SRC, 'trades.json'), encoding='utf-8'))
+    out = {}
+    for key, name, desc in trade_rows(site):
+        d = data[key]
+        out[key] = {'ic': d['ic'], 'ex': d['ex'], 'asks': d['asks'][site['lang']],
+                    'route': TRADE_PREFIX[site['lang']] + _slug(name) + '/', 'name': name, 'desc': desc}
+    return out
+
+
+def add_trade_pages():
+    for site in SITES:
+        if not site['id'].startswith('pro') or any(p[0].startswith('t-') for p in site['pages']):
+            continue
+        for key, t in trades_for(site).items():
+            if site['lang'] == 'es':
+                title = f"Trabajos de {t['name'][0].lower() + t['name'][1:]} en Fort Worth · Downstreet Pro"
+                desc = (f"{t['desc']} Dueños de casa en Fort Worth y alrededores le piden ayuda a Downstreet; les llamamos primero "
+                        f"y le mandamos el trabajo a un solo pro. Usted paga solo después de que le pagan.")
+            else:
+                title = f"{t['name']} jobs in Fort Worth · Downstreet Pro"
+                desc = (f"{t['desc']} Homeowners around Fort Worth ask Downstreet for help; we call them first and send the job "
+                        f"to one pro. You pay only after you get paid.")
+            site['pages'].append(('t-' + key, t['route'], title, desc))
+
+
 OG_ALT = {'home': 'Downstreet: find a local home pro in Fort Worth, Texas',
           'home-es': 'Downstreet: profesionales para su casa en Fort Worth, Texas',
           'pro': 'Downstreet Pro: screened jobs for local contractors in Fort Worth, Texas',
@@ -501,6 +543,7 @@ def main():
     if args.heads_only:
         args.no_prerender = True
 
+    add_trade_pages()
     site_url = args.site_url.rstrip('/') + '/'
     base = urlparse(site_url).path or '/'
     if not base.endswith('/'):
@@ -541,7 +584,7 @@ def main():
                   'function factory(DCLogic) {\n%s\nreturn Component;\n}\n'
                   'DC.mount({ template: TEMPLATE, factory: factory, routes: %s, titles: %s, alt: %s });\n'
                   '})();\n') % (site['source'], json.dumps(template, ensure_ascii=False, separators=(',', ':')),
-                                code.strip().replace('__HOUSE3D__', base + 'assets/house3d.js?v=' + vhash(os.path.join(OUT, 'assets', 'house3d.js'))), json.dumps(routes), json.dumps(titles, ensure_ascii=False), json.dumps(alt))
+                                code.strip().replace('__TRADES__', json.dumps({k: {x: v[x] for x in ('ic', 'ex', 'asks', 'route')} for k, v in trades_for(site).items()}, ensure_ascii=False) if site['id'].startswith('pro') else '{}').replace('__HOUSE3D__', base + 'assets/house3d.js?v=' + vhash(os.path.join(OUT, 'assets', 'house3d.js'))), json.dumps(routes), json.dumps(titles, ensure_ascii=False), json.dumps(alt))
         bundle_path = os.path.join(OUT, 'assets', site['id'] + '.js')
         if args.heads_only:
             # keep the saved bundle, but give it this build's page titles (the runtime sets document.title from them)

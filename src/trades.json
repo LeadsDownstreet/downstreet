@@ -1,0 +1,482 @@
+{
+ "lights": {
+  "ic": "M3 7c3 3 6 3 9 0s6-3 9 0M5.5 9.6v1.6M12 7v1.6M18.5 9.6v1.6M4.7 11.2h1.6l-.3 2.6H5zM11.2 8.6h1.6l-.3 2.6h-1zM17.7 11.2h1.6l-.3 2.6H18z",
+  "ex": 1200,
+  "asks": {
+   "en": [
+    "Roofline and gutter lights for a one-story house",
+    "Lights on the trees and bushes out front",
+    "Take-down and storage in January"
+   ],
+   "es": [
+    "Luces en el techo y las canaletas de una casa de un piso",
+    "Luces en los árboles y arbustos del frente",
+    "Quitar y guardar las luces en enero"
+   ]
+  }
+ },
+ "handy": {
+  "ic": "M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.8 5.8a1.5 1.5 0 0 0 2.1 2.1l5.8-5.8a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.1-.6-.6-2.1z",
+  "ex": 600,
+  "asks": {
+   "en": [
+    "A list of small fixes before guests arrive",
+    "Hang shelves, TVs and curtain rods",
+    "Fix a sticking door and a loose railing"
+   ],
+   "es": [
+    "Una lista de arreglos pequeños antes de que lleguen visitas",
+    "Colgar repisas, televisiones y cortineros",
+    "Arreglar una puerta que se atora y un barandal flojo"
+   ]
+  }
+ },
+ "paint": {
+  "ic": "M4 4h12v5H4zM16 6.5h3.5V12h-8v2.5M10.5 14.5h2v6h-2z",
+  "ex": 4500,
+  "asks": {
+   "en": [
+    "Repaint three bedrooms and a hallway",
+    "Exterior trim and front door",
+    "Cabinet painting in the kitchen"
+   ],
+   "es": [
+    "Pintar de nuevo tres recámaras y un pasillo",
+    "Molduras exteriores y la puerta de entrada",
+    "Pintar los gabinetes de la cocina"
+   ]
+  }
+ },
+ "drywall": {
+  "ic": "M3 4h11v16H3zM3 12h11M8.5 4v8M14 15l6-6 1.5 1.5-6 6H14z",
+  "ex": 900,
+  "asks": {
+   "en": [
+    "Patch holes after moving out",
+    "Ceiling water stain cut out and replaced",
+    "Match the texture after a plumbing repair"
+   ],
+   "es": [
+    "Resanar agujeros después de una mudanza",
+    "Cortar y reponer una mancha de agua en el techo",
+    "Igualar la textura después de un arreglo de plomería"
+   ]
+  }
+ },
+ "gutter": {
+  "ic": "M3 8.5 12 3l9 5.5M3 8.5h18V11H3zM17.5 11v4.5M17.5 20.5a1.3 1.3 0 0 1-1.3-1.3c0-.9 1.3-2.4 1.3-2.4s1.3 1.5 1.3 2.4a1.3 1.3 0 0 1-1.3 1.3z",
+  "ex": 1800,
+  "asks": {
+   "en": [
+    "Clean gutters full of leaves",
+    "Gutter guards so they stop clogging",
+    "New seamless gutters on the back of the house"
+   ],
+   "es": [
+    "Limpiar canaletas llenas de hojas",
+    "Protectores para que no se tapen",
+    "Canaletas nuevas sin uniones en la parte de atrás"
+   ]
+  }
+ },
+ "pressure": {
+  "ic": "M3 17l9-9M12 8l2-2 2 2-2 2zM16 8l3-1M16.5 9.5l3 .5M15.5 10.5l2 2.5M3 17l-1 3 3-1",
+  "ex": 450,
+  "asks": {
+   "en": [
+    "Driveway and sidewalk before a sale",
+    "Siding and back patio",
+    "Wash and brighten a wood fence"
+   ],
+   "es": [
+    "Entrada y banqueta antes de vender la casa",
+    "Paredes exteriores y el patio de atrás",
+    "Lavar y aclarar una cerca de madera"
+   ]
+  }
+ },
+ "appliance": {
+  "ic": "M5 3h14v18H5zM5 7h14M8 5h.01M11 5h3M8 14a4 4 0 1 0 8 0a4 4 0 1 0-8 0",
+  "ex": 350,
+  "asks": {
+   "en": [
+    "A dryer that runs but doesn’t heat",
+    "A fridge that stopped cooling",
+    "A washer that won’t drain"
+   ],
+   "es": [
+    "Una secadora que prende pero no calienta",
+    "Un refrigerador que dejó de enfriar",
+    "Una lavadora que no saca el agua"
+   ]
+  }
+ },
+ "floor": {
+  "ic": "M3 5h18v14H3zM3 9.7h18M3 14.3h18M10 5v4.7M15 9.7v4.6M7 14.3V19M17 14.3V19",
+  "ex": 7000,
+  "asks": {
+   "en": [
+    "Vinyl plank through the living areas",
+    "Tile in a laundry room and bath",
+    "Replace stained carpet upstairs"
+   ],
+   "es": [
+    "Vinil en las áreas de la sala y el comedor",
+    "Loseta en el cuarto de lavado y el baño",
+    "Cambiar la alfombra manchada del segundo piso"
+   ]
+  }
+ },
+ "epoxy": {
+  "ic": "M3 20h18M5 20V9l7-5 7 5v11M8 20v-6h8v6M10 16.5l1.5-1.5M13 18l2.5-2.5",
+  "ex": 3500,
+  "asks": {
+   "en": [
+    "Two-car garage floor with flake finish",
+    "Shop floor that resists oil stains",
+    "Patch and recoat a peeling garage floor"
+   ],
+   "es": [
+    "Piso de cochera para dos autos con acabado de hojuela",
+    "Piso de taller que aguante manchas de aceite",
+    "Resanar y volver a cubrir un piso de cochera que se pela"
+   ]
+  }
+ },
+ "cabinets": {
+  "ic": "M3 4h18v7H3zM3 11h18v9H3zM12 4v7M12 11v9M9.5 7.5h.01M14.5 7.5h.01M9.5 15h.01M14.5 15h.01",
+  "ex": 12000,
+  "asks": {
+   "en": [
+    "Quartz countertops for the kitchen",
+    "Reface cabinets instead of replacing them",
+    "New vanity and top in a bathroom"
+   ],
+   "es": [
+    "Encimeras de cuarzo para la cocina",
+    "Cambiar los frentes de los gabinetes en vez de cambiarlos todos",
+    "Mueble de baño nuevo con cubierta"
+   ]
+  }
+ },
+ "doors": {
+  "ic": "M4.5 3h15v18h-15zM12 3v18M4.5 12h15",
+  "ex": 8000,
+  "asks": {
+   "en": [
+    "Replace drafty windows on the west side",
+    "A new front entry door",
+    "Sliding patio door that won’t close right"
+   ],
+   "es": [
+    "Cambiar ventanas que dejan pasar el aire del lado oeste",
+    "Una puerta de entrada nueva",
+    "Puerta corrediza del patio que no cierra bien"
+   ]
+  }
+ },
+ "fence": {
+  "ic": "M4 20V7.5l1.5-2 1.5 2V20M11.25 20V7.5l1.5-2 1.5 2V20M18.5 20V7.5l1.5-2 1.5 2V20M2.5 11h19M2.5 16h19",
+  "ex": 6500,
+  "asks": {
+   "en": [
+    "Storm-damaged cedar fence along the back",
+    "A new 6-foot privacy fence",
+    "Replace a sagging gate"
+   ],
+   "es": [
+    "Cerca de cedro de atrás dañada por la tormenta",
+    "Una cerca de privacidad nueva de 6 pies",
+    "Cambiar una puerta de cerca que se cayó"
+   ]
+  }
+ },
+ "deck": {
+  "ic": "M2 12h20v3H2zM4 15v6M20 15v6M12 15v6M4 12V7M20 12V7M4 8h16",
+  "ex": 14000,
+  "asks": {
+   "en": [
+    "A new deck off the back door",
+    "Rebuild a deck with soft boards",
+    "Sand and stain a faded deck"
+   ],
+   "es": [
+    "Una terraza nueva en la puerta de atrás",
+    "Reconstruir una terraza con tablas podridas",
+    "Lijar y sellar una terraza descolorida"
+   ]
+  }
+ },
+ "insul": {
+  "ic": "M2.5 13 12 5l9.5 8M5 13c1.2-1.5 2.4 1.5 3.6 0s2.4 1.5 3.6 0 2.4 1.5 3.6 0M5 17c1.2-1.5 2.4 1.5 3.6 0s2.4 1.5 3.6 0 2.4 1.5 3.6 0M4 20h16",
+  "ex": 2500,
+  "asks": {
+   "en": [
+    "Blown-in attic insulation for a hot upstairs",
+    "Insulation after a remodel opened the walls",
+    "Seal and insulate the attic hatch"
+   ],
+   "es": [
+    "Aislamiento soplado en el ático para un segundo piso caliente",
+    "Aislamiento después de abrir paredes en una remodelación",
+    "Sellar y aislar la entrada del ático"
+   ]
+  }
+ },
+ "land": {
+  "ic": "M12 21v-8M12 13c-4 0-6.5-2.5-6.5-6.5 4 0 6.5 2.5 6.5 6.5zM12 13c4 0 6.5-2.5 6.5-6.5-4 0-6.5 2.5-6.5 6.5zM5 21h14",
+  "ex": 5500,
+  "asks": {
+   "en": [
+    "New sod in the front yard",
+    "Flower beds with edging and mulch",
+    "Fall cleanup and tree trimming"
+   ],
+   "es": [
+    "Pasto nuevo en el jardín del frente",
+    "Jardineras con orillas y mantillo",
+    "Limpieza de otoño y poda de árboles"
+   ]
+  }
+ },
+ "chim": {
+  "ic": "M4 21h16M6 21v-9h12v9M5 12h14M9 21v-4a3 3 0 0 1 6 0v4M9 12V6h3v6",
+  "ex": 2000,
+  "asks": {
+   "en": [
+    "Sweep and inspect before winter",
+    "Replace a rusted chimney cap",
+    "Gas insert for an old wood fireplace"
+   ],
+   "es": [
+    "Limpiar e inspeccionar antes del invierno",
+    "Cambiar una tapa de chimenea oxidada",
+    "Inserto de gas para una chimenea de leña vieja"
+   ]
+  }
+ },
+ "gen": {
+  "ic": "M3 7h18v12H3zM7 19v2M17 19v2M13 9l-3 5h4l-3 5",
+  "ex": 15000,
+  "asks": {
+   "en": [
+    "Whole-home standby generator install",
+    "Yearly service on an existing generator",
+    "Transfer switch for a portable generator"
+   ],
+   "es": [
+    "Instalar un generador de respaldo para toda la casa",
+    "Servicio anual a un generador que ya tienen",
+    "Interruptor de transferencia para un generador portátil"
+   ]
+  }
+ },
+ "water": {
+  "ic": "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11zM9 14.5a3 3 0 0 0 3 3",
+  "ex": 3500,
+  "asks": {
+   "en": [
+    "A water softener for hard-water spots",
+    "Whole-house filter",
+    "Under-sink drinking water system"
+   ],
+   "es": [
+    "Un suavizador de agua por las manchas de agua dura",
+    "Filtro para toda la casa",
+    "Sistema de agua para beber debajo del fregadero"
+   ]
+  }
+ },
+ "smart": {
+  "ic": "M3 7l12-3 1.5 6-12 3zM9.8 11.4l1.2 4.6M6 20h7M11 16l2 4M18 6.5l3-.8",
+  "ex": 1500,
+  "asks": {
+   "en": [
+    "Outdoor cameras around the house",
+    "Video doorbell and smart lock",
+    "Set up and connect existing devices"
+   ],
+   "es": [
+    "Cámaras exteriores alrededor de la casa",
+    "Timbre con video y cerradura inteligente",
+    "Instalar y conectar aparatos que ya tienen"
+   ]
+  }
+ },
+ "kitchen": {
+  "ic": "M3 11h18v9H3zM3 14.5h18M9 17.5h1M14 17.5h1M8 11V8a3 3 0 0 1 6 0v.5",
+  "ex": 42000,
+  "asks": {
+   "en": [
+    "Full kitchen remodel with a new layout",
+    "New cabinets, counters and backsplash",
+    "Open up a wall between kitchen and living room"
+   ],
+   "es": [
+    "Remodelación completa de cocina con otra distribución",
+    "Gabinetes, encimeras y azulejo nuevos",
+    "Quitar una pared entre la cocina y la sala"
+   ]
+  }
+ },
+ "bath": {
+  "ic": "M3 12h18v1.5a5.5 5.5 0 0 1-5.5 5.5h-7A5.5 5.5 0 0 1 3 13.5zM6 12V6.5a2 2 0 0 1 4 0M7 19l-1 2M17 19l1 2",
+  "ex": 18000,
+  "asks": {
+   "en": [
+    "Swap a tub for a walk-in shower",
+    "Full primary bath remodel",
+    "Re-tile a shower with a leak behind it"
+   ],
+   "es": [
+    "Cambiar la tina por una regadera sin escalón",
+    "Remodelación completa del baño principal",
+    "Volver a poner azulejo en una regadera con fuga"
+   ]
+  }
+ },
+ "basement": {
+  "ic": "M3 4h18M3 21h18M4 8h4v3.5h4V15h4v3.5h4",
+  "ex": 35000,
+  "asks": {
+   "en": [
+    "Finish a basement into a family room",
+    "Add an egress window",
+    "Repair and dry out after water came in"
+   ],
+   "es": [
+    "Terminar un sótano como cuarto familiar",
+    "Agregar una ventana de escape",
+    "Reparar y secar después de que entró agua"
+   ]
+  }
+ },
+ "addition": {
+  "ic": "M2.5 12 10 5.5l7.5 6.5M4.5 10.5V20h11V10.5M19 3v6M16 6h6",
+  "ex": 90000,
+  "asks": {
+   "en": [
+    "Add a bedroom and bath",
+    "Turn the garage into living space",
+    "A second story over part of the house"
+   ],
+   "es": [
+    "Agregar una recámara y un baño",
+    "Convertir la cochera en cuarto",
+    "Un segundo piso sobre parte de la casa"
+   ]
+  }
+ },
+ "roof": {
+  "ic": "M2.5 12 12 4.5l9.5 7.5M5.5 10v10h13V10M9 13.5h6M8 17h8",
+  "ex": 15000,
+  "asks": {
+   "en": [
+    "Hail damage and an insurance claim",
+    "A leak over the living room",
+    "Full re-roof on an older house"
+   ],
+   "es": [
+    "Daño por granizo con reclamo al seguro",
+    "Una gotera arriba de la sala",
+    "Techo nuevo completo en una casa vieja"
+   ]
+  }
+ },
+ "siding": {
+  "ic": "M4 4h16v16H4zM4 8h16M4 12h16M4 16h16",
+  "ex": 20000,
+  "asks": {
+   "en": [
+    "Hail-dented siding on two sides",
+    "Rotted boards near the ground",
+    "Full re-side with fiber cement"
+   ],
+   "es": [
+    "Revestimiento abollado por granizo en dos lados",
+    "Tablas podridas cerca del suelo",
+    "Revestimiento nuevo completo de fibrocemento"
+   ]
+  }
+ },
+ "found": {
+  "ic": "M3 11 12 4l9 7M5 9.5V15h14V9.5M3 15h18M6 15v5M12 15v5M18 15v5",
+  "ex": 9000,
+  "asks": {
+   "en": [
+    "Cracks in the brick and doors that stick",
+    "An inspection before buying a house",
+    "Drainage to keep water away from the slab"
+   ],
+   "es": [
+    "Grietas en el ladrillo y puertas que se atoran",
+    "Una revisión antes de comprar una casa",
+    "Drenaje para alejar el agua de la losa"
+   ]
+  }
+ },
+ "concrete": {
+  "ic": "M2 20l4.5-9h11l4.5 9zM12 11v9M7.5 15.5h9",
+  "ex": 9000,
+  "asks": {
+   "en": [
+    "Replace a cracked driveway",
+    "A new back patio",
+    "Widen a walkway to the front door"
+   ],
+   "es": [
+    "Cambiar una entrada de auto agrietada",
+    "Un patio nuevo atrás",
+    "Ampliar la banqueta a la puerta de entrada"
+   ]
+  }
+ },
+ "mason": {
+  "ic": "M3 5h18v14H3zM3 9.7h18M3 14.3h18M7 5v4.7M15 5v4.7M11 9.7v4.6M19 9.7v4.6M7 14.3V19M15 14.3V19",
+  "ex": 5000,
+  "asks": {
+   "en": [
+    "Repoint cracked brick",
+    "Rebuild crumbling front steps",
+    "Stucco repair after a leak"
+   ],
+   "es": [
+    "Rellenar juntas de ladrillo agrietadas",
+    "Reconstruir escalones del frente que se desmoronan",
+    "Reparar estuco después de una fuga"
+   ]
+  }
+ },
+ "solar": {
+  "ic": "M3 19l3-8h14l-3 8zM4.5 15h14M10 11l-1.5 8M15 11l-1.5 8M6 7a2 2 0 1 1 4 0M8 3v1M4 5l.7.7M12 5l-.7.7",
+  "ex": 25000,
+  "asks": {
+   "en": [
+    "Solar panels on a south-facing roof",
+    "A battery to keep power on in outages",
+    "Remove and reinstall panels for a new roof"
+   ],
+   "es": [
+    "Paneles solares en un techo que da al sur",
+    "Una batería para tener luz cuando se va",
+    "Quitar y volver a poner paneles por un techo nuevo"
+   ]
+  }
+ },
+ "septic": {
+  "ic": "M3 8h8a3 3 0 0 1 3 3v2h7M3 5v6M21 10v6M14 13v8M10 21h8",
+  "ex": 7500,
+  "asks": {
+   "en": [
+    "A sewer line that keeps backing up",
+    "Camera inspection before buying",
+    "Septic pumping and a new cleanout"
+   ],
+   "es": [
+    "Una línea de drenaje que se sigue tapando",
+    "Inspección con cámara antes de comprar",
+    "Vaciar la fosa séptica y poner un registro nuevo"
+   ]
+  }
+ }
+}
