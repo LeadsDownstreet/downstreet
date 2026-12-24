@@ -49,6 +49,7 @@ a{color:#1E2226}
 @media (prefers-reduced-motion: no-preference){.ds .tw::after{animation:ds-blink 1.1s steps(1) infinite}.ds .rise{animation:ds-rise .6s cubic-bezier(.2,.7,.2,1) both}.ds .rise2{animation-delay:.12s}}
 @media (prefers-reduced-motion: no-preference){@supports (animation-timeline: view()){.ds .reveal{animation:ds-rise linear both;animation-timeline:view();animation-range:entry 0% entry 35%}}}
 .ds .sticky-cta{display:none}@media (max-width: 719px){.ds .sticky-cta{display:block;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom, 0px));z-index:60;transform:translateY(160%);opacity:0;pointer-events:none;transition:transform .25s ease,opacity .25s ease}html.ds-cta-on .ds .sticky-cta{transform:none;opacity:1;pointer-events:auto}.ds footer{padding-bottom:96px !important}}@media (prefers-reduced-motion: reduce){.ds .sticky-cta{transition:none}}.ds .sticky-btn{width:100%;min-height:52px;border:none;border-radius:10px;font:inherit;font-weight:700;font-size:17px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.28);background:#F5C400;color:#1E2226}.ds .sticky-btn:focus-visible{outline:3px solid currentColor;outline-offset:2px}@media (prefers-reduced-motion: no-preference){@keyframes ds-pulse{0%{transform:scale(1)}40%{transform:scale(1.045)}100%{transform:scale(1)}}.ds .chip[aria-pressed="true"]{animation:ds-pulse .32s ease-out}}/* centered layout */.ds>:not(header){text-align:center}.ds>:not(header) [style*="text-align: left"]:not(th):not(td):not(input):not(textarea):not(.hx):not(.hx *){text-align:center !important}.ds>:not(header) [style*="display: flex"]:not([style*="flex-direction: column"]):not(.calc [style*="space-between"]):not(.hx):not(.hx *),.ds>:not(header) [style*="display: inline-flex"]:not(.hx):not(.hx *){justify-content:center !important}.ds>:not(header) [style*="justify-content: space-between"]:not(.hx):not(.hx *):not(.calc *){flex-direction:column !important;align-items:center !important}.ds>:not(header) [style*="align-items: flex-start"]:not(.hx):not(.hx *),.ds>:not(header) [style*="align-items: flex-end"]:not(.hx):not(.hx *){align-items:center !important}.ds>:not(header) [style*="max-width"]:not(.hx):not(.hx *){margin-left:auto !important;margin-right:auto !important}.ds>:not(header) [style*="flex-direction: column"]:not(.hx):not(.hx *)>svg,.ds>:not(header) [style*="flex-direction: column"]:not(.hx):not(.hx *)>[role="img"],.ds>:not(header) [style^="width: 78px; height: 78px"]{align-self:center;margin-left:auto;margin-right:auto}.ds input,.ds textarea,.ds select{text-align:left}@media (min-width: 1101px){.ds .route-line{left:12.5% !important;right:12.5% !important}}.ds .nav-u{background:linear-gradient(#E0B000,#E0B000) left 100%/0% 3px no-repeat;padding-bottom:3px;margin-top:3px;transition:background-size .28s cubic-bezier(.2,.7,.2,1)}.ds.dark .nav-u{background-image:linear-gradient(#F5C400,#F5C400);background-size:0% 2px}.ds .tabs a:hover .nav-u,.ds .tabs a:focus-visible .nav-u,.ds .tabs a[aria-current="page"] .nav-u{background-size:100% 3px}.ds.dark .tabs a:hover .nav-u,.ds.dark .tabs a:focus-visible .nav-u,.ds.dark .tabs a[aria-current="page"] .nav-u{background-size:100% 2px}@media (prefers-reduced-motion: reduce){.ds .nav-u{transition:none}}
+.ds .logo-door{isolation:isolate}.ds .logo-door>svg{z-index:0}.ds .logo-door>svg~svg{z-index:2}.ds .logo-door::before{content:"";position:absolute;left:40%;top:42%;width:20%;height:30%;background:#FFE9A0;opacity:0;z-index:1;transition:opacity .3s ease}.ds .logo-door>svg:nth-of-type(2){transform-origin:40% 57%;transition:transform .4s cubic-bezier(.2,.7,.2,1)}.ds .logo-door>svg:nth-of-type(3) path{transition:fill .35s ease}.ds a:hover .logo-door::before,.ds a:focus-visible .logo-door::before{opacity:1}.ds a:hover .logo-door>svg:nth-of-type(2),.ds a:focus-visible .logo-door>svg:nth-of-type(2){transform:scaleX(0)}.ds a:hover .logo-door>svg:nth-of-type(3) path,.ds a:focus-visible .logo-door>svg:nth-of-type(3) path{fill:#FFE9A0 !important}@media (prefers-reduced-motion: reduce){.ds .logo-door::before,.ds .logo-door>svg,.ds .logo-door>svg path{transition:none !important}}
 </style>
 </helmet>
 <div class="{{rootClass}}" style="{{rootVars}} background: var(--bg); color: var(--text); font-family: Epilogue, system-ui, sans-serif; font-size: 17px; line-height: 1.55">
@@ -56,7 +57,7 @@ a{color:#1E2226}
 <header style="position: sticky; top: 0; z-index: 50; padding: 18px clamp(20px, 5vw, 64px); border-bottom: 1px solid var(--line); background: var(--bg)">
 <nav style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px" aria-label="Main">
 <a href="{{homeHref}}" onClick="{{goHome}}" style="display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--text)">
-<div style="{{m40.box}}" role="img" aria-label="{{brandAlt}}">
+<div class="logo-door" style="{{m40.box}}" role="img" aria-label="{{brandAlt}}">
 <sc-for list="{{m40.layers}}" as="l" hint-placeholder-count="2">
 <svg viewBox="0 0 100 100" style="{{l.svg}}" aria-hidden="true"><path d="{{l.d}}" style="{{l.st}}"></path></svg>
 </sc-for>
@@ -82,7 +83,7 @@ a{color:#1E2226}
 <div style="font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--muted)">Home pros · Fort Worth and nearby</div>
 <h1 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: clamp(44px, 6.2vw, 80px); line-height: 1.04; letter-spacing: -0.01em">Need a pro? There’s one <span class="hl">Downstreet</span></h1>
 <p class="tw-line" aria-hidden="true">Need a hand with <span class="tw hl" data-keep="1" data-type-words="roofing|a new fence|painting|clogged gutters|Christmas lights|your kitchen|drywall">roofing</span></p>
-<p style="margin: 0; max-width: 520px; font-size: 20px; color: var(--body)">Tell us what needs doing. We’ll call you to go over it, then set you up with a local pro.</p>
+<p style="margin: 0; max-width: 520px; font-size: 20px; color: var(--body)">Tell us what needs doing. We’ll reach out by phone or text to go over it, then set you up with a local pro.</p>
 <p style="margin: 0; font-weight: 600; color: var(--body)">Free for homeowners · No obligation to hire</p>
 </div>
 
@@ -445,7 +446,7 @@ var CONTACT_PHONE = '[PHONE]';
 var CONTACT_EMAIL = '[EMAIL]';
 var STEPS = [
   {n:'1', title:'Tell us the job', short:'What it is, your ZIP and your number.', body:'Pick what needs doing, add your ZIP code and the best number to reach you. A line about the job helps, but it’s optional.'},
-  {n:'2', title:'We call you', short:'A quick call, then we find your pro.', body:'We call to go over the job and when you’re free, then match you with a local pro who does that kind of work in your area.'},
+  {n:'2', title:'We reach out', short:'A quick call or text, then we find your pro.', body:'We call or text to go over the job and when you’re free, then match you with a local pro who does that kind of work in your area.'},
   {n:'3', title:'Your pro calls you', short:'They set a time, come out and quote. Hiring them is up to you.', body:'Your pro calls to set a time, comes out and gives you a quote. Then you decide. You never owe Downstreet anything.'}
 ];
 var FAQS = [
@@ -645,7 +646,7 @@ class Component extends DCLogic {
       hasSendErr: !!st.sendErr, sendErr: st.sendErr || '',
       notSent: !st.sent,
       thanksTitle: 'You’re all set' + (first ? ', ' + first : '') + '.',
-      thanksBody: 'We’re matching your ' + job + 'request' + (st.sentZip ? ' near ' + st.sentZip : '') + '. We’ll call you' + (st.sentPhone ? ' at ' + st.sentPhone : '') + ' soon to go over it, then set you up with a local pro.' + (st.leadId ? ' Your request number is ' + st.leadId + '.' : ''),
+      thanksBody: 'We’re matching your ' + job + 'request' + (st.sentZip ? ' near ' + st.sentZip : '') + '. We’ll call or text you' + (st.sentPhone ? ' at ' + st.sentPhone : '') + ' soon to go over it, then set you up with a local pro.' + (st.leadId ? ' Your request number is ' + st.leadId + '.' : ''),
       submit: function (e) {
         if (e && e.preventDefault) { e.preventDefault(); }
         var form = e && (e.currentTarget || e.target);
@@ -660,7 +661,7 @@ class Component extends DCLogic {
         });
       },
       reset: function () { self.setState({ sent: false, trade: '', sendErr: '', leadId: '', step: 1, query: '', all: false, zip: '', stepErr: '' }); },
-      formTitle: onStep2 ? 'Where can we call you?' : 'What needs doing?',
+      formTitle: onStep2 ? 'Where can we reach you?' : 'What needs doing?',
       stepLabel: 'Step {n} of 2'.replace('{n}', onStep2 ? '2' : '1'),
       step1Style: onStep2 ? 'display: none' : SHOW,
       step2Style: onStep2 ? SHOW : 'display: none',

@@ -52,6 +52,7 @@ a{color:#1E2226}
 @media (prefers-reduced-motion: no-preference){.ds .tw::after{animation:ds-blink 1.1s steps(1) infinite}.ds .rise{animation:ds-rise .6s cubic-bezier(.2,.7,.2,1) both}.ds .rise2{animation-delay:.12s}}
 @media (prefers-reduced-motion: no-preference){@supports (animation-timeline: view()){.ds .reveal{animation:ds-rise linear both;animation-timeline:view();animation-range:entry 0% entry 35%}}}
 .ds .sticky-cta{display:none}@media (max-width: 719px){.ds .sticky-cta{display:block;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom, 0px));z-index:60;transform:translateY(160%);opacity:0;pointer-events:none;transition:transform .25s ease,opacity .25s ease}html.ds-cta-on .ds .sticky-cta{transform:none;opacity:1;pointer-events:auto}.ds footer{padding-bottom:96px !important}}@media (prefers-reduced-motion: reduce){.ds .sticky-cta{transition:none}}.ds .sticky-btn{width:100%;min-height:52px;border:none;border-radius:10px;font:inherit;font-weight:700;font-size:17px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.28);background:#F5C400;color:#1E2226}.ds .sticky-btn:focus-visible{outline:3px solid currentColor;outline-offset:2px}@media (prefers-reduced-motion: no-preference){@keyframes ds-pulse{0%{transform:scale(1)}40%{transform:scale(1.045)}100%{transform:scale(1)}}.ds .chip[aria-pressed="true"]{animation:ds-pulse .32s ease-out}}/* centered layout */.ds>:not(header){text-align:center}.ds>:not(header) [style*="text-align: left"]:not(th):not(td):not(input):not(textarea):not(.hx):not(.hx *){text-align:center !important}.ds>:not(header) [style*="display: flex"]:not([style*="flex-direction: column"]):not(.calc [style*="space-between"]):not(.hx):not(.hx *),.ds>:not(header) [style*="display: inline-flex"]:not(.hx):not(.hx *){justify-content:center !important}.ds>:not(header) [style*="justify-content: space-between"]:not(.hx):not(.hx *):not(.calc *){flex-direction:column !important;align-items:center !important}.ds>:not(header) [style*="align-items: flex-start"]:not(.hx):not(.hx *),.ds>:not(header) [style*="align-items: flex-end"]:not(.hx):not(.hx *){align-items:center !important}.ds>:not(header) [style*="max-width"]:not(.hx):not(.hx *){margin-left:auto !important;margin-right:auto !important}.ds>:not(header) [style*="flex-direction: column"]:not(.hx):not(.hx *)>svg,.ds>:not(header) [style*="flex-direction: column"]:not(.hx):not(.hx *)>[role="img"],.ds>:not(header) [style^="width: 78px; height: 78px"]{align-self:center;margin-left:auto;margin-right:auto}.ds input,.ds textarea,.ds select{text-align:left}@media (min-width: 1101px){.ds .route-line{left:12.5% !important;right:12.5% !important}}.ds .nav-u{background:linear-gradient(#E0B000,#E0B000) left 100%/0% 3px no-repeat;padding-bottom:3px;margin-top:3px;transition:background-size .28s cubic-bezier(.2,.7,.2,1)}.ds.dark .nav-u{background-image:linear-gradient(#F5C400,#F5C400);background-size:0% 2px}.ds .tabs a:hover .nav-u,.ds .tabs a:focus-visible .nav-u,.ds .tabs a[aria-current="page"] .nav-u{background-size:100% 3px}.ds.dark .tabs a:hover .nav-u,.ds.dark .tabs a:focus-visible .nav-u,.ds.dark .tabs a[aria-current="page"] .nav-u{background-size:100% 2px}@media (prefers-reduced-motion: reduce){.ds .nav-u{transition:none}}
+.ds .logo-door{isolation:isolate}.ds .logo-door>svg{z-index:0}.ds .logo-door>svg~svg{z-index:2}.ds .logo-door::before{content:"";position:absolute;left:40%;top:42%;width:20%;height:30%;background:#FFE9A0;opacity:0;z-index:1;transition:opacity .3s ease}.ds .logo-door>svg:nth-of-type(2){transform-origin:40% 57%;transition:transform .4s cubic-bezier(.2,.7,.2,1)}.ds .logo-door>svg:nth-of-type(3) path{transition:fill .35s ease}.ds a:hover .logo-door::before,.ds a:focus-visible .logo-door::before{opacity:1}.ds a:hover .logo-door>svg:nth-of-type(2),.ds a:focus-visible .logo-door>svg:nth-of-type(2){transform:scaleX(0)}.ds a:hover .logo-door>svg:nth-of-type(3) path,.ds a:focus-visible .logo-door>svg:nth-of-type(3) path{fill:#FFE9A0 !important}@media (prefers-reduced-motion: reduce){.ds .logo-door::before,.ds .logo-door>svg,.ds .logo-door>svg path{transition:none !important}}
 </style>
 </helmet>
 <div class="{{rootClass}}" style="{{rootVars}} background: var(--bg); color: var(--text); font-family: Epilogue, system-ui, sans-serif; font-size: 17px; line-height: 1.55">
@@ -59,7 +60,7 @@ a{color:#1E2226}
 <header style="position: sticky; top: 0; z-index: 50; padding: 18px clamp(20px, 5vw, 64px); border-bottom: 1px solid var(--line); background: var(--bg)">
 <nav style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px" aria-label="Principal">
 <a href="{{homeHref}}" onClick="{{goHome}}" style="display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--text)">
-<div style="{{m40.box}}" role="img" aria-label="{{brandAlt}}">
+<div class="logo-door" style="{{m40.box}}" role="img" aria-label="{{brandAlt}}">
 <sc-for list="{{m40.layers}}" as="l" hint-placeholder-count="2">
 <svg viewBox="0 0 100 100" style="{{l.svg}}" aria-hidden="true"><path d="{{l.d}}" style="{{l.st}}"></path></svg>
 </sc-for>
@@ -85,7 +86,7 @@ a{color:#1E2226}
 <div style="font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--muted)">Profesionales para el hogar · Fort Worth y alrededores</div>
 <h1 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: clamp(44px, 6.2vw, 80px); line-height: 1.04; letter-spacing: -0.01em">¿Necesita un profesional? Hay uno <span class="hl">a la vuelta de la esquina</span></h1>
 <p class="tw-line" aria-hidden="true">Le ayudamos con <span class="tw hl" data-keep="1" data-type-words="su techo|una cerca nueva|pintura|las canaletas|luces de Navidad|su cocina|tablaroca">su techo</span></p>
-<p style="margin: 0; max-width: 520px; font-size: 20px; color: var(--body)">Díganos qué necesita. Le llamamos para hablar del trabajo y luego le conectamos con un profesional local.</p>
+<p style="margin: 0; max-width: 520px; font-size: 20px; color: var(--body)">Díganos qué necesita. Le llamamos o le escribimos para hablar del trabajo y luego le conectamos con un profesional local.</p>
 <p style="margin: 0; font-weight: 600; color: var(--body)">Gratis para dueños de casa · Sin obligación de contratar</p>
 </div>
 
@@ -449,7 +450,7 @@ var CONTACT_PHONE = '[PHONE]';
 var CONTACT_EMAIL = '[EMAIL]';
 var STEPS = [
   {n:'1', title:'Cuéntenos el trabajo', short:'Qué es, su código postal y su número.', body:'Elija lo que necesita, ponga su código postal y el mejor número para comunicarnos. Una línea sobre el trabajo ayuda, pero es opcional.'},
-  {n:'2', title:'Le llamamos', short:'Una llamada rápida y buscamos su profesional.', body:'Le llamamos para hablar del trabajo y de cuándo puede, y luego le conectamos con un profesional local que hace ese tipo de trabajo en su zona.'},
+  {n:'2', title:'Nos comunicamos', short:'Una llamada o un mensaje rápido y buscamos su profesional.', body:'Le llamamos o le escribimos para hablar del trabajo y de cuándo puede, y luego le conectamos con un profesional local que hace ese tipo de trabajo en su zona.'},
   {n:'3', title:'Su profesional le llama', short:'Quedan en una hora, va a verle y le da un presupuesto. Contratarlo es decisión suya.', body:'Su profesional le llama para quedar en una hora, va a verle y le da un presupuesto. Luego usted decide. Usted nunca le debe nada a Downstreet.'}
 ];
 var FAQS = [
@@ -649,7 +650,7 @@ class Component extends DCLogic {
       hasSendErr: !!st.sendErr, sendErr: st.sendErr || '',
       notSent: !st.sent,
       thanksTitle: (first ? '¡Listo, ' + first + '!' : '¡Listo!'),
-      thanksBody: 'Estamos buscando un profesional para su solicitud' + (st.sentTrade && st.sentTrade !== 'Otro' ? ' de ' + st.sentTrade.toLowerCase() : '') + (st.sentZip ? ' cerca de ' + st.sentZip : '') + '. Le llamaremos' + (st.sentPhone ? ' al ' + st.sentPhone : '') + ' pronto para hablar del trabajo y luego le conectamos con un profesional local.' + (st.leadId ? ' Su número de solicitud es ' + st.leadId + '.' : ''),
+      thanksBody: 'Estamos buscando un profesional para su solicitud' + (st.sentTrade && st.sentTrade !== 'Otro' ? ' de ' + st.sentTrade.toLowerCase() : '') + (st.sentZip ? ' cerca de ' + st.sentZip : '') + '. Le llamaremos o le escribiremos' + (st.sentPhone ? ' al ' + st.sentPhone : '') + ' pronto para hablar del trabajo y luego le conectamos con un profesional local.' + (st.leadId ? ' Su número de solicitud es ' + st.leadId + '.' : ''),
       submit: function (e) {
         if (e && e.preventDefault) { e.preventDefault(); }
         var form = e && (e.currentTarget || e.target);
@@ -664,7 +665,7 @@ class Component extends DCLogic {
         });
       },
       reset: function () { self.setState({ sent: false, trade: '', sendErr: '', leadId: '', step: 1, query: '', all: false, zip: '', stepErr: '' }); },
-      formTitle: onStep2 ? '¿A dónde le llamamos?' : '¿Qué necesita?',
+      formTitle: onStep2 ? '¿Cómo nos comunicamos con usted?' : '¿Qué necesita?',
       stepLabel: 'Paso {n} de 2'.replace('{n}', onStep2 ? '2' : '1'),
       step1Style: onStep2 ? 'display: none' : SHOW,
       step2Style: onStep2 ? SHOW : 'display: none',
