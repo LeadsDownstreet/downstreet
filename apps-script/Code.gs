@@ -17,7 +17,7 @@
  */
 
 // Who gets the email alerts. Leave '' to send them to the Google account that owns this script.
-const NOTIFY_EMAIL = '';
+const NOTIFY_EMAIL = 'leadsdownstreet@gmail.com';
 // Turn alerts off for a form by removing it here.
 const NOTIFY_KINDS = ['homeowner-request', 'pro-application'];
 

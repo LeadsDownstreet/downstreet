@@ -12,7 +12,7 @@ the **Downstreet website forms** Google Sheet (owned by leadsbydelta@gmail.com):
 | Spam | Anything that filled the hidden field or was sent within 2.5 s of opening the page | |
 
 Spanish answers are stored in English (the Language column says which site it came from).
-New homeowner requests and pro applications email the script owner.
+New homeowner requests and pro applications email leadsdownstreet@gmail.com (set by NOTIFY_EMAIL at the top of Code.gs).
 
 ## Deploy (once)
 
