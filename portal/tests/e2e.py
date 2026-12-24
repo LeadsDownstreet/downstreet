@@ -54,8 +54,8 @@ r = pro.post(B + '/jobs/1', data={'csrf': c, 'status': 'Bad lead'}, headers=H); 
 r = pro.post(B + '/jobs/2', data={'csrf': c, 'status': 'Quoted', 'next_step': 'Follow up Mon <script>'}, headers=H)
 r = pro.get(B + '/jobs'); check('next step escaped', '&lt;script&gt;' in r.text and '<script>' not in r.text)
 r = pro.get(B + '/invoices'); inv3 = re.findall(r'/invoices/(\d+)"', r.text); check('new invoice exists', '$2,250' in r.text)
-r = pro.get(B + '/invoices/1'); check('pay page shows zelle + card off', 'Pay by Zelle' in r.text and 'aren’t switched on' in r.text)
-r = pro.post(B + '/invoices/1/zelle', data={'csrf': c}, headers=H, allow_redirects=False); r = follow(pro, r); check('zelle reported', 'Zelle arrives' in r.text)
+r = pro.get(B + '/invoices/1'); check('pay page shows card off and no zelle', 'Zelle' not in r.text and 'aren’t switched on' in r.text)
+r = pro.post(B + '/invoices/1/zelle', data={'csrf': c}, headers=H, allow_redirects=False); r = follow(pro, r); check('zelle report ignored', 'Zelle' not in r.text)
 r = pro.get(B + '/invoices/3'); 
 r2 = follow(pro, pro.get(B + '/lang?to=es&back=/jobs', allow_redirects=False)); check('spanish', 'Mis trabajos' in r2.text and 'Hola, Maria' in r2.text)
 pro.get(B + '/lang?to=en&back=/jobs')
@@ -66,9 +66,9 @@ r = roof.get(B + '/invoices/1'); check('other pro cannot see invoice', r.status_
 r = roof.post(B + '/invoices/1/zelle', data={'csrf': csrf(roof.get(B + '/jobs').text)}, headers=H, allow_redirects=False)
 
 adm = signin('demo-admin@example.com')
-r = adm.get(B + '/admin'); check('admin overview', 'Fees owed' in r.text and 'zelle reported' in r.text)
+r = adm.get(B + '/admin'); check('admin overview', 'Fees owed' in r.text)
 r = adm.get(B + '/admin/invoices'); c = csrf(r.text); check('admin invoices', 'INV-1001' in r.text)
-r = adm.post(B + '/admin/invoices/1', data={'csrf': c, 'action': 'paid', 'method': 'zelle'}, headers=H, allow_redirects=False); r = follow(adm, r); check('mark paid', 'Marked paid' in r.text)
+r = adm.post(B + '/admin/invoices/1', data={'csrf': c, 'action': 'paid', 'method': 'check'}, headers=H, allow_redirects=False); r = follow(adm, r); check('mark paid', 'Marked paid' in r.text)
 r = pro.get(B + '/jobs'); check('pro sees fee paid', 'Fee paid' in r.text)
 r = adm.post(B + '/admin/contractors', data={'csrf': c, 'name': 'Test Pro', 'email': 'test-pro@example.com', 'trade': 'Painting', 'lang': 'es'}, headers=H, allow_redirects=False); r = follow(adm, r); check('add contractor', 'Contractor added' in r.text and 'Test Pro' in r.text)
 cid = re.search(r'/admin/contractors/(\d+)">Edit</a></td></tr>', r.text.split('Test Pro')[1]).group(1)

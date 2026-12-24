@@ -2,8 +2,8 @@
 
 Each contractor signs in and sees only their own jobs: the homeowner's contact details while a job is
 open, where it stands, what they collected and the fee. They update a job (booked, quoted, won, lost,
-bad lead), and a won job makes an invoice they can pay by card or bank (Stripe) or by Zelle.
-You add contractors and jobs on the admin pages, confirm Zelle payments and cancel or reopen invoices.
+bad lead), and a won job makes an invoice they pay by card or bank transfer through Stripe.
+You add contractors and jobs on the admin pages, mark payments that came another way and cancel or reopen invoices.
 
 It's a separate small app so the public site can't break. It runs on Cloudflare's free plan:
 a Worker (`src/worker.js`) and a D1 database (`downstreet-portal`). Address while testing:
@@ -17,7 +17,6 @@ a Worker (`src/worker.js`) and a D1 database (`downstreet-portal`). Address whil
 | Privacy | Every contractor page reads only that contractor's rows. Homeowner contact details show only while the job is open or awaiting the fee. Pages are `noindex` and never cached. |
 | Fees | 20% of the first $10,000 collected and 10% above, per job. Due 7 days after the collected date. |
 | Card / bank | Stripe Checkout, once a Stripe secret key is added (test mode first). Paid card invoices mark themselves paid. |
-| Zelle | The pay page shows where to send it and the invoice number for the memo. The pro presses "I sent it", and you mark it paid. |
 | Languages | English and Spanish (pro picks; admin pages are English). |
 | Jobs data | Lives in the portal's database. You add jobs on /admin/jobs, using the lead ID from the forms sheet. |
 
@@ -43,7 +42,7 @@ Google allows about 100 emails a day from a free Gmail account. Resend works too
 Add the secret `STRIPE_SECRET_KEY` to the Worker (test key first). Optional, for bank payments that
 clear days later: add a Stripe webhook to `/stripe/webhook` for `checkout.session.completed`,
 `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed`, and save its
-signing secret as `STRIPE_WEBHOOK_SECRET`. Set `ZELLE_TO` to the email or phone pros should Zelle.
+signing secret as `STRIPE_WEBHOOK_SECRET`.
 
 ## Files
 

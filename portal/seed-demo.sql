@@ -13,4 +13,4 @@ INSERT INTO jobs (id, lead_id, contractor_id, title, trade, zip, city, homeowner
  (7, 'DEMO-1061', 3, 'Roof leak over garage', 'Roofing', '76008', 'Aledo', 'Taylor Sample', '(817) 555-0107', '700 Example Way', 'Leak after heavy rain.', 'New', 'Call today', NULL, NULL, NULL, '2026-12-23');
 INSERT INTO invoices (id, contractor_id, job_id, amount_cents, status, due_on, method, paid_at) VALUES
  (1, 2, 4, 238000, 'open', '2026-12-25', NULL, NULL),
- (2, 2, 5, 148000, 'paid', '2026-11-27', 'zelle', '2026-11-25');
+ (2, 2, 5, 148000, 'paid', '2026-11-27', 'stripe', '2026-11-25');

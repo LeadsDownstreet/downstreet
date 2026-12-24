@@ -3,7 +3,7 @@
 //
 // Bindings: DB (D1).
 // Vars: DEMO_MODE ('1' shows sign-in codes on screen for @example.com accounts),
-//       ZELLE_TO (where pros send Zelle), MAILER_URL (Apps Script mailer web app),
+//       MAILER_URL (Apps Script mailer web app),
 //       MAIL_FROM (only with Resend), SITE_URL (the public Pro site).
 // Secrets (optional): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY.
 
@@ -59,7 +59,7 @@ const W = {
     locked: 'This job is closed. If something’s wrong, call or text Downstreet and we’ll fix it.', feeRule: 'Fees are figured per job: 20% of the first $10,000 collected and 10% of anything above.',
     r_Wrong_number: 'Wrong number', r_Duplicate: 'Duplicate', r_Outside: 'Outside my area', r_Trade: 'Not my trade', r_Fake: 'Not a real job',
     invH: 'Your invoices', invNone: 'No invoices yet.', invoice: 'Invoice', amountH: 'Amount', due: 'Due', i_open: 'Open', i_zelle_sent: 'Zelle sent', i_paid: 'Paid', i_void: 'Canceled', i_processing: 'Processing',
-    payH: 'Pay {no}', payFor: 'Referral fee for {lead}, {job}', payCard: 'Pay by card or bank', payCardP: 'Secure checkout by Stripe.', cardOff: 'Card and bank payments aren’t switched on yet. Please pay by Zelle for now.',
+    payH: 'Pay {no}', payFor: 'Referral fee for {lead}, {job}', payCard: 'Pay by card or bank', payCardP: 'Secure checkout by Stripe.', cardOff: 'Card and bank payments aren’t switched on yet. We’ll email you as soon as you can pay here.',
     testMode: 'Test mode: no real money moves. Use Stripe’s test card: 4242 four times, any future date and any CVC.',
     zelleH: 'Pay by Zelle', zelleP: 'Send {amt} by Zelle to {to}. Put {no} in the memo.', zelleAsk: 'Ask Downstreet for the Zelle details', zelleBtn: 'I sent it by Zelle', zelleSent: 'Thanks. We’ll mark it paid as soon as the Zelle arrives.',
     paidMsg: 'Paid {date}. Thank you!', paidNow: 'Payment received. Thank you!', procMsg: 'Your bank payment is processing. It usually clears in a few business days.', voidMsg: 'This invoice was canceled.',
@@ -86,7 +86,7 @@ const W = {
     locked: 'Este trabajo está cerrado. Si algo está mal, llame o mande mensaje a Downstreet y lo arreglamos.', feeRule: 'Las cuotas son por trabajo: 20% de los primeros $10,000 cobrados y 10% de lo que pase de eso.',
     r_Wrong_number: 'Número equivocado', r_Duplicate: 'Repetido', r_Outside: 'Fuera de mi zona', r_Trade: 'No es mi oficio', r_Fake: 'No era un trabajo real',
     invH: 'Sus facturas', invNone: 'Todavía no hay facturas.', invoice: 'Factura', amountH: 'Cantidad', due: 'Vence', i_open: 'Abierta', i_zelle_sent: 'Zelle enviado', i_paid: 'Pagada', i_void: 'Cancelada', i_processing: 'En proceso',
-    payH: 'Pagar {no}', payFor: 'Cuota por {lead}, {job}', payCard: 'Pagar con tarjeta o banco', payCardP: 'Pago seguro con Stripe.', cardOff: 'Los pagos con tarjeta o banco todavía no están activados. Por ahora pague por Zelle.',
+    payH: 'Pagar {no}', payFor: 'Cuota por {lead}, {job}', payCard: 'Pagar con tarjeta o banco', payCardP: 'Pago seguro con Stripe.', cardOff: 'Los pagos con tarjeta o banco todavía no están activados. Le avisaremos por correo en cuanto pueda pagar aquí.',
     testMode: 'Modo de prueba: no se mueve dinero real. Use la tarjeta de prueba de Stripe: 4242 cuatro veces, cualquier fecha futura y cualquier CVC.',
     zelleH: 'Pagar por Zelle', zelleP: 'Mande {amt} por Zelle a {to}. Ponga {no} en la nota.', zelleAsk: 'Pida a Downstreet los datos de Zelle', zelleBtn: 'Ya lo mandé por Zelle', zelleSent: 'Gracias. La marcaremos pagada en cuanto llegue el Zelle.',
     paidMsg: 'Pagada el {date}. ¡Gracias!', paidNow: 'Pago recibido. ¡Gracias!', procMsg: 'Su pago bancario está en proceso. Normalmente se completa en unos días hábiles.', voidMsg: 'Esta factura fue cancelada.',
@@ -381,11 +381,9 @@ async function pageInvoice(ctx, id, msg, err) {
   b += '<div class="card"><div class="big">' + money(i.amount_cents) + '</div><p class="muted">' + (i.status === 'paid' ? tpl(t.paidMsg, {date: fmtDate(i.paid_at, L)}) : t.due + ' ' + fmtDate(i.due_on, L)) + '</p></div>';
   if (i.status === 'open' || i.status === 'zelle_sent') {
     const cardOn = !!(env.STRIPE_SECRET_KEY || i.stripe_url);
-    b += '<div class="grid2"><div class="card" style="display:flex;flex-direction:column;gap:10px"><h2>' + t.payCard + '</h2><p class="muted">' + t.payCardP + '</p>' +
+    b += '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2>' + t.payCard + '</h2><p class="muted">' + t.payCardP + '</p>' +
       (cardOn ? '<form method="post" action="/invoices/' + i.id + '/stripe"><input type="hidden" name="csrf" value="' + esc(me.csrf) + '"><button class="btn">' + t.payCard + ' · ' + money(i.amount_cents) + '</button></form>' + (ctx.stripeTest ? '<p class="note demo">' + t.testMode + '</p>' : '') : '<p>' + t.cardOff + '</p>') + '</div>';
-    const to = env.ZELLE_TO ? '<b>' + esc(env.ZELLE_TO) + '</b>' : '<b>' + t.zelleAsk + '</b>';
-    b += '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2>' + t.zelleH + '</h2><p>' + tpl(t.zelleP, {amt: '<b>' + money(i.amount_cents) + '</b>', to: to, no: '<b>' + no + '</b>'}) + '</p>' +
-      (i.status === 'zelle_sent' ? '<p class="note">' + t.zelleSent + '</p>' : '<form method="post" action="/invoices/' + i.id + '/zelle"><input type="hidden" name="csrf" value="' + esc(me.csrf) + '"><button class="btn ghost">' + t.zelleBtn + '</button></form>') + '</div></div>';
+    if (i.status === 'zelle_sent') { b += note(t.zelleSent); }
   } else if (i.status === 'processing') { b += note(t.procMsg); }
   else if (i.status === 'void') { b += note(t.voidMsg); }
   return html(shell(ctx, no, b, 'invoices'));
@@ -426,7 +424,7 @@ async function adminOverview(ctx) {
   const ev = (await env.DB.prepare('SELECT e.*, j.lead_id FROM events e LEFT JOIN jobs j ON j.id = e.job_id ORDER BY e.id DESC LIMIT 15').all()).results;
   let b = '<p class="eyebrow">Admin</p><h1>Downstreet Pro portal</h1>' + adminNav('/admin') + note(ctx.flash);
   b += '<div class="kpis">' + [['', 'Active pros', c.n, ''], ['', 'New jobs', j.n || 0, 'Not yet worked'], ['', 'In progress', j.o || 0, 'Booked or quoted'], ['', 'Won', j.w || 0, 'All time'],
-    ['hot', 'Fees owed', money(i.owed), (i.z || 0) + ' Zelle to confirm'], ['', 'Fees paid', money(i.paid), 'All time']]
+    ['hot', 'Fees owed', money(i.owed), (i.z ? i.z + ' Zelle to confirm' : 'Not paid yet')], ['', 'Fees paid', money(i.paid), 'All time']]
     .map(k => '<div class="kpi ' + k[0] + '"><span>' + k[1] + '</span><b>' + k[2] + '</b><span>' + k[3] + '</span></div>').join('') + '</div>';
   if (!mailReady(env)) { b += note('Email sign-in codes are off until the mailer is connected. Until then, use “Make sign-in link” on a contractor and text it to them.' + (env.DEMO_MODE === '1' ? ' Demo accounts (@example.com) see their code on screen.' : ''), 'demo'); }
   b += '<div class="card scroll"><h2>Recent activity</h2><table><tbody>' + (ev.map(e => '<tr><td class="muted">' + esc(e.at) + ' UTC</td><td>' + esc(e.actor || '') + '</td><td>' + esc(e.kind.replace(/_/g, ' ')) + (e.lead_id ? ' · ' + esc(e.lead_id) : '') + '</td><td>' + esc(e.detail || '') + '</td></tr>').join('') || '<tr><td>No activity yet.</td></tr>') + '</tbody></table></div>';
@@ -571,7 +569,7 @@ async function adminInvoices(ctx, msg) {
   b += '<div class="card scroll"><table><thead><tr><th>Invoice</th><th>Pro</th><th>Job</th><th>Status</th><th>Due / paid</th><th class="r">Amount</th><th>Actions</th></tr></thead><tbody>' + (rows.map(i => {
     let act = '';
     if (i.status === 'open' || i.status === 'zelle_sent' || i.status === 'processing') {
-      act = '<form method="post" action="/admin/invoices/' + i.id + '" class="row">' + hidden(me) + '<select name="method" style="min-height:36px">' + opt('zelle', 'Zelle', i.status === 'zelle_sent' ? 'zelle' : '') + opt('cash', 'Cash', '') + opt('check', 'Check', '') + opt('stripe', 'Stripe', i.method) + opt('other', 'Other', '') + '</select><button class="btn sm" name="action" value="paid">Mark paid</button><button class="btn ghost sm" name="action" value="void">Cancel</button></form>';
+      act = '<form method="post" action="/admin/invoices/' + i.id + '" class="row">' + hidden(me) + '<select name="method" style="min-height:36px">' + (i.status === 'zelle_sent' ? opt('zelle', 'Zelle', 'zelle') : '') + opt('cash', 'Cash', '') + opt('check', 'Check', '') + opt('stripe', 'Stripe', i.method) + opt('other', 'Other', '') + '</select><button class="btn sm" name="action" value="paid">Mark paid</button><button class="btn ghost sm" name="action" value="void">Cancel</button></form>';
     } else { act = '<form method="post" action="/admin/invoices/' + i.id + '">' + hidden(me) + '<button class="btn ghost sm" name="action" value="reopen">Reopen</button></form>'; }
     return '<tr><td><b>' + invNo(i.id) + '</b></td><td>' + esc(i.cname) + '</td><td>' + esc((i.lead_id ? i.lead_id + ' · ' : '') + (i.title || '')) + '</td><td>' + chip(W.en, i.status) + (i.method ? '<br><span class="muted">' + esc(i.method) + '</span>' : '') + '</td><td>' + (i.status === 'paid' ? fmtDate(i.paid_at, 'en') : fmtDate(i.due_on, 'en')) + '</td><td class="r"><b>' + money(i.amount_cents) + '</b></td><td>' + act + '</td></tr>';
   }).join('') || '<tr><td>No invoices yet. They appear when a job is marked Won.</td></tr>') + '</tbody></table></div>';
@@ -739,11 +737,7 @@ async function route(req, env) {
   if (m) {
     const id = Number(m[1]);
     if (M === 'POST' && m[2] === 'stripe') { return postStripe(ctx, id); }
-    if (M === 'POST' && m[2] === 'zelle') {
-      const r = await env.DB.prepare("UPDATE invoices SET status = 'zelle_sent', method = 'zelle' WHERE id = ? AND contractor_id = ? AND status = 'open'").bind(id, me.id).run();
-      if (r.meta.changes) { await logEvent(env, {contractor_id: me.id, invoice_id: id, actor: me.email, kind: 'zelle_reported', detail: invNo(id)}); }
-      return redirect('/invoices/' + id);
-    }
+    if (M === 'POST' && m[2] === 'zelle') { return redirect('/invoices/' + id); }
     return pageInvoice(ctx, id);
   }
 
