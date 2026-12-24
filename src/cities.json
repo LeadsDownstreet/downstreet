@@ -1,0 +1,516 @@
+[
+ {
+  "city": "Fort Worth",
+  "facts": [
+   {
+    "k": "soil",
+    "en": "West Fort Worth sits on heavy, dark prairie soil over hard limestone. The east side has lighter, stony, sandy soil.",
+    "es": "El oeste de Fort Worth está sobre suelo de pradera pesado y oscuro encima de roca caliza dura. El este tiene suelo más ligero, pedregoso y arenoso.",
+    "src": "City of Fort Worth, Waterways and Climate",
+    "url": "https://www.fortworthtexas.gov/files/assets/public/development-services/documents/historic/resources/waterways-and-climate.pdf"
+   },
+   {
+    "k": "water",
+    "en": "Fort Worth’s tap water all comes from area lakes. The city’s 2023 report put hardness at 5 to 8 grains per gallon.",
+    "es": "El agua de la llave de Fort Worth viene toda de lagos de la zona. El reporte de 2023 de la ciudad marcó una dureza de 5 a 8 granos por galón.",
+    "src": "City of Fort Worth Water, Water Quality",
+    "url": "https://fortworthtexas.gov/departments/water/water-quality"
+   },
+   {
+    "k": "weather",
+    "en": "The 1995 Mayfest storm dropped hail up to softball size on Fort Worth, with about $2 billion in damage across Tarrant and Dallas counties.",
+    "es": "La tormenta de Mayfest de 1995 dejó caer granizo del tamaño de una pelota de softbol en Fort Worth, con unos $2 mil millones en daños en los condados de Tarrant y Dallas.",
+    "src": "National Weather Service Fort Worth, 1995 Mayfest Storm",
+    "url": "https://www.weather.gov/fwd/mayfest15"
+   },
+   {
+    "k": "local",
+    "en": "Fort Worth grew up on the cattle drives as “Cowtown” and calls itself “The City Where the West Begins.”",
+    "es": "Fort Worth creció con los arreos de ganado como “Cowtown” y se llama a sí misma “la ciudad donde empieza el Oeste”.",
+    "src": "Handbook of Texas, Fort Worth, TX",
+    "url": "https://www.tshaonline.org/handbook/entries/fort-worth-tx"
+   }
+  ]
+ },
+ {
+  "city": "Arlington",
+  "facts": [
+   {
+    "k": "soil",
+    "en": "East Arlington sits on fertile Blackland Prairie soil, while the west side has sandy loam.",
+    "es": "El este de Arlington está sobre el suelo fértil de la Pradera Negra (Blackland Prairie), y el oeste tiene suelo franco arenoso.",
+    "src": "Handbook of Texas, Arlington, TX",
+    "url": "https://www.tshaonline.org/handbook/entries/arlington-tx"
+   },
+   {
+    "k": "water",
+    "en": "Arlington’s water comes from four lakes: Cedar Creek, Richland-Chambers, Lake Arlington and Lake Benbrook. It has won Texas’s best-tasting surface water award three times.",
+    "es": "El agua de Arlington viene de cuatro lagos: Cedar Creek, Richland-Chambers, Lake Arlington y Lake Benbrook. Ha ganado tres veces el premio de Texas al agua superficial de mejor sabor.",
+    "src": "City of Arlington, Best Tasting Water 2021",
+    "url": "https://arlingtontx.gov/news/my_arlington_t_x/news_stories/best_tasting_water_2021"
+   },
+   {
+    "k": "weather",
+    "en": "In April 2012, an EF-2 tornado ran 4.6 miles from Kennedale into Arlington, damaging homes before it ended near Lake Arlington.",
+    "es": "En abril de 2012, un tornado EF-2 recorrió 4.6 millas desde Kennedale hasta Arlington y dañó casas antes de terminar cerca de Lake Arlington.",
+    "src": "National Weather Service Fort Worth, Kennedale-Arlington tornado",
+    "url": "https://www.weather.gov/fwd/april32012kennedalearlington"
+   },
+   {
+    "k": "local",
+    "en": "Six Flags Over Texas opened in Arlington on August 5, 1961.",
+    "es": "Six Flags Over Texas abrió en Arlington el 5 de agosto de 1961.",
+    "src": "Handbook of Texas, Arlington, TX",
+    "url": "https://www.tshaonline.org/handbook/entries/arlington-tx"
+   }
+  ]
+ },
+ {
+  "city": "Bedford",
+  "facts": [
+   {
+    "k": "soil",
+    "en": "Expansive clay sits under most Dallas-Fort Worth homes. When it dries out and shrinks, foundations can settle.",
+    "es": "Bajo la mayoría de las casas de Dallas-Fort Worth hay arcilla expansiva. Cuando se seca y se encoge, los cimientos pueden asentarse.",
+    "src": "Dallas Morning News, How prolonged heat affects North Texas homes (2023)",
+    "url": "https://dallasnews.com/news/weather/2023/08/24/how-does-excessive-prolonged-heat-affect-homes-in-north-texas"
+   },
+   {
+    "k": "water",
+    "en": "Bedford gets its water from the Trinity River Authority, which treats raw water piped from Lake Arlington.",
+    "es": "Bedford recibe su agua de la Trinity River Authority, que trata agua cruda que llega por tubería desde Lake Arlington.",
+    "src": "Trinity River Authority, Tarrant County Water Supply Project",
+    "url": "https://trinityra.org/services/water_treatment_and_distribution/tarrant_county_water_supply_project.php"
+   },
+   {
+    "k": "weather",
+    "en": "In the February 2021 freeze, the DFW weather station hit -2°F and stayed at or below freezing for 139 hours straight.",
+    "es": "En la helada de febrero de 2021, la estación del clima de DFW llegó a -2°F y se quedó en 32°F o menos por 139 horas seguidas.",
+    "src": "National Weather Service Fort Worth, February 2021 Winter Event",
+    "url": "https://weather.gov/fwd/Feb-2021-WinterEvent"
+   },
+   {
+    "k": "local",
+    "en": "Bedford’s settlers named their town after the county in Tennessee many of them came from.",
+    "es": "Los pioneros de Bedford le pusieron el nombre del condado de Tennessee de donde muchos venían.",
+    "src": "Handbook of Texas, Bedford, TX",
+    "url": "https://www.tshaonline.org/handbook/entries/bedford-tx"
+   }
+  ]
+ },
+ {
+  "city": "Benbrook",
+  "facts": [
+   {
+    "k": "soil",
+    "en": "Around Benbrook Lake the ground is shallow, stony clay loam, where juniper and oak trees grow.",
+    "es": "Alrededor de Benbrook Lake el suelo es franco arcilloso, poco profundo y pedregoso, donde crecen enebros y robles.",
+    "src": "Handbook of Texas, Benbrook Reservoir",
+    "url": "https://www.tshaonline.org/handbook/entries/benbrook-reservoir"
+   },
+   {
+    "k": "water",
+    "en": "Benbrook Water Authority’s water comes mostly from Benbrook Lake, with local wells adding to the supply.",
+    "es": "El agua de la Benbrook Water Authority viene sobre todo de Benbrook Lake, y pozos locales completan el suministro.",
+    "src": "Benbrook Water Authority, Drinking Water Quality Report 2022",
+    "url": "https://issuu.com/roguewater/docs/bwa-ccr2022-web"
+   },
+   {
+    "k": "weather",
+    "en": "In March 2016, the National Weather Service confirmed an EF-0 tornado touched down in Benbrook.",
+    "es": "En marzo de 2016, el Servicio Nacional de Meteorología confirmó que un tornado EF-0 tocó tierra en Benbrook.",
+    "src": "KERA News, March 9, 2016",
+    "url": "https://www.keranews.org/news/2016-03-09/latest-ef-0-tornado-confirmed-in-benbrook-bringing-total-to-five-tornadoes-in-24-hours"
+   },
+   {
+    "k": "local",
+    "en": "Benbrook was first called Miranda, then renamed for James M. Benbrook, who came from Indiana.",
+    "es": "Benbrook se llamaba Miranda al principio, y después tomó el nombre de James M. Benbrook, que venía de Indiana.",
+    "src": "Handbook of Texas, Benbrook, TX",
+    "url": "https://www.tshaonline.org/handbook/entries/benbrook-tx"
+   }
+  ]
+ },
+ {
+  "city": "Colleyville",
+  "facts": [
+   {
+    "k": "soil",
+    "en": "Tarrant County’s 2025 hazard plan lists expansive soil as a hazard across the whole county, Colleyville included.",
+    "es": "El plan de riesgos de 2025 del condado de Tarrant incluye el suelo expansivo como un riesgo en todo el condado, también en Colleyville.",
+    "src": "Tarrant County Hazard Mitigation Action Plan (2025)",
+    "url": "https://www.tarrantcountytx.gov/content/dam/main/emergency-management/documents/Tarrant_County_Multi-Jurisdictional_HazMAP_Redacted_EMGT.pdf"
+   },
+   {
+    "k": "water",
+    "en": "Colleyville buys its water from the Trinity River Authority, mostly from Lake Arlington. Its 2023 report put hardness at 119 mg/L.",
+    "es": "Colleyville compra su agua a la Trinity River Authority, sobre todo de Lake Arlington. Su reporte de 2023 marcó una dureza de 119 mg/L.",
+    "src": "City of Colleyville 2023 Water Quality Report",
+    "url": "https://colleyville.com/home/showpublisheddocument/11764/638562026247130000"
+   },
+   {
+    "k": "weather",
+    "en": "Thunderstorms, with their hail, high winds and lightning, top Colleyville’s list of natural hazards in the county’s 2025 plan.",
+    "es": "Las tormentas eléctricas, con granizo, vientos fuertes y rayos, encabezan la lista de riesgos naturales de Colleyville en el plan del condado de 2025.",
+    "src": "Tarrant County Hazard Mitigation Action Plan (2025)",
+    "url": "https://www.tarrantcountytx.gov/content/dam/main/emergency-management/documents/Tarrant_County_Multi-Jurisdictional_HazMAP_Redacted_EMGT.pdf"
+   },
+   {
+    "k": "local",
+    "en": "Colleyville is named for Dr. Lilburn Howard Colley, a local doctor, and became a city on January 10, 1956.",
+    "es": "Colleyville lleva el nombre del Dr. Lilburn Howard Colley, un médico de la zona, y se hizo ciudad el 10 de enero de 1956.",
+    "src": "City of Colleyville, History",
+    "url": "https://colleyville.com/colleyville/history-of-colleyville"
+   }
+  ]
+ },
+ {
+  "city": "Euless",
+  "facts": [
+   {
+    "k": "soil",
+    "en": "Expansive soil is one of the hazards Euless lists in Tarrant County’s 2025 plan, which says it affects the whole county.",
+    "es": "El suelo expansivo es uno de los riesgos que Euless incluye en el plan de 2025 del condado de Tarrant, que dice que afecta a todo el condado.",
+    "src": "Tarrant County Hazard Mitigation Action Plan (2025)",
+    "url": "https://www.tarrantcountytx.gov/content/dam/main/emergency-management/documents/Tarrant_County_Multi-Jurisdictional_HazMAP_Redacted_EMGT.pdf"
+   },
+   {
+    "k": "water",
+    "en": "Euless buys most of its water from the Trinity River Authority, with backup from city wells in the Trinity Aquifer.",
+    "es": "Euless compra la mayor parte de su agua a la Trinity River Authority, con respaldo de pozos de la ciudad en el acuífero Trinity.",
+    "src": "City of Euless, Water and Wastewater",
+    "url": "https://www.eulesstx.gov/departments/public-works-and-engineering/water-and-wastewater"
+   },
+   {
+    "k": "weather",
+    "en": "Thunderstorms, with hail, high winds and lightning, rank as Euless’s No. 1 natural hazard in the county’s 2025 plan.",
+    "es": "Las tormentas eléctricas, con granizo, vientos fuertes y rayos, son el riesgo natural número 1 de Euless en el plan del condado de 2025.",
+    "src": "Tarrant County Hazard Mitigation Action Plan (2025)",
+    "url": "https://www.tarrantcountytx.gov/content/dam/main/emergency-management/documents/Tarrant_County_Multi-Jurisdictional_HazMAP_Redacted_EMGT.pdf"
+   },
+   {
+    "k": "local",
+    "en": "Euless is named for Adam Euless, whose cotton gin served local farmers. He was elected Tarrant County sheriff in 1892.",
+    "es": "Euless lleva el nombre de Adam Euless, cuya desmotadora servía a los granjeros de la zona. Fue elegido sheriff del condado de Tarrant en 1892.",
+    "src": "City of Euless, History",
+    "url": "https://www.eulesstx.gov/community/history"
+   }
+  ]
+ },
+ {
+  "city": "Grapevine",
+  "facts": [
+   {
+    "k": "soil",
+    "en": "Grapevine’s master plan names expansive soil, mostly in the southeast part of the city, as a limit on building.",
+    "es": "El plan maestro de Grapevine señala el suelo expansivo, sobre todo en el sureste de la ciudad, como un límite para construir.",
+    "src": "City of Grapevine Comprehensive Master Plan (2023)",
+    "url": "https://grapevinetexas.gov/DocumentCenter/View/10075/Comprehensive-Master-Plan_December-2023"
+   },
+   {
+    "k": "water",
+    "en": "Grapevine treats water from Lake Grapevine and also buys from the Trinity River Authority. Its 2024 hardness was 117 mg/L.",
+    "es": "Grapevine trata agua de Lake Grapevine y también compra a la Trinity River Authority. Su dureza en 2024 fue de 117 mg/L.",
+    "src": "City of Grapevine 2024 Water Quality Report",
+    "url": "https://grapevinetexas.gov/DocumentCenter/View/11501/Water-Quality-Report-24-Final"
+   },
+   {
+    "k": "weather",
+    "en": "Tornadoes rank as Grapevine’s No. 1 natural hazard and thunderstorms with hail No. 2 in the county’s 2025 plan.",
+    "es": "Los tornados son el riesgo natural número 1 de Grapevine y las tormentas con granizo el número 2 en el plan del condado de 2025.",
+    "src": "Tarrant County Hazard Mitigation Action Plan (2025)",
+    "url": "https://www.tarrantcountytx.gov/content/dam/main/emergency-management/documents/Tarrant_County_Multi-Jurisdictional_HazMAP_Redacted_EMGT.pdf"
+   },
+   {
+    "k": "local",
+    "en": "Grapevine was founded in 1844 and is named for the wild mustang grapes that grew all over the area.",
+    "es": "Grapevine se fundó en 1844 y lleva el nombre de las uvas silvestres mustang que crecían por toda la zona.",
+    "src": "Grapevine Convention & Visitors Bureau, FAQs",
+    "url": "https://www.grapevinetexasusa.com/faqs/"
+   }
+  ]
+ },
+ {
+  "city": "Haltom City",
+  "facts": [
+   {
+    "k": "soil",
+    "en": "Tarrant County’s 2025 hazard plan says expansive soil affects the whole county, Haltom City included.",
+    "es": "El plan de riesgos de 2025 del condado de Tarrant dice que el suelo expansivo afecta a todo el condado, también a Haltom City.",
+    "src": "Tarrant County Hazard Mitigation Action Plan (2025)",
+    "url": "https://www.tarrantcountytx.gov/content/dam/main/emergency-management/documents/Tarrant_County_Multi-Jurisdictional_HazMAP_Redacted_EMGT.pdf"
+   },
+   {
+    "k": "water",
+    "en": "Haltom City’s water comes from lakes like Eagle Mountain Lake, Lake Worth and Cedar Creek. Its 2024 hardness ran 5 to 10 grains per gallon.",
+    "es": "El agua de Haltom City viene de lagos como Eagle Mountain Lake, Lake Worth y Cedar Creek. Su dureza en 2024 fue de 5 a 10 granos por galón.",
+    "src": "Haltom City Water Quality Report (2024 data)",
+    "url": "https://www.haltomcitytx.com/272/2025-Water-Quality-Report-PDF"
+   },
+   {
+    "k": "weather",
+    "en": "Flooding ranks as Haltom City’s top natural hazard in the county’s 2025 plan, ahead of tornadoes and hailstorms.",
+    "es": "Las inundaciones son el riesgo natural número 1 de Haltom City en el plan del condado de 2025, antes que los tornados y el granizo.",
+    "src": "Tarrant County Hazard Mitigation Action Plan (2025)",
+    "url": "https://www.tarrantcountytx.gov/content/dam/main/emergency-management/documents/Tarrant_County_Multi-Jurisdictional_HazMAP_Redacted_EMGT.pdf"
+   },
+   {
+    "k": "local",
+    "en": "Haltom City holds the site of Birdville, Tarrant County’s first county seat from 1849 to 1856.",
+    "es": "En Haltom City está el sitio de Birdville, la primera sede del condado de Tarrant, de 1849 a 1856.",
+    "src": "Texas Historical Commission Atlas, Birdville",
+    "url": "https://atlas.thc.texas.gov/Details/5439004893"
+   }
+  ]
+ },
+ {
+  "city": "Hurst",
+  "facts": [
+   {
+    "k": "soil",
+    "en": "Hurst sits just north of the West Fork of the Trinity River, where sand and gravel were dug from the river bottoms in the early 1900s.",
+    "es": "Hurst está justo al norte del brazo oeste del río Trinity, donde a principios de los 1900 se sacaba arena y grava del fondo del río.",
+    "src": "Handbook of Texas, Hurst, TX",
+    "url": "https://www.tshaonline.org/handbook/entries/hurst-tx"
+   },
+   {
+    "k": "water",
+    "en": "Hurst gets most of its water from Fort Worth, plus wells in the Trinity Aquifer. Its 2025 report lists hardness of 6 to 9 grains per gallon.",
+    "es": "Hurst recibe la mayor parte de su agua de Fort Worth, más pozos en el acuífero Trinity. Su reporte de 2025 marca una dureza de 6 a 9 granos por galón.",
+    "src": "City of Hurst Water Quality Report (2025)",
+    "url": "https://www.hursttx.gov/home/showpublisheddocument/14578/639167769286870000"
+   },
+   {
+    "k": "weather",
+    "en": "In October 2010, a fierce storm in Hurst’s Lakes of River Trails area broke windows, pulled fences apart and loosened shingles.",
+    "es": "En octubre de 2010, una tormenta fuerte en la zona de Lakes of River Trails en Hurst rompió ventanas, separó cercas y aflojó tejas.",
+    "src": "CBS News Texas, October 23, 2010",
+    "url": "https://cbsnews.com/texas/news/storm-causes-severe-damage-in-hurst"
+   },
+   {
+    "k": "local",
+    "en": "Hurst is named for William “Uncle Billy” Hurst, who let the Rock Island Railroad cross his land in 1903 if it built a depot.",
+    "es": "Hurst lleva el nombre de William “Uncle Billy” Hurst, que en 1903 dejó pasar el ferrocarril Rock Island por su tierra si construía una estación.",
+    "src": "City of Hurst Public Library, Hurst History",
+    "url": "https://hursttx.gov/about-us/departments/library/hurst-history"
+   }
+  ]
+ },
+ {
+  "city": "Keller",
+  "facts": [
+   {
+    "k": "soil",
+    "en": "Keller sits in the Eastern Cross Timbers, a belt of deep loamy soil where post oak and blackjack oak grow.",
+    "es": "Keller está en el Eastern Cross Timbers, una franja de suelo franco y profundo donde crecen robles post oak y blackjack.",
+    "src": "Handbook of Texas, Keller, TX and Tarrant County",
+    "url": "https://www.tshaonline.org/handbook/entries/keller-tx"
+   },
+   {
+    "k": "water",
+    "en": "Keller buys treated water from Fort Worth. Its 2021 report listed hardness of 6 to 11 grains per gallon.",
+    "es": "Keller compra agua tratada a Fort Worth. Su reporte de 2021 marcó una dureza de 6 a 11 granos por galón.",
+    "src": "City of Keller 2021 Drinking Water Quality Report",
+    "url": "https://cityofkeller.com/home/showpublisheddocument/27234/637877724257470000"
+   },
+   {
+    "k": "weather",
+    "en": "In April 2021, the National Weather Service got reports of hail up to 3.25 inches across in Keller.",
+    "es": "En abril de 2021, el Servicio Nacional de Meteorología recibió reportes de granizo de hasta 3.25 pulgadas en Keller.",
+    "src": "FOX 4 News, April 2021",
+    "url": "https://www.fox4news.com/news/large-hail-impacts-parts-of-northern-tarrant-county"
+   },
+   {
+    "k": "local",
+    "en": "Keller was first called Athol and was renamed for John C. Keller, a railroad foreman, by 1882.",
+    "es": "Keller se llamaba Athol al principio y para 1882 tomó el nombre de John C. Keller, capataz del ferrocarril.",
+    "src": "City of Keller, History",
+    "url": "https://www.cityofkeller.com/about-us/history"
+   }
+  ]
+ },
+ {
+  "city": "Mansfield",
+  "facts": [
+   {
+    "k": "soil",
+    "en": "Mansfield is in southeast Tarrant County, where the Blackland Prairie has rich clayey and loamy soil.",
+    "es": "Mansfield está en el sureste del condado de Tarrant, donde la Pradera Negra (Blackland Prairie) tiene suelo arcilloso y franco muy rico.",
+    "src": "Handbook of Texas, Tarrant County and Mansfield, TX",
+    "url": "https://www.tshaonline.org/handbook/entries/tarrant-county"
+   },
+   {
+    "k": "water",
+    "en": "Mansfield treats lake water from the Tarrant Regional Water District at its Bud Ervin plant. It’s about 5 to 7 grains of hardness.",
+    "es": "Mansfield trata agua de lago del Tarrant Regional Water District en su planta Bud Ervin. Tiene una dureza de unos 5 a 7 granos.",
+    "src": "City of Mansfield 2025 Water Quality Report",
+    "url": "https://cdnc.heyzine.com/flip-book/pdf/c8f6f05a980ef7e891df5a42397eecdbef416f4e-1.pdf"
+   },
+   {
+    "k": "weather",
+    "en": "On January 15, 2017, an EF-0 tornado touched down in Mansfield, damaging metal buildings, a house and a barn.",
+    "es": "El 15 de enero de 2017, un tornado EF-0 tocó tierra en Mansfield y dañó edificios de metal, una casa y un granero.",
+    "src": "National Weather Service Fort Worth, January 2017 storms",
+    "url": "https://www.weather.gov/fwd/170115_storms"
+   },
+   {
+    "k": "local",
+    "en": "Mansfield grew up around a three-story, steam-powered wheat and corn mill built in the winter of 1859-60.",
+    "es": "Mansfield creció alrededor de un molino de trigo y maíz de tres pisos, movido por vapor, construido en el invierno de 1859-60.",
+    "src": "Texas Historical Commission Atlas, Mansfield Mill",
+    "url": "https://atlas.thc.texas.gov/Details/5439003198"
+   }
+  ]
+ },
+ {
+  "city": "North Richland Hills",
+  "facts": [
+   {
+    "k": "water",
+    "en": "North Richland Hills buys its water from two suppliers, the City of Fort Worth and the Trinity River Authority, about half from each.",
+    "es": "North Richland Hills compra su agua a dos proveedores, la ciudad de Fort Worth y la Trinity River Authority, más o menos la mitad de cada uno.",
+    "src": "City of North Richland Hills FY2023 budget",
+    "url": "https://citybudgets.tarrantcounty.com/flipbook/CityBudgets/2023/North%20Richland%20Hills/files/basic-html/page151.html"
+   },
+   {
+    "k": "weather",
+    "en": "In March 2023, straight-line winds hit North Richland Hills hard, damaging roofs and snapping power poles.",
+    "es": "En marzo de 2023, vientos en línea recta golpearon fuerte a North Richland Hills, dañaron techos y partieron postes de luz.",
+    "src": "CBS News Texas, March 3, 2023",
+    "url": "https://cbsnews.com/texas/news/north-richland-hills-hit-hard-storms"
+   },
+   {
+    "k": "local",
+    "en": "Before the suburbs came, the land that became North Richland Hills was mostly dairy farms.",
+    "es": "Antes de los suburbios, la tierra que hoy es North Richland Hills era sobre todo de granjas lecheras.",
+    "src": "City of North Richland Hills FY2023 budget, history",
+    "url": "https://citybudgets.tarrantcounty.com/flipbook/CityBudgets/2023/North%20Richland%20Hills/files/basic-html/page90.html"
+   }
+  ]
+ },
+ {
+  "city": "Saginaw",
+  "facts": [
+   {
+    "k": "soil",
+    "en": "Expansive soil ranks as Saginaw’s No. 3 natural hazard in the county’s 2025 plan, behind only tornadoes and thunderstorms.",
+    "es": "El suelo expansivo es el riesgo natural número 3 de Saginaw en el plan del condado de 2025, solo detrás de los tornados y las tormentas.",
+    "src": "Tarrant County Hazard Mitigation Action Plan (2025)",
+    "url": "https://www.tarrantcountytx.gov/content/dam/main/emergency-management/documents/Tarrant_County_Multi-Jurisdictional_HazMAP_Redacted_EMGT.pdf"
+   },
+   {
+    "k": "water",
+    "en": "Saginaw buys all its water from Fort Worth, drawn from lakes like Eagle Mountain and Lake Worth. It tests at 6 to 9 grains per gallon of hardness.",
+    "es": "Saginaw compra toda su agua a Fort Worth, que la saca de lagos como Eagle Mountain y Lake Worth. Su dureza es de 6 a 9 granos por galón.",
+    "src": "City of Saginaw 2025 Water Quality Report",
+    "url": "https://cms2.revize.com/revize/saginawtx/Document%20Center/Department/Public%20Works/Water%20&%20Wastewater/Water%20Quality%20Report/WQR-Saginaw%20TX-Web%20CCR%202025.pdf"
+   },
+   {
+    "k": "local",
+    "en": "Around 1936 Saginaw got the Burrus Mill grain elevator, then the largest in Texas. Its first manager was future governor W. Lee O’Daniel.",
+    "es": "Hacia 1936 Saginaw recibió el elevador de granos de Burrus Mill, entonces el más grande de Texas. Su primer gerente fue el futuro gobernador W. Lee O’Daniel.",
+    "src": "Handbook of Texas, Saginaw, TX",
+    "url": "https://www.tshaonline.org/handbook/entries/saginaw-tx"
+   }
+  ]
+ },
+ {
+  "city": "Southlake",
+  "facts": [
+   {
+    "k": "soil",
+    "en": "Southlake sits in the Eastern Cross Timbers, a post oak and blackjack oak belt that grows on sandy or sandy loam soil.",
+    "es": "Southlake está en el Eastern Cross Timbers, una franja de robles post oak y blackjack que crece en suelo arenoso o franco arenoso.",
+    "src": "Texas Parks and Wildlife, Cross Timbers ecoregion",
+    "url": "https://tpwd.texas.gov/landwater/land/habitats/cross_timbers/ecoregions/cross_timbers.phtml"
+   },
+   {
+    "k": "water",
+    "en": "Southlake’s water starts in four Tarrant Regional Water District lakes and is treated by the City of Fort Worth.",
+    "es": "El agua de Southlake sale de cuatro lagos del Tarrant Regional Water District y la trata la ciudad de Fort Worth.",
+    "src": "MySouthlakeNews (City of Southlake)",
+    "url": "https://mysouthlakenews.com/how-is-water-delivered-to-southlake/"
+   },
+   {
+    "k": "weather",
+    "en": "In May 2025, lightning set a Southlake home on fire. A neighbor said it was the block’s third strike in five years.",
+    "es": "En mayo de 2025, un rayo incendió una casa en Southlake. Un vecino dijo que era el tercer rayo en la cuadra en cinco años.",
+    "src": "CBS News Texas, May 6, 2025",
+    "url": "https://www.cbsnews.com/texas/news/north-texas-lightning-strikes-southlake-colleyville-homes-damaged"
+   },
+   {
+    "k": "local",
+    "en": "Southlake became a town in 1956 by just six votes, and the mayor’s 13-year-old daughter suggested the name.",
+    "es": "Southlake se hizo pueblo en 1956 por solo seis votos, y la hija de 13 años del alcalde sugirió el nombre.",
+    "src": "Southlake Historical Society timeline",
+    "url": "https://southlakehistory.org/history-of-southlake/timeline/"
+   }
+  ]
+ },
+ {
+  "city": "Watauga",
+  "facts": [
+   {
+    "k": "soil",
+    "en": "Expansive soil ranks 5th among Watauga’s natural hazards in the county’s 2025 plan.",
+    "es": "El suelo expansivo es el quinto riesgo natural de Watauga en el plan del condado de 2025.",
+    "src": "Tarrant County Hazard Mitigation Action Plan (2025)",
+    "url": "https://www.tarrantcountytx.gov/content/dam/main/emergency-management/documents/Tarrant_County_Multi-Jurisdictional_HazMAP_Redacted_EMGT.pdf"
+   },
+   {
+    "k": "water",
+    "en": "Watauga buys its drinking water from the City of North Richland Hills.",
+    "es": "Watauga compra su agua potable a la ciudad de North Richland Hills.",
+    "src": "City of Watauga Annual Budget, Water and Sewer Fund",
+    "url": "https://citybudgets.tarrantcounty.com/flipbook/CityBudgets/2026/Watauga/files/basic-html/page44.html"
+   },
+   {
+    "k": "weather",
+    "en": "In August 2026, strong storm winds in Watauga downed power lines and broke windows on Rufe Snow Drive.",
+    "es": "En agosto de 2026, vientos fuertes de una tormenta en Watauga tumbaron cables de luz y rompieron ventanas en Rufe Snow Drive.",
+    "src": "NBC 5 Dallas-Fort Worth, August 27, 2026",
+    "url": "https://www.nbcdfw.com/news/local/strong-storms-leave-damage-power-outages-across-parts-of-tarrant-county/4068661/"
+   },
+   {
+    "k": "local",
+    "en": "Watauga’s name comes from a Cherokee word said to mean “village of many springs.”",
+    "es": "El nombre de Watauga viene de una palabra cheroqui que, según se dice, significa “pueblo de muchos manantiales”.",
+    "src": "Handbook of Texas, Watauga, TX",
+    "url": "https://www.tshaonline.org/handbook/entries/watauga-tx"
+   }
+  ]
+ },
+ {
+  "city": "White Settlement",
+  "facts": [
+   {
+    "k": "soil",
+    "en": "Tarrant County’s 2025 hazard plan lists expansive soil as a hazard across the county, White Settlement included.",
+    "es": "El plan de riesgos de 2025 del condado de Tarrant incluye el suelo expansivo como riesgo en todo el condado, también en White Settlement.",
+    "src": "Tarrant County Hazard Mitigation Action Plan (2025)",
+    "url": "https://www.tarrantcountytx.gov/content/dam/main/emergency-management/documents/Tarrant_County_Multi-Jurisdictional_HazMAP_Redacted_EMGT.pdf"
+   },
+   {
+    "k": "water",
+    "en": "White Settlement mixes water bought from Fort Worth with water from six city wells in the Paluxy and Trinity aquifers.",
+    "es": "White Settlement mezcla agua que compra a Fort Worth con agua de seis pozos de la ciudad en los acuíferos Paluxy y Trinity.",
+    "src": "City of White Settlement 2024 Water Quality Report",
+    "url": "https://wstx.us/DocumentCenter/View/4476/2024-Water-Consumer-Confidence-Report"
+   },
+   {
+    "k": "weather",
+    "en": "In October 2019, storms dropped golf ball-sized hail on parts of White Settlement.",
+    "es": "En octubre de 2019, unas tormentas dejaron caer granizo del tamaño de pelotas de golf en partes de White Settlement.",
+    "src": "CBS News Texas, October 11, 2019",
+    "url": "https://www.cbsnews.com/texas/news/severe-thunderstorms-golf-ball-sized-hail-tarrant-county"
+   },
+   {
+    "k": "local",
+    "en": "White Settlement grew up in the late 1850s around the homesteads of the Farmer brothers from Tennessee, and incorporated in 1941.",
+    "es": "White Settlement creció a finales de los 1850 alrededor de las granjas de los hermanos Farmer, de Tennessee, y se incorporó en 1941.",
+    "src": "Handbook of Texas, White Settlement, TX",
+    "url": "https://www.tshaonline.org/handbook/entries/white-settlement-tx"
+   }
+  ]
+ }
+]

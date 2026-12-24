@@ -158,9 +158,23 @@ def trades_for(site):
     out = {}
     for key, name, desc in trade_rows(site):
         d = data[key]
-        out[key] = {'ic': d['ic'], 'ex': d['ex'], 'asks': d['asks'][site['lang']],
+        out[key] = {'ic': d['ic'], 'ex': d['ex'], 'asks': d['asks'][site['lang']], 'about': d.get('about', {}).get(site['lang'], ''),
                     'route': TRADE_PREFIX[site['lang']] + _slug(name) + '/', 'name': name, 'desc': desc}
     return out
+
+
+CITY_KIND = {'en': {'soil': 'Ground', 'water': 'Water', 'weather': 'Weather', 'local': 'Local history'},
+             'es': {'soil': 'Suelo', 'water': 'Agua', 'weather': 'Clima', 'local': 'Historia'}}
+
+
+def city_facts(lang):
+    """Sourced facts for each service-area city (src/cities.json), in one language, for the rotating city cards."""
+    try:
+        data = json.load(open(os.path.join(SRC, 'cities.json'), encoding='utf-8'))
+    except FileNotFoundError:
+        return []
+    return [{'city': c['city'], 'facts': [{'kind': CITY_KIND[lang][f['k']], 'text': f[lang], 'src': f['src'], 'url': f['url']}
+                                          for f in c['facts']]} for c in data]
 
 
 def add_trade_pages():
@@ -169,13 +183,11 @@ def add_trade_pages():
             continue
         for key, t in trades_for(site).items():
             if site['lang'] == 'es':
-                title = f"Trabajos de {t['name'][0].lower() + t['name'][1:]} en Fort Worth · Downstreet Pro"
-                desc = (f"{t['desc']} Dueños de casa en Fort Worth y alrededores le piden ayuda a Downstreet; nos comunicamos con ellos primero "
-                        f"y le mandamos el trabajo a un solo pro. Usted paga solo después de que le pagan.")
+                title = f"Clientes y trabajos de {t['name'][0].lower() + t['name'][1:]} en Fort Worth, TX · Downstreet Pro"
+                desc = (f"{t['about'] or t['desc']} Le mandamos cada trabajo a un solo pro, y usted paga solo después de que le pagan.")
             else:
-                title = f"{t['name']} jobs in Fort Worth · Downstreet Pro"
-                desc = (f"{t['desc']} Homeowners around Fort Worth ask Downstreet for help; we contact them first and send the job "
-                        f"to one pro. You pay only after you get paid.")
+                title = f"{t['name']} leads and jobs in Fort Worth, TX · Downstreet Pro"
+                desc = (f"{t['about'] or t['desc']} We send each job to one pro, and you pay only after you get paid.")
             site['pages'].append(('t-' + key, t['route'], title, desc))
 
 
@@ -584,7 +596,7 @@ def main():
                   'function factory(DCLogic) {\n%s\nreturn Component;\n}\n'
                   'DC.mount({ template: TEMPLATE, factory: factory, routes: %s, titles: %s, alt: %s });\n'
                   '})();\n') % (site['source'], json.dumps(template, ensure_ascii=False, separators=(',', ':')),
-                                code.strip().replace('__TRADES__', json.dumps({k: {x: v[x] for x in ('ic', 'ex', 'asks', 'route')} for k, v in trades_for(site).items()}, ensure_ascii=False) if site['id'].startswith('pro') else '{}').replace('__HOUSE3D__', base + 'assets/house3d.js?v=' + vhash(os.path.join(OUT, 'assets', 'house3d.js'))), json.dumps(routes), json.dumps(titles, ensure_ascii=False), json.dumps(alt))
+                                code.strip().replace('__TRADES__', json.dumps({k: {x: v[x] for x in ('ic', 'ex', 'asks', 'route', 'about')} for k, v in trades_for(site).items()}, ensure_ascii=False) if site['id'].startswith('pro') else '{}').replace('__CITIES__', json.dumps(city_facts(site['lang']), ensure_ascii=False)).replace('__HOUSE3D__', base + 'assets/house3d.js?v=' + vhash(os.path.join(OUT, 'assets', 'house3d.js'))), json.dumps(routes), json.dumps(titles, ensure_ascii=False), json.dumps(alt))
         bundle_path = os.path.join(OUT, 'assets', site['id'] + '.js')
         if args.heads_only:
             # keep the saved bundle, but give it this build's page titles (the runtime sets document.title from them)

@@ -13,6 +13,10 @@
     "Luces en los árboles y arbustos del frente",
     "Quitar y guardar las luces en enero"
    ]
+  },
+  "about": {
+   "en": "Homeowners around Fort Worth hire out Christmas light installation every fall: roofline and gutter lights, tree and bush wrapping, and holiday light take-down and storage in January.",
+   "es": "Cada otoño, dueños de casa en Fort Worth contratan la instalación de luces de Navidad: luces en el techo y las canaletas, árboles y arbustos con luces, y quitar y guardar las luces en enero."
   }
  },
  "handy": {
@@ -29,6 +33,10 @@
     "Colgar repisas, televisiones y cortineros",
     "Arreglar una puerta que se atora y un barandal flojo"
    ]
+  },
+  "about": {
+   "en": "Handyman requests in Fort Worth and nearby cities cover small home repairs, TV and shelf mounting, door and drywall fixes, and punch lists before a sale or move-in.",
+   "es": "Los pedidos de handyman en Fort Worth y ciudades cercanas incluyen reparaciones pequeñas, instalar televisores y repisas, arreglar puertas y paredes, y listas de pendientes antes de vender o mudarse."
   }
  },
  "paint": {
@@ -45,6 +53,10 @@
     "Molduras exteriores y la puerta de entrada",
     "Pintar los gabinetes de la cocina"
    ]
+  },
+  "about": {
+   "en": "Painting jobs here include interior painting, exterior house painting, cabinet painting, trim, fences and touch-ups after repairs, for homes across Tarrant County.",
+   "es": "Los trabajos de pintura incluyen pintura interior, pintura exterior de casas, pintar gabinetes, molduras, cercas y retoques después de reparaciones, en casas de todo el condado de Tarrant."
   }
  },
  "drywall": {
@@ -61,6 +73,10 @@
     "Cortar y reponer una mancha de agua en el techo",
     "Igualar la textura después de un arreglo de plomería"
    ]
+  },
+  "about": {
+   "en": "Drywall work around Fort Worth means drywall repair and patching, water-damaged ceilings, new sheetrock, tape and float, and matching wall texture.",
+   "es": "El trabajo de drywall en Fort Worth incluye reparar y parchar paredes, techos dañados por agua, sheetrock nuevo, cinta y masilla, e igualar la textura de la pared."
   }
  },
  "gutter": {
@@ -77,6 +93,10 @@
     "Protectores para que no se tapen",
     "Canaletas nuevas sin uniones en la parte de atrás"
    ]
+  },
+  "about": {
+   "en": "Gutter jobs include gutter cleaning, gutter guards, downspout repair and new seamless gutter installation on homes in Fort Worth, Arlington and nearby cities.",
+   "es": "Los trabajos de canaletas incluyen limpieza de canaletas, protectores, reparar bajantes e instalar canaletas sin uniones en casas de Fort Worth, Arlington y ciudades cercanas."
   }
  },
  "pressure": {
@@ -93,6 +113,10 @@
     "Paredes exteriores y el patio de atrás",
     "Lavar y aclarar una cerca de madera"
    ]
+  },
+  "about": {
+   "en": "Pressure washing and power washing requests cover driveways, sidewalks, patios, house siding, fences and decks for homeowners around Fort Worth.",
+   "es": "Los pedidos de lavado a presión incluyen entradas de auto, banquetas, patios, el exterior de la casa, cercas y decks para dueños de casa en Fort Worth."
   }
  },
  "appliance": {
@@ -109,6 +133,10 @@
     "Un refrigerador que dejó de enfriar",
     "Una lavadora que no saca el agua"
    ]
+  },
+  "about": {
+   "en": "Appliance repair calls in Fort Worth and nearby cities cover washers, dryers, refrigerators, ovens, ranges and dishwashers that stopped working.",
+   "es": "Las llamadas de reparación de electrodomésticos en Fort Worth y ciudades cercanas son por lavadoras, secadoras, refrigeradores, hornos, estufas y lavaplatos que dejaron de funcionar."
   }
  },
  "floor": {
@@ -125,6 +153,10 @@
     "Loseta en el cuarto de lavado y el baño",
     "Cambiar la alfombra manchada del segundo piso"
    ]
+  },
+  "about": {
+   "en": "Flooring jobs include hardwood floor installation and refinishing, tile, luxury vinyl plank, laminate and carpet for homes across Tarrant County.",
+   "es": "Los trabajos de pisos incluyen instalar y restaurar pisos de madera, loseta, vinil tipo madera, laminado y alfombra en casas de todo el condado de Tarrant."
   }
  },
  "epoxy": {
@@ -141,6 +173,10 @@
     "Piso de taller que aguante manchas de aceite",
     "Resanar y volver a cubrir un piso de cochera que se pela"
    ]
+  },
+  "about": {
+   "en": "Epoxy jobs are mostly garage floor coatings: epoxy and polyaspartic floors, flake finishes and concrete prep for garages and shops around Fort Worth.",
+   "es": "Los trabajos de epoxi son sobre todo pisos de cochera: pisos de epoxi y poliaspártico, acabados con hojuelas y preparación del concreto en cocheras y talleres de Fort Worth."
   }
  },
  "cabinets": {
@@ -157,6 +193,10 @@
     "Cambiar los frentes de los gabinetes en vez de cambiarlos todos",
     "Mueble de baño nuevo con cubierta"
    ]
+  },
+  "about": {
+   "en": "Cabinet and countertop requests include new kitchen cabinets, cabinet refacing and painting, and quartz and granite countertop installation in Fort Worth and nearby cities.",
+   "es": "Los pedidos de gabinetes y cubiertas incluyen gabinetes nuevos de cocina, renovar o pintar gabinetes, e instalar cubiertas de cuarzo y granito en Fort Worth y ciudades cercanas."
   }
  },
  "doors": {
@@ -173,6 +213,10 @@
     "Una puerta de entrada nueva",
     "Puerta corrediza del patio que no cierra bien"
    ]
+  },
+  "about": {
+   "en": "Window and door jobs cover window replacement, energy-efficient windows, front entry doors, patio and sliding doors, and storm doors for Fort Worth homes.",
+   "es": "Los trabajos de ventanas y puertas incluyen cambiar ventanas, ventanas que ahorran energía, puertas de entrada, puertas de patio y corredizas, y puertas contra tormentas en Fort Worth."
   }
  },
  "fence": {
@@ -189,6 +233,10 @@
     "Una cerca de privacidad nueva de 6 pies",
     "Cambiar una puerta de cerca que se cayó"
    ]
+  },
+  "about": {
+   "en": "Fence jobs around Fort Worth include wood and cedar privacy fences, wrought iron fences, gates, and fence repair after storms and high winds.",
+   "es": "Los trabajos de cercas en Fort Worth incluyen cercas de privacidad de madera y cedro, cercas de hierro forjado, portones y reparar cercas después de tormentas y vientos fuertes."
   }
  },
  "deck": {
@@ -205,6 +253,10 @@
     "Reconstruir una terraza con tablas podridas",
     "Lijar y sellar una terraza descolorida"
    ]
+  },
+  "about": {
+   "en": "Deck requests include new wood and composite decks, deck repair and rebuilds, pergolas, and deck staining and sealing for homes in Tarrant County.",
+   "es": "Los pedidos de decks incluyen decks nuevos de madera y compuesto, reparar o reconstruir decks, pérgolas, y teñir y sellar decks en casas del condado de Tarrant."
   }
  },
  "insul": {
@@ -221,6 +273,10 @@
     "Aislamiento después de abrir paredes en una remodelación",
     "Sellar y aislar la entrada del ático"
    ]
+  },
+  "about": {
+   "en": "Insulation jobs cover attic insulation, blown-in insulation, wall insulation and air sealing that help Fort Worth homes stay cooler in the Texas summer.",
+   "es": "Los trabajos de aislamiento incluyen aislar el ático, aislamiento soplado, aislar paredes y sellar fugas de aire para que las casas de Fort Worth estén más frescas en el verano de Texas."
   }
  },
  "land": {
@@ -237,6 +293,10 @@
     "Jardineras con orillas y mantillo",
     "Limpieza de otoño y poda de árboles"
    ]
+  },
+  "about": {
+   "en": "Landscaping requests around Fort Worth include sod installation, flower beds, tree planting and trimming, mulch, sprinkler repair and seasonal yard cleanup.",
+   "es": "Los pedidos de jardinería en Fort Worth incluyen poner pasto en rollo, jardineras, plantar y podar árboles, mantillo, reparar aspersores y limpieza del jardín por temporada."
   }
  },
  "chim": {
@@ -253,6 +313,10 @@
     "Cambiar una tapa de chimenea oxidada",
     "Inserto de gas para una chimenea de leña vieja"
    ]
+  },
+  "about": {
+   "en": "Chimney and fireplace work includes chimney sweeping, chimney caps, cracked crown repair, and gas fireplace inserts for homes in Fort Worth and nearby cities.",
+   "es": "El trabajo de chimeneas incluye deshollinar, tapas de chimenea, reparar coronas agrietadas e insertos de gas para chimeneas en casas de Fort Worth y ciudades cercanas."
   }
  },
  "gen": {
@@ -269,6 +333,10 @@
     "Servicio anual a un generador que ya tienen",
     "Interruptor de transferencia para un generador portátil"
    ]
+  },
+  "about": {
+   "en": "Generator jobs cover whole-home standby generator installation, transfer switches, and generator service and repair for homeowners around Fort Worth.",
+   "es": "Los trabajos de generadores incluyen instalar generadores de respaldo para toda la casa, interruptores de transferencia, y servicio y reparación de generadores en Fort Worth."
   }
  },
  "water": {
@@ -285,6 +353,10 @@
     "Filtro para toda la casa",
     "Sistema de agua para beber debajo del fregadero"
    ]
+  },
+  "about": {
+   "en": "Water treatment requests include water softener installation, whole-house water filters and reverse osmosis systems for homes across Tarrant County.",
+   "es": "Los pedidos de tratamiento de agua incluyen instalar suavizadores de agua, filtros para toda la casa y sistemas de ósmosis inversa en casas del condado de Tarrant."
   }
  },
  "smart": {
@@ -301,6 +373,10 @@
     "Timbre con video y cerradura inteligente",
     "Instalar y conectar aparatos que ya tienen"
    ]
+  },
+  "about": {
+   "en": "Smart home and security jobs include security camera installation, video doorbells, smart locks, smart thermostats and alarm systems in Fort Worth and nearby cities.",
+   "es": "Los trabajos de casa inteligente y seguridad incluyen instalar cámaras de seguridad, timbres con video, cerraduras inteligentes, termostatos inteligentes y alarmas en Fort Worth y ciudades cercanas."
   }
  },
  "kitchen": {
@@ -317,6 +393,10 @@
     "Gabinetes, encimeras y azulejo nuevos",
     "Quitar una pared entre la cocina y la sala"
    ]
+  },
+  "about": {
+   "en": "Kitchen remodeling requests around Fort Worth range from new cabinets, countertops and backsplash to full kitchen remodels with a new layout.",
+   "es": "Los pedidos de remodelación de cocina en Fort Worth van desde gabinetes, cubiertas y salpicadero nuevos hasta remodelaciones completas con otra distribución."
   }
  },
  "bath": {
@@ -333,6 +413,10 @@
     "Remodelación completa del baño principal",
     "Volver a poner azulejo en una regadera con fuga"
    ]
+  },
+  "about": {
+   "en": "Bathroom remodeling jobs include tub-to-shower conversions, walk-in showers, tile work, new vanities and full bathroom remodels in Fort Worth and nearby cities.",
+   "es": "Los trabajos de remodelación de baño incluyen cambiar tina por regadera, regaderas sin escalón, trabajo de loseta, lavabos nuevos y remodelaciones completas en Fort Worth y ciudades cercanas."
   }
  },
  "basement": {
@@ -349,6 +433,10 @@
     "Agregar una ventana de escape",
     "Reparar y secar después de que entró agua"
    ]
+  },
+  "about": {
+   "en": "Basements are rare in North Texas, so these jobs are mostly basement finishing, repairs and egress windows on homes that have one.",
+   "es": "En el norte de Texas pocas casas tienen sótano, así que estos trabajos son sobre todo terminar sótanos, reparaciones y ventanas de salida en casas que sí tienen."
   }
  },
  "addition": {
@@ -365,6 +453,10 @@
     "Convertir la cochera en cuarto",
     "Un segundo piso sobre parte de la casa"
    ]
+  },
+  "about": {
+   "en": "Home addition and remodeling requests include room additions, second-story additions, garage conversions and whole-house remodels around Fort Worth.",
+   "es": "Los pedidos de ampliaciones y remodelaciones incluyen cuartos nuevos, segundos pisos, convertir la cochera en cuarto y remodelar toda la casa en Fort Worth."
   }
  },
  "roof": {
@@ -381,6 +473,10 @@
     "Una gotera arriba de la sala",
     "Techo nuevo completo en una casa vieja"
    ]
+  },
+  "about": {
+   "en": "Roofing leads in Fort Worth, Arlington and nearby cities come from homeowners asking for roof repair, roof leak fixes, hail and storm damage inspections and full roof replacement.",
+   "es": "Los clientes de techos en Fort Worth, Arlington y ciudades cercanas son dueños de casa que piden reparar el techo, arreglar goteras, revisar daños por granizo y tormentas, y cambiar el techo completo."
   }
  },
  "siding": {
@@ -397,6 +493,10 @@
     "Tablas podridas cerca del suelo",
     "Revestimiento nuevo completo de fibrocemento"
    ]
+  },
+  "about": {
+   "en": "Siding jobs include hail damage siding repair, rotted siding replacement, fiber cement (Hardie) siding and vinyl siding for Fort Worth homes.",
+   "es": "Los trabajos de revestimiento incluyen reparar daños por granizo, cambiar revestimiento podrido, revestimiento de fibrocemento (Hardie) y de vinil en casas de Fort Worth."
   }
  },
  "found": {
@@ -413,6 +513,10 @@
     "Una revisión antes de comprar una casa",
     "Drenaje para alejar el agua de la losa"
    ]
+  },
+  "about": {
+   "en": "Foundation repair requests in Fort Worth and nearby cities include slab foundation repair, pier and beam work, foundation cracks, settling and drainage fixes. Much of the area’s clay soil shrinks and swells.",
+   "es": "Los pedidos de reparación de cimientos en Fort Worth y ciudades cercanas incluyen losas, pilotes y vigas, grietas, asentamientos y arreglos de drenaje. Gran parte del suelo arcilloso de la zona se encoge y se hincha."
   }
  },
  "concrete": {
@@ -429,6 +533,10 @@
     "Un patio nuevo atrás",
     "Ampliar la banqueta a la puerta de entrada"
    ]
+  },
+  "about": {
+   "en": "Concrete jobs include driveway replacement, cracked driveway repair, new sidewalks, patios and concrete slabs for homes around Fort Worth.",
+   "es": "Los trabajos de concreto incluyen cambiar entradas de auto, reparar entradas agrietadas, banquetas nuevas, patios y losas de concreto en casas de Fort Worth."
   }
  },
  "mason": {
@@ -445,6 +553,10 @@
     "Reconstruir escalones del frente que se desmoronan",
     "Reparar estuco después de una fuga"
    ]
+  },
+  "about": {
+   "en": "Masonry and stucco work covers brick repair, tuckpointing, stone veneer, steps and stucco repair on homes in Fort Worth and nearby cities.",
+   "es": "El trabajo de albañilería y estuco incluye reparar ladrillo, rejuntar, chapa de piedra, escalones y reparar estuco en casas de Fort Worth y ciudades cercanas."
   }
  },
  "solar": {
@@ -461,6 +573,10 @@
     "Una batería para tener luz cuando se va",
     "Quitar y volver a poner paneles por un techo nuevo"
    ]
+  },
+  "about": {
+   "en": "Solar requests include rooftop solar panel installation, home battery backup and solar panel repair for homeowners across Tarrant County.",
+   "es": "Los pedidos de energía solar incluyen instalar paneles solares en el techo, baterías de respaldo para la casa y reparar paneles solares en todo el condado de Tarrant."
   }
  },
  "septic": {
@@ -477,6 +593,10 @@
     "Inspección con cámara antes de comprar",
     "Vaciar la fosa séptica y poner un registro nuevo"
    ]
+  },
+  "about": {
+   "en": "Septic and sewer jobs include sewer line repair and replacement, drain cleanouts, and septic tank pumping and service for homes around Fort Worth.",
+   "es": "Los trabajos de fosa séptica y drenaje incluyen reparar y cambiar la línea de drenaje, registros de limpieza, y vaciar y dar servicio a fosas sépticas en casas de Fort Worth."
   }
  }
 }
