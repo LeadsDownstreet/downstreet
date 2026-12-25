@@ -32,6 +32,8 @@ CREATE TABLE IF NOT EXISTS jobs (
   bad_reason TEXT,
   sent_on TEXT,
   accepted_at TEXT,
+  homeowner_email TEXT,
+  homeowner_hash TEXT,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS jobs_by_contractor ON jobs(contractor_id);
@@ -120,3 +122,8 @@ CREATE TABLE IF NOT EXISTS quotes (
 CREATE INDEX IF NOT EXISTS quotes_by_status ON quotes(status);
 CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT);
 CREATE TABLE IF NOT EXISTS reminders (invoice_id INTEGER NOT NULL, step TEXT NOT NULL, sent_at TEXT, PRIMARY KEY (invoice_id, step));
+
+CREATE INDEX IF NOT EXISTS jobs_by_homeowner ON jobs(homeowner_hash);
+CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY, job_id INTEGER NOT NULL, sender TEXT NOT NULL, body TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS messages_by_job ON messages(job_id, id);
+CREATE TABLE IF NOT EXISTS hsessions (token_hash TEXT PRIMARY KEY, email_hash TEXT NOT NULL, csrf TEXT NOT NULL, demo INTEGER NOT NULL DEFAULT 0, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL);

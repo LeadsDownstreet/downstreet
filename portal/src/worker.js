@@ -11,6 +11,7 @@
 import {hubRoute, syncRoute, profileBanner} from './hub.js';
 import {secureDB, keyedHash, hashMatches, safeEqual, encryptExisting, plainCount} from './secure.js';
 import {dueNotice, dueWhen, invChip, duesRoute, newDueDate} from './dues.js';
+import {homeRoute, chatRoute, msgCounts, chatLink, setHomeowner} from './chat.js';
 import {PHONE_CSS, HEAD_TAGS, SW_REGISTER, phonePublic, phoneRoute, installHint, jobActions, acceptedChip, acceptedFlash} from './phone.js';
 
 const FEE_CAP = 1000000; // $10,000 in cents
@@ -286,7 +287,7 @@ function showContact(j) { return ['New', 'Booked', 'Quoted', 'Won'].indexOf(j.st
 
 async function pageJobs(ctx) {
   const t = ctx.t, me = ctx.me, L = ctx.lang, env = ctx.env;
-  const jobs = await myJobs(env, me.id);
+  const jobs = await myJobs(env, me.id), mc = await msgCounts(env, me.id);
   const open = (await env.DB.prepare("SELECT COUNT(*) n, COALESCE(SUM(amount_cents),0) s, MIN(due_on) d FROM invoices WHERE contractor_id = ? AND status IN ('open','zelle_sent','processing')").bind(me.id).first());
   const month = today().slice(0, 7);
   const won = jobs.filter(j => j.status === 'Won' && (j.collected_on || '').slice(0, 7) === month);
@@ -313,7 +314,7 @@ async function pageJobs(ctx) {
       c = '<div class="meta"><span>' + t.homeowner + ': <b>' + esc(j.homeowner_name) + '</b></span>' + (j.homeowner_phone ? '<a href="' + esc(telHref(j.homeowner_phone)) + '">' + esc(j.homeowner_phone) + '</a>' : '') + (j.address ? '<span>' + esc(j.address) + '</span>' : '') + '</div>';
     }
     return '<article class="card job" id="job-' + j.id + '"><div class="top"><div class="row"><b>' + esc(j.lead_id || '#' + j.id) + '</b>' + chip(t, st) + acceptedChip(j, L) + '</div></div>' +
-      '<h2 style="font-size:20px">' + esc(j.title) + '</h2>' + m + c + jobActions(j, L, me.csrf, showContact(j)) + '</article>';
+      '<h2 style="font-size:20px">' + esc(j.title) + '</h2>' + m + c + jobActions(j, L, me.csrf, showContact(j)) + chatLink(j, L, mc) + '</article>';
   }).join('') + '</div><p class="muted">' + t.feeRule + '</p>';
   return html(shell(ctx, t.jobs, b, 'jobs'));
 }
@@ -324,7 +325,7 @@ async function pageJob(ctx, id, msg, err) {
   if (!j) { return notFound(ctx); }
   const st = displayStatus(j), editable = ['New', 'Booked', 'Quoted'].indexOf(j.status) >= 0;
   let b = '<p><a href="/jobs">← ' + t.back + '</a></p><div class="row"><span class="eyebrow">' + esc(j.lead_id || '#' + j.id) + '</span>' + chip(t, st) + '</div><h1>' + esc(j.title) + '</h1>';
-  b += note(msg) + note(err, 'err');
+  b += note(msg) + note(err, 'err') + chatLink(j, L, null);
   b += '<div class="card job"><div class="meta"><span>' + t.where + ': <b>' + esc([j.address, j.city, j.zip].filter(Boolean).join(', ')) + '</b></span><span>' + t.sent + ' ' + fmtDate(j.sent_on, L) + '</span>' + (j.trade ? '<span>' + esc(j.trade) + '</span>' : '') + '</div>';
   if (showContact(j)) { b += '<div class="meta"><span>' + t.homeowner + ': <b>' + esc(j.homeowner_name) + '</b></span>' + (j.homeowner_phone ? '<a href="' + esc(telHref(j.homeowner_phone)) + '">' + esc(j.homeowner_phone) + '</a>' : '') + '</div>'; }
   if (j.details) { b += '<p style="color:var(--body)"><b>' + t.details + ':</b> ' + esc(j.details) + '</p>'; }
@@ -431,7 +432,7 @@ async function postStripe(ctx, id) {
 
 // ---------- admin ----------
 function adminNav(active) {
-  return '<div class="row">' + [['/admin', 'Overview'], ['/admin/quotes', 'Quote requests'], ['/admin/contractors', 'Contractors'], ['/admin/jobs', 'Jobs'], ['/admin/invoices', 'Invoices'], ['/admin/sync', 'Sheet backup']]
+  return '<div class="row">' + [['/admin', 'Overview'], ['/admin/quotes', 'Quote requests'], ['/admin/contractors', 'Contractors'], ['/admin/jobs', 'Jobs'], ['/admin/invoices', 'Invoices'], ['/admin/sync', 'Sheet backup'], ['/admin/chats', 'Chats']]
     .map(a => '<a class="btn ' + (a[0] === active ? '' : 'ghost ') + 'sm" href="' + a[0] + '">' + a[1] + '</a>').join('') + '</div>';
 }
 function opt(v, label, sel) { return '<option value="' + esc(v) + '"' + (String(v) === String(sel) ? ' selected' : '') + '>' + esc(label) + '</option>'; }
@@ -536,6 +537,7 @@ async function adminJobForm(ctx, id, err) {
     '<label>Lead ID (from the sheet)<input name="lead_id" maxlength="20" placeholder="DS-1001" value="' + esc(j.lead_id || '') + '"></label>' +
     '<label>Job<input name="title" required maxlength="140" placeholder="Leaning fence posts" value="' + esc(j.title || '') + '"></label><label>Trade<input name="trade" maxlength="80" value="' + esc(j.trade || '') + '"></label>' +
     '<label>Homeowner name<input name="homeowner_name" maxlength="100" value="' + esc(j.homeowner_name || '') + '"></label><label>Homeowner phone<input name="homeowner_phone" maxlength="40" value="' + esc(j.homeowner_phone || '') + '"></label>' +
+    '<label>Homeowner email (lets them chat with the pro)<input name="homeowner_email" type="email" maxlength="200" value="' + esc(j.homeowner_email || '') + '"></label>' +
     '<label>Street address<input name="address" maxlength="160" value="' + esc(j.address || '') + '"></label><label>City<input name="city" maxlength="60" value="' + esc(j.city || '') + '"></label>' +
     '<label>ZIP<input name="zip" maxlength="10" value="' + esc(j.zip || '') + '"></label><label>Sent to pro on<input type="date" name="sent_on" value="' + esc(j.sent_on || '') + '"></label>' +
     '<label>Status<select name="status">' + STATUSES.map(s => opt(s, s, j.status)).join('') + '</select></label><label>Next step<input name="next_step" maxlength="120" value="' + esc(j.next_step || '') + '"></label>' +
@@ -573,6 +575,7 @@ async function adminSaveJob(ctx, id, f) {
       id = r.meta.last_row_id;
     }
   } catch (e) { return adminJobForm(ctx, old ? id : 0, 'That lead ID is already used on another job.'); }
+  await setHomeowner(env, id, f.get('homeowner_email'));
   await logEvent(env, {contractor_id: v.contractor_id, job_id: id, actor: ctx.me.email, kind: old ? 'job_saved' : 'job_added', detail: v.status + (v.amount_cents ? ' ' + money(v.amount_cents) : '')});
   if (v.status === 'Won') { await ensureInvoice(env, Object.assign({id: Number(id)}, v), ctx.me.email); }
   else if (old) { await env.DB.prepare("UPDATE invoices SET status = 'void' WHERE job_id = ? AND status IN ('open','zelle_sent')").bind(id).run(); }
@@ -746,6 +749,8 @@ async function route(req, env) {
     }
     return redirect('/invoices');
   }
+  const ho = await homeRoute(ctx, p, M, form);
+  if (ho) { return ho; }
   if (!me) { return M === 'GET' && p !== '/' ? redirect('/signin?m=again') : (M === 'GET' ? signinPage(ctx) : redirect('/signin')); }
   if (M === 'POST' && form.get('csrf') !== me.csrf) { return redirect('/signin?m=again'); }
 
@@ -755,6 +760,8 @@ async function route(req, env) {
   if (dr) { return dr; }
   const pr = await phoneRoute(ctx, p, M, form);
   if (pr) { return pr; }
+  const cr = await chatRoute(ctx, p, M, form);
+  if (cr) { return cr; }
 
   if (p === '/signout' && M === 'POST') {
     await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(me.token_hash).run();
@@ -813,4 +820,4 @@ export default {
   }
 };
 
-export {esc, html, shell, redirect, json, note, sha, rand, now, today, clip, normEmail, validEmail, money, fmtDate, opt, hidden, adminNav, logEvent, W, LINK_DAYS, sendMail, mailReady, invNo, addDays, tpl};
+export {esc, html, shell, redirect, json, note, sha, rand, now, today, clip, normEmail, validEmail, money, fmtDate, opt, hidden, adminNav, logEvent, W, LINK_DAYS, demoAllowed, sendMail, mailReady, invNo, addDays, tpl};

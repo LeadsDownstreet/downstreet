@@ -1,6 +1,7 @@
 // Downstreet Pro portal, part 2: trades, availability, homeowner quote requests, matching,
 // and the Google Sheets backup sync. Keep this file free of backticks.
 import {esc, html, shell, redirect, json, note, sha, rand, now, today, clip, normEmail, validEmail, money, fmtDate, opt, hidden, adminNav, logEvent, W, LINK_DAYS} from './worker.js';
+import {setHomeowner} from './chat.js';
 
 // The 30 trades on downstreetleads.com, in English and Spanish.
 export const TRADES = [
@@ -303,6 +304,7 @@ export async function matchQuote(env, qid, cid, actor) {
     const r = await env.DB.prepare("INSERT INTO jobs (lead_id, contractor_id, title, trade, zip, city, homeowner_name, homeowner_phone, address, details, status, sent_on) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'New', ?)")
       .bind(lead, cid, title, q.trade || null, q.zip || null, q.city || null, q.name || null, q.phone || null, q.address || null, q.details || null, today()).run();
     jid = r.meta.last_row_id;
+    if (q.email) { await setHomeowner(env, jid, q.email); }
   } catch (e) { return 'A job with lead ID ' + lead + ' already exists. Change the request’s lead ID or remove the old job first.'; }
   await env.DB.prepare("UPDATE quotes SET status = 'Matched', contractor_id = ?, job_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(cid, jid, qid).run();
   await logEvent(env, {contractor_id: cid, job_id: jid, actor: actor, kind: 'quote_matched', detail: lead + ' to ' + c.name});
