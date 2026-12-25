@@ -11,3 +11,25 @@ INSERT OR IGNORE INTO quotes (lead_id, received_on, name, phone, trade, address,
  ('DEMO-2102', '2026-12-24', 'Robin Sample', '(817) 555-0122', 'Painting', '820 Example Ave', 'Arlington', '76010', 'Interior paint, two bedrooms and a hallway.', 'New', 'website form'),
  ('DEMO-2103', '2026-12-23', 'Drew Sample', '(817) 555-0123', 'Roofing', '830 Example Rd', 'Benbrook', '76126', 'Shingles missing after the storm, small leak in the garage.', 'New', 'website form'),
  ('DEMO-2104', '2026-12-22', 'Kai Sample', '(817) 555-0124', 'Solar', '840 Example Ln', 'Keller', '76248', 'Wants a quote for solar panels.', 'New', 'admin');
+
+-- Test accounts asked for on Dec 25 (all @example.com, so remove-demo.sql removes them too).
+INSERT OR IGNORE INTO contractors (email, name, business, phone, trade, lang, is_admin, available, available_note) VALUES
+ ('john.doe@example.com', 'John Doe', 'Doe Roofing & Siding (test)', '(817) 555-0201', 'Roofing', 'en', 0, 1, NULL),
+ ('jane.doe@example.com', 'Jane Doe', 'Jane Doe Painting (test)', '(817) 555-0202', 'Painting', 'es', 0, 1, NULL),
+ ('test@example.com', 'Test', NULL, '(817) 555-0203', 'Handyman', 'en', 0, 0, 'Testing only, back Jan 2'),
+ ('test1@example.com', 'Test1', 'Test1 Concrete (test)', '(817) 555-0204', 'Concrete & driveways', 'en', 0, 1, NULL);
+INSERT OR REPLACE INTO contractor_trades (contractor_id, trade, specialized) VALUES
+ ((SELECT id FROM contractors WHERE email = 'john.doe@example.com'), 'Roofing', 1),
+ ((SELECT id FROM contractors WHERE email = 'john.doe@example.com'), 'Siding', 0),
+ ((SELECT id FROM contractors WHERE email = 'john.doe@example.com'), 'Gutters & gutter cleaning', 0),
+ ((SELECT id FROM contractors WHERE email = 'john.doe@example.com'), 'Solar', 0),
+ ((SELECT id FROM contractors WHERE email = 'jane.doe@example.com'), 'Painting', 1),
+ ((SELECT id FROM contractors WHERE email = 'jane.doe@example.com'), 'Drywall', 0),
+ ((SELECT id FROM contractors WHERE email = 'jane.doe@example.com'), 'Pressure washing', 0),
+ ((SELECT id FROM contractors WHERE email = 'jane.doe@example.com'), 'Cabinets & countertops', 0),
+ ((SELECT id FROM contractors WHERE email = 'test@example.com'), 'Handyman', 0),
+ ((SELECT id FROM contractors WHERE email = 'test@example.com'), 'Fencing', 0),
+ ((SELECT id FROM contractors WHERE email = 'test@example.com'), 'Landscaping', 0),
+ ((SELECT id FROM contractors WHERE email = 'test1@example.com'), 'Concrete & driveways', 1),
+ ((SELECT id FROM contractors WHERE email = 'test1@example.com'), 'Masonry & stucco', 0),
+ ((SELECT id FROM contractors WHERE email = 'test1@example.com'), 'Foundation & waterproofing', 0);
