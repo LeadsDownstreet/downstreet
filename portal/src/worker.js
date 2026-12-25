@@ -7,6 +7,8 @@
 //       MAIL_FROM (only with Resend), SITE_URL (the public Pro site).
 // Secrets (optional): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY.
 
+import {hubRoute, syncRoute, profileBanner} from './hub.js';
+
 const FEE_CAP = 1000000; // $10,000 in cents
 const CODE_MIN = 10, SESSION_DAYS = 30, LINK_DAYS = 7;
 const STATUSES = ['New', 'Booked', 'Quoted', 'Won', 'Lost', 'Bad lead'];
@@ -137,6 +139,7 @@ function shell(ctx, title, body, active) {
   if (me) {
     nav += '<a href="/jobs" class="' + (active === 'jobs' ? 'on' : '') + '">' + t.jobs + '</a>';
     nav += '<a href="/invoices" class="' + (active === 'invoices' ? 'on' : '') + '">' + t.invoices + '</a>';
+    nav += '<a href="/profile" class="' + (active === 'profile' ? 'on' : '') + '">' + (ctx.lang === 'es' ? 'Mi perfil' : 'My profile') + '</a>';
     if (me.is_admin) { nav += '<a href="/admin" class="' + (active === 'admin' ? 'on' : '') + '">' + t.admin + '</a>'; }
   }
   nav += '<a href="/lang?to=' + (ctx.lang === 'es' ? 'en' : 'es') + '&back=' + encodeURIComponent(path) + '" lang="' + (ctx.lang === 'es' ? 'en' : 'es') + '">' + t.other + '</a>';
@@ -276,7 +279,7 @@ async function pageJobs(ctx) {
     ['hot', t.kDue, money(open.s), open.n ? tpl(t.kDueS, {date: fmtDate(open.d, L)}) : t.kDueNone]
   ];
   let b = '<div style="display:flex;flex-direction:column;gap:12px"><p class="eyebrow">' + t.portal + '</p><h1>' + esc(tpl(t.hi, {name: (me.name || '').split(' ')[0]})) + '</h1><p class="lede">' + t.hiP + '</p></div>';
-  b += note(ctx.flash);
+  b += note(ctx.flash) + profileBanner(ctx);
   b += '<div class="kpis">' + kp.map(k => '<div class="kpi ' + k[0] + '"><span>' + k[1] + '</span><b>' + k[2] + '</b><span>' + k[3] + '</span></div>').join('') + '</div>';
   const openInv = (await env.DB.prepare("SELECT COUNT(*) n, COALESCE(SUM(amount_cents),0) s FROM invoices WHERE contractor_id = ? AND status = 'open'").bind(me.id).first());
   if (openInv.n) { b += '<div class="bar"><span>' + tpl(t.oweBar, {n: openInv.n, amt: money(openInv.s)}) + '</span><a class="btn ghost sm" style="border-color:#1E2226;color:#1E2226" href="/invoices">' + t.payNow + '</a></div>'; }
@@ -410,7 +413,7 @@ async function postStripe(ctx, id) {
 
 // ---------- admin ----------
 function adminNav(active) {
-  return '<div class="row">' + [['/admin', 'Overview'], ['/admin/contractors', 'Contractors'], ['/admin/jobs', 'Jobs'], ['/admin/invoices', 'Invoices']]
+  return '<div class="row">' + [['/admin', 'Overview'], ['/admin/quotes', 'Quote requests'], ['/admin/contractors', 'Contractors'], ['/admin/jobs', 'Jobs'], ['/admin/invoices', 'Invoices'], ['/admin/sync', 'Sheet backup']]
     .map(a => '<a class="btn ' + (a[0] === active ? '' : 'ghost ') + 'sm" href="' + a[0] + '">' + a[1] + '</a>').join('') + '</div>';
 }
 function opt(v, label, sel) { return '<option value="' + esc(v) + '"' + (String(v) === String(sel) ? ' selected' : '') + '>' + esc(label) + '</option>'; }
@@ -418,13 +421,14 @@ function hidden(me) { return '<input type="hidden" name="csrf" value="' + esc(me
 
 async function adminOverview(ctx) {
   const env = ctx.env;
-  const c = await env.DB.prepare('SELECT COUNT(*) n FROM contractors WHERE active = 1 AND is_admin = 0').first();
+  const c = await env.DB.prepare('SELECT COUNT(*) n, SUM(available) av FROM contractors WHERE active = 1 AND is_admin = 0').first();
+  const nq = await env.DB.prepare("SELECT COUNT(*) n FROM quotes WHERE status = 'New'").first();
   const j = await env.DB.prepare("SELECT SUM(status='New') n, SUM(status IN ('Booked','Quoted')) o, SUM(status='Won') w, COUNT(*) a FROM jobs").first();
   const i = await env.DB.prepare("SELECT COALESCE(SUM(CASE WHEN status IN ('open','zelle_sent','processing') THEN amount_cents END),0) owed, COALESCE(SUM(CASE WHEN status='paid' THEN amount_cents END),0) paid, SUM(status='zelle_sent') z FROM invoices").first();
   const ev = (await env.DB.prepare('SELECT e.*, j.lead_id FROM events e LEFT JOIN jobs j ON j.id = e.job_id ORDER BY e.id DESC LIMIT 15').all()).results;
   let b = '<p class="eyebrow">Admin</p><h1>Downstreet Pro portal</h1>' + adminNav('/admin') + note(ctx.flash);
-  b += '<div class="kpis">' + [['', 'Active pros', c.n, ''], ['', 'New jobs', j.n || 0, 'Not yet worked'], ['', 'In progress', j.o || 0, 'Booked or quoted'], ['', 'Won', j.w || 0, 'All time'],
-    ['hot', 'Fees owed', money(i.owed), (i.z ? i.z + ' Zelle to confirm' : 'Not paid yet')], ['', 'Fees paid', money(i.paid), 'All time']]
+  b += '<div class="kpis">' + [['hot', 'Quote requests to match', nq.n, '<a href="/admin/quotes" style="color:#1E2226">Match them</a>'], ['', 'Active pros', c.n, (c.av || 0) + ' available now'], ['', 'New jobs', j.n || 0, 'Not yet worked'], ['', 'In progress', j.o || 0, 'Booked or quoted'], ['', 'Won', j.w || 0, 'All time'],
+    ['', 'Fees owed', money(i.owed), (i.z ? i.z + ' Zelle to confirm' : 'Not paid yet')], ['', 'Fees paid', money(i.paid), 'All time']]
     .map(k => '<div class="kpi ' + k[0] + '"><span>' + k[1] + '</span><b>' + k[2] + '</b><span>' + k[3] + '</span></div>').join('') + '</div>';
   if (!mailReady(env)) { b += note('Email sign-in codes are off until the mailer is connected. Until then, use “Make sign-in link” on a contractor and text it to them.' + (env.DEMO_MODE === '1' ? ' Demo accounts (@example.com) see their code on screen.' : ''), 'demo'); }
   b += '<div class="card scroll"><h2>Recent activity</h2><table><tbody>' + (ev.map(e => '<tr><td class="muted">' + esc(e.at) + ' UTC</td><td>' + esc(e.actor || '') + '</td><td>' + esc(e.kind.replace(/_/g, ' ')) + (e.lead_id ? ' · ' + esc(e.lead_id) : '') + '</td><td>' + esc(e.detail || '') + '</td></tr>').join('') || '<tr><td>No activity yet.</td></tr>') + '</tbody></table></div>';
@@ -683,6 +687,9 @@ async function route(req, env) {
     return json({received: true});
   }
 
+  const sr = await syncRoute(req, env, p, M);
+  if (sr) { return sr; }
+
   const me = await loadSession(req, env);
   let lang = cookie(req, 'ds_l'); if (lang !== 'es' && lang !== 'en') { lang = me && me.lang === 'es' ? 'es' : 'en'; }
   const ctx = {req: req, env: env, url: url, me: me, lang: lang, t: W[lang], stripeTest: /^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY || '')};
@@ -719,6 +726,9 @@ async function route(req, env) {
   }
   if (!me) { return M === 'GET' && p !== '/' ? redirect('/signin?m=again') : (M === 'GET' ? signinPage(ctx) : redirect('/signin')); }
   if (M === 'POST' && form.get('csrf') !== me.csrf) { return redirect('/signin?m=again'); }
+
+  const hr = await hubRoute(ctx, p, M, form);
+  if (hr) { return hr; }
 
   if (p === '/signout' && M === 'POST') {
     await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(me.token_hash).run();
@@ -771,3 +781,5 @@ export default {
     catch (e) { console.error(e && e.stack || e); return new Response('Something went wrong. Please try again.', {status: 500, headers: {'Content-Type': 'text/plain; charset=utf-8'}}); }
   }
 };
+
+export {esc, html, shell, redirect, json, note, sha, rand, now, today, clip, normEmail, validEmail, money, fmtDate, opt, hidden, adminNav, logEvent, W, LINK_DAYS};
