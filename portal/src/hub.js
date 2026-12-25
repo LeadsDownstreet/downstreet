@@ -1,5 +1,6 @@
 // Downstreet Pro portal, part 2: trades, availability, homeowner quote requests, matching,
 // and the Google Sheets backup sync. Keep this file free of backticks.
+import {safeEqual} from './secure.js';
 import {esc, html, shell, redirect, json, note, sha, rand, now, today, clip, normEmail, validEmail, money, fmtDate, opt, hidden, adminNav, logEvent, W, LINK_DAYS} from './worker.js';
 
 // The 30 trades on downstreetleads.com, in English and Spanish.
@@ -352,7 +353,7 @@ async function syncAuthed(req, env) {
   const h = req.headers.get('Authorization') || '', m = h.match(/^Bearer (dsk_[a-f0-9]{48})$/);
   if (!m) { return false; }
   const want = await setting(env, 'sync_key_hash');
-  return !!want && (await sha(m[1])) === want;
+  return !!want && safeEqual(await sha(m[1]), want);
 }
 async function exportAll(env) {
   const tm = await tradeMap(env);
@@ -377,7 +378,7 @@ async function exportAll(env) {
   };
 }
 async function importAll(env, body) {
-  const out = {quotes: {}, changes: {}};
+  const out = {quotes: Object.create(null), changes: Object.create(null)}; // keys come from the sheet, so no prototype
   for (const raw of (body.quotes || []).slice(0, 500)) {
     const v = {lead_id: clip(raw.lead_id, 20).toUpperCase(), received_on: /^\d{4}-\d{2}-\d{2}/.test(raw.received || '') ? String(raw.received).slice(0, 10) : today(), name: clip(raw.name, 100), phone: clip(raw.phone, 40),
       email: clip(raw.email, 200), trade: normTrade(raw.trade || ''), address: clip(raw.address, 160), city: clip(raw.city, 60), zip: clip(raw.zip, 10), details: clip(raw.details, 1000)};

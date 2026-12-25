@@ -24,7 +24,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&am
 const hex = buf => Array.from(new Uint8Array(buf)).map(x => x.toString(16).padStart(2, '0')).join('');
 async function sha(s) { return hex(await crypto.subtle.digest('SHA-256', enc.encode(s))); }
 function rand(n) { const a = new Uint8Array(n || 32); crypto.getRandomValues(a); return hex(a); }
-function code6() { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(a[0] % 1000000).padStart(6, '0'); }
+function code6() { const a = new Uint32Array(1); do { crypto.getRandomValues(a); } while (a[0] >= 4294000000); return String(a[0] % 1000000).padStart(6, '0'); } // no modulo bias
 function now() { return Math.floor(Date.now() / 1000); }
 function fee(c) { c = Math.max(0, Math.round(Number(c) || 0)); return Math.round(0.2 * Math.min(c, FEE_CAP) + 0.1 * Math.max(c - FEE_CAP, 0)); }
 function cents(v) { const n = parseFloat(String(v == null ? '' : v).replace(/[^0-9.]/g, '')); return isFinite(n) && n > 0 ? Math.round(n * 100) : 0; }
@@ -34,8 +34,10 @@ function addDays(iso, n) { const d = new Date(iso + 'T12:00:00Z'); if (isNaN(d))
 function isDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !isNaN(new Date(s + 'T12:00:00Z')); }
 function fmtDate(iso, lang) { if (!iso) { return ''; } const d = new Date(String(iso).slice(0, 10) + 'T12:00:00Z'); if (isNaN(d)) { return esc(iso); } return d.toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', {month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC'}); }
 function invNo(id) { return 'INV-' + (1000 + Number(id)); }
-function normEmail(e) { return String(e || '').trim().toLowerCase().slice(0, 200); }
-function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+// Emails over 254 characters are refused, not cut short, and only plain ASCII is allowed, so a lookalike
+// letter (like the Kelvin sign that lowercases to k) can never match someone else's account.
+function normEmail(e) { e = String(e || '').trim(); return e.length > 254 || /[^\x21-\x7e]/.test(e) ? '' : e.toLowerCase(); }
+function validEmail(e) { return typeof e === 'string' && e.length <= 254 && /^[\x21-\x3f\x41-\x7e]+@[\x21-\x2d\x2f-\x3f\x41-\x7e]+(\.[\x21-\x2d\x2f-\x3f\x41-\x7e]+)+$/.test(e); }
 function clip(s, n) { return String(s == null ? '' : s).trim().slice(0, n || 200); }
 function telHref(p) { return 'tel:' + String(p || '').replace(/[^0-9+]/g, ''); }
 function tpl(s, v) { return s.replace(/\{(\w+)\}/g, (m, k) => (v[k] == null ? '' : String(v[k]))); }
@@ -250,7 +252,7 @@ async function settleSession(env, s, actor) {
   return inv;
 }
 async function verifyStripeSig(env, payload, header) {
-  const parts = {}; String(header || '').split(',').forEach(p => { const i = p.indexOf('='); const k = p.slice(0, i); (parts[k] = parts[k] || []).push(p.slice(i + 1)); });
+  const parts = Object.create(null); String(header || '').split(',').forEach(p => { const i = p.indexOf('='); const k = p.slice(0, i); (parts[k] = parts[k] || []).push(p.slice(i + 1)); });
   const ts = parts.t && parts.t[0]; if (!ts || Math.abs(now() - Number(ts)) > 300) { return false; }
   const key = await crypto.subtle.importKey('raw', enc.encode(env.STRIPE_WEBHOOK_SECRET), {name: 'HMAC', hash: 'SHA-256'}, false, ['sign']);
   const sig = hex(await crypto.subtle.sign('HMAC', key, enc.encode(ts + '.' + payload)));
@@ -633,13 +635,14 @@ async function postSignin(ctx, f) {
   const demoOk = /@example\.com$/.test(email) && (await demoAllowed(env));
   if (!mailReady(env) && !demoOk) { return signinPage(ctx, t.mailOff); }
   const ip = ctx.req.headers.get('CF-Connecting-IP') || '';
-  const lim = await env.DB.prepare('SELECT SUM(email = ?) e, SUM(ip = ?) i FROM codes WHERE created_at > ?').bind(email, ip, now() - 3600).first();
-  if ((lim.e || 0) >= 5 || (ip && (lim.i || 0) >= 15)) { return codePage(ctx, email, t.tooMany); }
   await env.DB.prepare('DELETE FROM codes WHERE created_at < ?').bind(now() - 86400).run();
   const c = await env.DB.prepare('SELECT * FROM contractors WHERE email = ? AND active = 1').bind(email).first();
   const code = code6(), salt = rand(8);
   // Every request is counted, even for unknown emails, so the page looks the same either way.
-  await env.DB.prepare('INSERT INTO codes (email, ip, salt, code_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(email, ip, salt, c ? await keyedHash(env, salt + code) : 'none', now() + CODE_MIN * 60, now()).run();
+  // Count and store in one statement, so a burst of parallel requests can't slip past the hourly limit.
+  const ins = await env.DB.prepare('INSERT INTO codes (email, ip, salt, code_hash, expires_at, created_at) SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM codes WHERE email = ? AND created_at > ?) < 5 AND (? = \'\' OR (SELECT COUNT(*) FROM codes WHERE ip = ? AND created_at > ?) < 15)')
+    .bind(email, ip, salt, c ? await keyedHash(env, salt + code) : 'none', now() + CODE_MIN * 60, now(), email, now() - 3600, ip, ip, now() - 3600).run();
+  if (!ins.meta.changes) { return codePage(ctx, email, t.tooMany); }
   if (!c) { return codePage(ctx, email); }
   if (demoOk) { return codePage(ctx, email, '', code); }
   const subject = c.lang === 'es' ? 'Su código de Downstreet Pro: ' + code : 'Your Downstreet Pro code: ' + code;
@@ -653,11 +656,14 @@ async function postVerify(ctx, f) {
   const t = ctx.t, env = ctx.env, email = normEmail(f.get('email')), code = String(f.get('code') || '').replace(/\D/g, '');
   const row = await env.DB.prepare('SELECT * FROM codes WHERE email = ? AND used = 0 ORDER BY id DESC LIMIT 1').bind(email).first();
   if (!row || row.code_hash === 'none') { return codePage(ctx, email, t.wrongCode); }
-  if (row.expires_at < now() || row.tries >= 5) { return codePage(ctx, email, t.expired); }
+  // Claim one of the 5 tries before checking, in one statement, so parallel guesses can't get extra tries.
+  const claim = await env.DB.prepare('UPDATE codes SET tries = tries + 1 WHERE id = ? AND used = 0 AND tries < 5 AND expires_at >= ?').bind(row.id, now()).run();
+  if (!claim.meta.changes) { return codePage(ctx, email, t.expired); }
   if (code.length !== 6 || !(await hashMatches(env, row.salt + code, row.code_hash))) {
-    await env.DB.prepare('UPDATE codes SET tries = tries + 1 WHERE id = ?').bind(row.id).run();
     return codePage(ctx, email, row.tries + 1 >= 5 ? t.expired : t.wrongCode);
   }
+  const won = await env.DB.prepare('UPDATE codes SET used = 1 WHERE id = ? AND used = 0').bind(row.id).run();
+  if (!won.meta.changes) { return codePage(ctx, email, t.expired); } // the same code can't be used twice, even at the same moment
   await env.DB.prepare('UPDATE codes SET used = 1 WHERE email = ?').bind(email).run();
   const c = await env.DB.prepare('SELECT * FROM contractors WHERE email = ? AND active = 1').bind(email).first();
   if (!c) { return signinPage(ctx, t.wrongCode); }
@@ -686,6 +692,7 @@ async function route(req, env) {
   const url = new URL(req.url), p = url.pathname.replace(/\/+$/, '') || '/', M = req.method;
   if (p === '/robots.txt') { return new Response('User-agent: *\nDisallow: /\n', {headers: {'Content-Type': 'text/plain'}}); }
   if (p === '/favicon.ico') { return new Response(null, {status: 204}); }
+  if (M === 'POST' && Number(req.headers.get('Content-Length') || 0) > (p === '/sync/import' ? 2000000 : 100000)) { return new Response('Too large', {status: 413}); }
   const pub = await phonePublic(req, p);
   if (pub) { return pub; }
 
@@ -747,7 +754,7 @@ async function route(req, env) {
     return redirect('/invoices');
   }
   if (!me) { return M === 'GET' && p !== '/' ? redirect('/signin?m=again') : (M === 'GET' ? signinPage(ctx) : redirect('/signin')); }
-  if (M === 'POST' && form.get('csrf') !== me.csrf) { return redirect('/signin?m=again'); }
+  if (M === 'POST' && !safeEqual(form.get('csrf') || '', me.csrf)) { return redirect('/signin?m=again'); }
 
   const hr = await hubRoute(ctx, p, M, form);
   if (hr) { return hr; }
