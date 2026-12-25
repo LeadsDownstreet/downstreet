@@ -7,7 +7,7 @@ run() { # run <with keys 0|1> <command...>
   local K=$1; shift; local DBF=$T/test.db; rm -f "$DBF"
   python3 -I -c "
 import sqlite3, sys; d = sqlite3.connect(sys.argv[1])
-for f in ['schema.sql', 'seed-demo.sql', 'seed-demo-hub.sql', 'seed-demo-dues.sql']: d.executescript(open(sys.argv[2] + '/' + f).read())
+for f in ['schema.sql', 'seed-demo.sql', 'seed-demo-hub.sql', 'seed-demo-dues.sql', 'seed-demo-chat.sql']: d.executescript(open(sys.argv[2] + '/' + f).read())
 d.commit()" "$DBF" "$P"
   node --no-warnings "$P/tests/security/node-d1-server.mjs" "$P/src" "$DBF" $PORT $K > $T/server.log 2>&1 & local PID=$!; sleep 1.5
   "$@" http://127.0.0.1:$PORT "$DBF" | tail -1 | sed "s|^|$(basename "${@: -1}") (keys $K): |"

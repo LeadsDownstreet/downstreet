@@ -37,5 +37,16 @@ with cf.ThreadPoolExecutor(20) as ex:
     list(ex.map(lambda i: requests.post(B + '/signin', data={'email': 'jane.doe@example.com'}, headers=H), range(20)))
 n = db.execute("SELECT COUNT(*) FROM codes WHERE email='jane.doe@example.com'").fetchone()[0]
 check('20 code requests at once store at most 5 codes (got %d)' % n, n <= 5)
-# 16 prototype keys in the sync import
+# homeowner sign-in: same protections
+s = requests.Session(); r = s.post(B + '/h/signin', data={'email': 'sky.sample@example.com'}, headers=H)
+hcode = re.search(r'<b>(\d{6})</b>', r.text).group(1)
+hw = '%06d' % ((int(hcode) + 1) % 1000000)
+with cf.ThreadPoolExecutor(30) as ex:
+    list(ex.map(lambda i: requests.post(B + '/h/verify', data={'email': 'sky.sample@example.com', 'code': hw}, headers=H), range(30)))
+r = requests.post(B + '/h/verify', data={'email': 'sky.sample@example.com', 'code': hcode}, headers=H, allow_redirects=False)
+check('homeowner: 30 parallel guesses use up the code, right code then refused', 'ds_h=' not in r.headers.get('Set-Cookie', ''))
+with cf.ThreadPoolExecutor(20) as ex:
+    list(ex.map(lambda i: requests.post(B + '/h/signin', data={'email': 'pat.sample@example.com'}, headers=H), range(20)))
+n = db.execute("SELECT COUNT(*) FROM codes WHERE email LIKE 'h:%' AND created_at > strftime('%s','now') - 60").fetchone()[0]
+check('homeowner: a burst of code requests stays within the limit (got %d)' % n, n <= 6)
 print('\n%d failures' % len(fails))

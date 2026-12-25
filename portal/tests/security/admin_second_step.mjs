@@ -141,6 +141,15 @@ r = await req('POST', '/admin/sync/key', {cookie: boss, form: {csrf: csrf(page.t
 check('sync key needs a fresh second step after 10 minutes', r.status === 303 && r.loc.includes('/admin/2fa?fresh=1'));
 r = await req('GET', '/admin/2fa/setup', {cookie: boss});
 check('changing sign-in checks needs a fresh second step too', r.status === 303 && r.loc.includes('fresh=1'));
+// reading a homeowner chat needs a fresh second step
+const chatJob = Number(db.prepare("SELECT id FROM jobs WHERE lead_id='DEMO-4002'").get().id);
+db.prepare('UPDATE sessions SET mfa_at = ? WHERE contractor_id = ?').run(Math.floor(Date.now() / 1000) - 700, bossId);
+r = await req('GET', '/admin/chats/' + chatJob, {cookie: boss});
+check('reading a chat asks for a fresh second step after 10 minutes', r.status === 303 && r.loc.includes('/admin/2fa?fresh=1'));
+check('and the read is not logged before that', db.prepare("SELECT COUNT(*) n FROM events WHERE kind='chat_read' AND actor='boss@downstreet.test'").get().n === 0);
+db.prepare('UPDATE sessions SET mfa_at = ? WHERE contractor_id = ?').run(Math.floor(Date.now() / 1000) - 30, bossId);
+r = await req('GET', '/admin/chats/' + chatJob, {cookie: boss});
+check('with a fresh check the chat opens and the read is logged', r.status === 200 && db.prepare("SELECT COUNT(*) n FROM events WHERE kind='chat_read' AND actor='boss@downstreet.test'").get().n === 1);
 // hour lockout
 for (let k = 0; k < 3; k++) {
   const s = await bossSession(); const pg = await req('GET', '/admin/2fa', {cookie: s});

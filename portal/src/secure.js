@@ -15,11 +15,12 @@
 // Encrypted columns can't be searched or sorted in SQL; search them in JS after reading.
 
 export const ENCRYPTED = {
-  jobs: ['homeowner_name', 'homeowner_phone', 'address', 'details'],
+  jobs: ['homeowner_name', 'homeowner_phone', 'homeowner_email', 'address', 'details'],
   quotes: ['name', 'phone', 'email', 'address', 'details'],
   contractors: ['phone'],
   outbox: ['to_email', 'subject', 'body'],
-  admin_factors: ['secret']
+  admin_factors: ['secret'],
+  messages: ['body']
 };
 const PREFIX = 'enc1:';
 const enc = new TextEncoder(), dec = new TextDecoder();

@@ -1,6 +1,8 @@
 -- Removes the made-up demo accounts, quote requests and everything tied to them.
 DELETE FROM quotes WHERE lead_id LIKE 'DEMO-%' OR contractor_id IN (SELECT id FROM contractors WHERE email LIKE '%@example.com');
 DELETE FROM events WHERE contractor_id IN (SELECT id FROM contractors WHERE email LIKE '%@example.com') OR job_id IN (SELECT id FROM jobs WHERE lead_id LIKE 'DEMO-%');
+DELETE FROM messages WHERE job_id IN (SELECT id FROM jobs WHERE contractor_id IN (SELECT id FROM contractors WHERE email LIKE '%@example.com') OR lead_id LIKE 'DEMO-%');
+DELETE FROM hsessions WHERE demo = 1;
 DELETE FROM reminders WHERE invoice_id IN (SELECT id FROM invoices WHERE contractor_id IN (SELECT id FROM contractors WHERE email LIKE '%@example.com'));
 DELETE FROM invoices WHERE contractor_id IN (SELECT id FROM contractors WHERE email LIKE '%@example.com');
 DELETE FROM jobs WHERE contractor_id IN (SELECT id FROM contractors WHERE email LIKE '%@example.com');

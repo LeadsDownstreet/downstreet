@@ -122,7 +122,7 @@ mailer/Mailer.gs  Apps Script that emails sign-in codes
 src/secure.js     encryption at rest and keyed hashes
 src/admin2fa.js   admin passkeys, authenticator codes, recovery codes, admin sign-in log
 wrangler.toml     for local testing: npx wrangler dev
-tests/e2e.py      108 end-to-end checks against a running copy
+tests/e2e.py      125 end-to-end checks against a running copy
 ```
 
 ## Invoice-due notices and reminders (Dec 25)
@@ -139,3 +139,12 @@ tests/e2e.py      108 end-to-end checks against a running copy
 - Job cards are bigger on phones. A new job has a one-tap **Accept job** button; after that the card shows a **Call** button. Admins see "Accepted" with the date on the Jobs list. Run `migrate-phone.sql` once on an existing database.
 - Apple Pay and Google Pay: Stripe Checkout shows them by itself when they're on in the Stripe Dashboard (Settings → Payment methods); the portal doesn't limit payment methods.
 - On iPhone, the home screen app keeps its own sign-in, so a pro signs in once inside the app.
+
+## Homeowner chat (Dec 25)
+
+- Each job has a chat between the homeowner and the pro. Pros open it from the job card (**Messages**). Homeowners sign in at **/h** with a 6-digit emailed code, the same way pros do, and see only the jobs whose homeowner email matches theirs.
+- Messages are encrypted where they're stored (once `DATA_KEY` is set). The homeowner email on a job is encrypted too, with a hash kept for lookups.
+- Admins can read any chat at Admin → Chats for disputes, but can't write in them. Every time an admin opens a chat it's logged with their email, and the chat page lists who opened it.
+- New messages show up every 5 seconds while the chat is open. No notifications go out yet; that waits on the email sender.
+- A job gets a homeowner email when a quote request with an email is matched, or when an admin adds it on the job page.
+- Run `migrate-chat.sql` once on an existing database. `seed-demo-chat.sql` makes Sky Sample (sky.sample@example.com) the homeowner on John Doe's gutter job.
