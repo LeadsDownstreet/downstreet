@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS jobs (
   collected_on TEXT,
   bad_reason TEXT,
   sent_on TEXT,
+  accepted_at TEXT,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS jobs_by_contractor ON jobs(contractor_id);
@@ -118,3 +119,4 @@ CREATE TABLE IF NOT EXISTS quotes (
 );
 CREATE INDEX IF NOT EXISTS quotes_by_status ON quotes(status);
 CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT);
+CREATE TABLE IF NOT EXISTS reminders (invoice_id INTEGER NOT NULL, step TEXT NOT NULL, sent_at TEXT, PRIMARY KEY (invoice_id, step));

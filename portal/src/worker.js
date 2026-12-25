@@ -8,6 +8,8 @@
 // Secrets (optional): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY.
 
 import {hubRoute, syncRoute, profileBanner} from './hub.js';
+import {dueNotice, dueWhen, invChip, duesRoute, newDueDate} from './dues.js';
+import {PHONE_CSS, HEAD_TAGS, SW_REGISTER, phonePublic, phoneRoute, installHint, jobActions, acceptedChip, acceptedFlash} from './phone.js';
 
 const FEE_CAP = 1000000; // $10,000 in cents
 const CODE_MIN = 10, SESSION_DAYS = 30, LINK_DAYS = 7;
@@ -61,7 +63,7 @@ const W = {
     locked: 'This job is closed. If something’s wrong, call or text Downstreet and we’ll fix it.', feeRule: 'Fees are figured per job: 20% of the first $10,000 collected and 10% of anything above.',
     r_Wrong_number: 'Wrong number', r_Duplicate: 'Duplicate', r_Outside: 'Outside my area', r_Trade: 'Not my trade', r_Fake: 'Not a real job',
     invH: 'Your invoices', invNone: 'No invoices yet.', invoice: 'Invoice', amountH: 'Amount', due: 'Due', i_open: 'Open', i_zelle_sent: 'Zelle sent', i_paid: 'Paid', i_void: 'Canceled', i_processing: 'Processing',
-    payH: 'Pay {no}', payFor: 'Referral fee for {lead}, {job}', payCard: 'Pay by card or bank', payCardP: 'Secure checkout by Stripe.', cardOff: 'Card and bank payments aren’t switched on yet. We’ll email you as soon as you can pay here.',
+    payH: 'Pay {no}', payFor: 'Referral fee for {lead}, {job}', payCard: 'Pay by card or bank', payCardP: 'Secure checkout by Stripe. Apple Pay and Google Pay work too.', cardOff: 'Card and bank payments aren’t switched on yet. We’ll email you as soon as you can pay here.',
     testMode: 'Test mode: no real money moves. Use Stripe’s test card: 4242 four times, any future date and any CVC.',
     zelleH: 'Pay by Zelle', zelleP: 'Send {amt} by Zelle to {to}. Put {no} in the memo.', zelleAsk: 'Ask Downstreet for the Zelle details', zelleBtn: 'I sent it by Zelle', zelleSent: 'Thanks. We’ll mark it paid as soon as the Zelle arrives.',
     paidMsg: 'Paid {date}. Thank you!', paidNow: 'Payment received. Thank you!', procMsg: 'Your bank payment is processing. It usually clears in a few business days.', voidMsg: 'This invoice was canceled.',
@@ -88,7 +90,7 @@ const W = {
     locked: 'Este trabajo está cerrado. Si algo está mal, llame o mande mensaje a Downstreet y lo arreglamos.', feeRule: 'Las cuotas son por trabajo: 20% de los primeros $10,000 cobrados y 10% de lo que pase de eso.',
     r_Wrong_number: 'Número equivocado', r_Duplicate: 'Repetido', r_Outside: 'Fuera de mi zona', r_Trade: 'No es mi oficio', r_Fake: 'No era un trabajo real',
     invH: 'Sus facturas', invNone: 'Todavía no hay facturas.', invoice: 'Factura', amountH: 'Cantidad', due: 'Vence', i_open: 'Abierta', i_zelle_sent: 'Zelle enviado', i_paid: 'Pagada', i_void: 'Cancelada', i_processing: 'En proceso',
-    payH: 'Pagar {no}', payFor: 'Cuota por {lead}, {job}', payCard: 'Pagar con tarjeta o banco', payCardP: 'Pago seguro con Stripe.', cardOff: 'Los pagos con tarjeta o banco todavía no están activados. Le avisaremos por correo en cuanto pueda pagar aquí.',
+    payH: 'Pagar {no}', payFor: 'Cuota por {lead}, {job}', payCard: 'Pagar con tarjeta o banco', payCardP: 'Pago seguro con Stripe. También acepta Apple Pay y Google Pay.', cardOff: 'Los pagos con tarjeta o banco todavía no están activados. Le avisaremos por correo en cuanto pueda pagar aquí.',
     testMode: 'Modo de prueba: no se mueve dinero real. Use la tarjeta de prueba de Stripe: 4242 cuatro veces, cualquier fecha futura y cualquier CVC.',
     zelleH: 'Pagar por Zelle', zelleP: 'Mande {amt} por Zelle a {to}. Ponga {no} en la nota.', zelleAsk: 'Pida a Downstreet los datos de Zelle', zelleBtn: 'Ya lo mandé por Zelle', zelleSent: 'Gracias. La marcaremos pagada en cuanto llegue el Zelle.',
     paidMsg: 'Pagada el {date}. ¡Gracias!', paidNow: 'Pago recibido. ¡Gracias!', procMsg: 'Su pago bancario está en proceso. Normalmente se completa en unos días hábiles.', voidMsg: 'Esta factura fue cancelada.',
@@ -144,11 +146,11 @@ function shell(ctx, title, body, active) {
   }
   nav += '<a href="/lang?to=' + (ctx.lang === 'es' ? 'en' : 'es') + '&back=' + encodeURIComponent(path) + '" lang="' + (ctx.lang === 'es' ? 'en' : 'es') + '">' + t.other + '</a>';
   if (me) { nav += '<form method="post" action="/signout" class="inline"><input type="hidden" name="csrf" value="' + esc(me.csrf) + '"><button>' + t.signout + '</button></form>'; }
-  return '<!doctype html><html lang="' + ctx.lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+  return '<!doctype html><html lang="' + ctx.lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + HEAD_TAGS +
     '<meta name="robots" content="noindex"><title>' + esc(title) + ' · Downstreet Pro</title>' +
     '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;600;700&family=Overpass:wght@800&display=swap">' +
-    '<style>' + CSS + '</style></head><body><header><a class="brand" href="/">Downstreet <span class="tag">PRO</span></a><nav>' + nav + '</nav></header>' +
-    '<main>' + body + '</main><footer>' + (ctx.env.DEMO_MODE === '1' ? 'Demo mode. ' : '') + (ctx.stripeTest ? 'Stripe test mode. ' : '') + 'Downstreet Pro · Fort Worth</footer></body></html>';
+    '<style>' + CSS + PHONE_CSS + '</style></head><body><header><a class="brand" href="/">Downstreet <span class="tag">PRO</span></a><nav>' + nav + '</nav></header>' +
+    '<main>' + body + '</main><footer>' + (ctx.env.DEMO_MODE === '1' ? 'Demo mode. ' : '') + (ctx.stripeTest ? 'Stripe test mode. ' : '') + 'Downstreet Pro · Fort Worth</footer>' + SW_REGISTER + '</body></html>';
 }
 
 const SEC_HEADERS = {
@@ -247,7 +249,8 @@ async function myJobs(env, cid) {
 }
 async function ensureInvoice(env, job, actor) {
   if (job.status !== 'Won' || !job.amount_cents) { return null; }
-  const amt = fee(job.amount_cents), due = addDays(today(), 7); // due 7 days after Downstreet's invoice (this is when it is made)
+  // The fee is due 7 days after the invoice is made (Dec 25 decision). Changing the amount later keeps the date.
+  const amt = fee(job.amount_cents), due = newDueDate();
   const inv = await env.DB.prepare('SELECT * FROM invoices WHERE job_id = ?').bind(job.id).first();
   if (!inv) {
     const r = await env.DB.prepare("INSERT INTO invoices (contractor_id, job_id, amount_cents, status, due_on) VALUES (?, ?, ?, 'open', ?)").bind(job.contractor_id, job.id, amt, due).run();
@@ -256,8 +259,8 @@ async function ensureInvoice(env, job, actor) {
     return {id: id, amount_cents: amt, due_on: due};
   }
   if (inv.status === 'open' && (inv.amount_cents !== amt || inv.contractor_id !== job.contractor_id)) {
-    await env.DB.prepare('UPDATE invoices SET amount_cents = ?, due_on = ?, contractor_id = ?, stripe_session = NULL WHERE id = ?').bind(amt, due, job.contractor_id, inv.id).run();
-    inv.amount_cents = amt; inv.due_on = due;
+    await env.DB.prepare('UPDATE invoices SET amount_cents = ?, contractor_id = ?, stripe_session = NULL WHERE id = ?').bind(amt, job.contractor_id, inv.id).run();
+    inv.amount_cents = amt;
   }
   return inv;
 }
@@ -281,8 +284,7 @@ async function pageJobs(ctx) {
   let b = '<div style="display:flex;flex-direction:column;gap:12px"><p class="eyebrow">' + t.portal + '</p><h1>' + esc(tpl(t.hi, {name: (me.name || '').split(' ')[0]})) + '</h1><p class="lede">' + t.hiP + '</p></div>';
   b += note(ctx.flash) + profileBanner(ctx);
   b += '<div class="kpis">' + kp.map(k => '<div class="kpi ' + k[0] + '"><span>' + k[1] + '</span><b>' + k[2] + '</b><span>' + k[3] + '</span></div>').join('') + '</div>';
-  const openInv = (await env.DB.prepare("SELECT COUNT(*) n, COALESCE(SUM(amount_cents),0) s FROM invoices WHERE contractor_id = ? AND status = 'open'").bind(me.id).first());
-  if (openInv.n) { b += '<div class="bar"><span>' + tpl(t.oweBar, {n: openInv.n, amt: money(openInv.s)}) + '</span><a class="btn ghost sm" style="border-color:#1E2226;color:#1E2226" href="/invoices">' + t.payNow + '</a></div>'; }
+  b += await dueNotice(ctx) + installHint(L);
   if (!jobs.length) { b += '<div class="card"><p>' + t.noJobs + '</p></div>'; }
   b += '<div class="jobs">' + jobs.map(j => {
     const st = displayStatus(j);
@@ -295,8 +297,8 @@ async function pageJobs(ctx) {
     if (showContact(j) && (j.homeowner_name || j.homeowner_phone)) {
       c = '<div class="meta"><span>' + t.homeowner + ': <b>' + esc(j.homeowner_name) + '</b></span>' + (j.homeowner_phone ? '<a href="' + esc(telHref(j.homeowner_phone)) + '">' + esc(j.homeowner_phone) + '</a>' : '') + (j.address ? '<span>' + esc(j.address) + '</span>' : '') + '</div>';
     }
-    return '<article class="card job"><div class="top"><div class="row"><b>' + esc(j.lead_id || '#' + j.id) + '</b>' + chip(t, st) + '</div><a class="btn ghost sm" href="/jobs/' + j.id + '">' + (['New', 'Booked', 'Quoted'].indexOf(j.status) >= 0 ? t.update : t.view) + '</a></div>' +
-      '<h2 style="font-size:20px">' + esc(j.title) + '</h2>' + m + c + '</article>';
+    return '<article class="card job" id="job-' + j.id + '"><div class="top"><div class="row"><b>' + esc(j.lead_id || '#' + j.id) + '</b>' + chip(t, st) + acceptedChip(j, L) + '</div></div>' +
+      '<h2 style="font-size:20px">' + esc(j.title) + '</h2>' + m + c + jobActions(j, L, me.csrf, showContact(j)) + '</article>';
   }).join('') + '</div><p class="muted">' + t.feeRule + '</p>';
   return html(shell(ctx, t.jobs, b, 'jobs'));
 }
@@ -363,10 +365,11 @@ async function pageInvoices(ctx) {
   const t = ctx.t, me = ctx.me, L = ctx.lang;
   const rows = (await ctx.env.DB.prepare('SELECT i.*, j.lead_id, j.title FROM invoices i LEFT JOIN jobs j ON j.id = i.job_id WHERE i.contractor_id = ? ORDER BY CASE i.status WHEN \'open\' THEN 0 WHEN \'zelle_sent\' THEN 1 WHEN \'processing\' THEN 2 ELSE 3 END, i.id DESC').bind(me.id).all()).results;
   let b = '<div style="display:flex;flex-direction:column;gap:12px"><p class="eyebrow">' + t.portal + '</p><h1>' + t.invH + '</h1></div>';
+  b += await dueNotice(ctx);
   if (!rows.length) { b += '<div class="card"><p>' + t.invNone + '</p></div>'; }
   else {
     b += '<div class="card scroll"><table><thead><tr><th>' + t.invoice + '</th><th>' + t.job + '</th><th>' + t.status + '</th><th>' + t.due + '</th><th class="r">' + t.amountH + '</th><th></th></tr></thead><tbody>' +
-      rows.map(i => '<tr><td><b>' + invNo(i.id) + '</b></td><td>' + esc((i.lead_id ? i.lead_id + ' · ' : '') + (i.title || '')) + '</td><td>' + chip(t, i.status) + '</td><td>' + (i.status === 'paid' ? fmtDate(i.paid_at, L) : fmtDate(i.due_on, L)) + '</td><td class="r"><b>' + money(i.amount_cents) + '</b></td><td class="r"><a class="btn ' + (i.status === 'open' ? '' : 'ghost ') + 'sm" href="/invoices/' + i.id + '">' + (i.status === 'open' ? t.payNow : t.view) + '</a></td></tr>').join('') +
+      rows.map(i => '<tr><td><b>' + invNo(i.id) + '</b></td><td>' + esc((i.lead_id ? i.lead_id + ' · ' : '') + (i.title || '')) + '</td><td>' + invChip(t, i, L) + '</td><td>' + (i.status === 'paid' ? fmtDate(i.paid_at, L) : fmtDate(i.due_on, L)) + '</td><td class="r"><b>' + money(i.amount_cents) + '</b></td><td class="r"><a class="btn ' + (i.status === 'open' ? '' : 'ghost ') + 'sm" href="/invoices/' + i.id + '">' + (i.status === 'open' ? t.payNow : t.view) + '</a></td></tr>').join('') +
       '</tbody></table></div>';
   }
   b += '<p class="muted">' + t.feeRule + '</p>';
@@ -378,10 +381,10 @@ async function pageInvoice(ctx, id, msg, err) {
   const i = await env.DB.prepare('SELECT i.*, j.lead_id, j.title FROM invoices i LEFT JOIN jobs j ON j.id = i.job_id WHERE i.id = ? AND i.contractor_id = ?').bind(id, me.id).first();
   if (!i) { return notFound(ctx); }
   const no = invNo(i.id);
-  let b = '<p><a href="/invoices">← ' + t.invoices + '</a></p><div class="row"><span class="eyebrow">' + no + '</span>' + chip(t, i.status) + '</div><h1>' + esc(tpl(t.payH, {no: no})) + '</h1>';
+  let b = '<p><a href="/invoices">← ' + t.invoices + '</a></p><div class="row"><span class="eyebrow">' + no + '</span>' + invChip(t, i, L) + '</div><h1>' + esc(tpl(t.payH, {no: no})) + '</h1>';
   b += '<p class="lede">' + esc(tpl(t.payFor, {lead: i.lead_id || '', job: i.title || ''})) + '</p>';
   b += note(msg) + note(err, 'err');
-  b += '<div class="card"><div class="big">' + money(i.amount_cents) + '</div><p class="muted">' + (i.status === 'paid' ? tpl(t.paidMsg, {date: fmtDate(i.paid_at, L)}) : t.due + ' ' + fmtDate(i.due_on, L)) + '</p></div>';
+  b += '<div class="card"><div class="big">' + money(i.amount_cents) + '</div><p class="muted">' + (i.status === 'paid' ? tpl(t.paidMsg, {date: fmtDate(i.paid_at, L)}) : t.due + ' ' + fmtDate(i.due_on, L) + dueWhen(i, L)) + '</p></div>';
   if (i.status === 'open' || i.status === 'zelle_sent') {
     const cardOn = !!(env.STRIPE_SECRET_KEY || i.stripe_url);
     b += '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2>' + t.payCard + '</h2><p class="muted">' + t.payCardP + '</p>' +
@@ -501,7 +504,7 @@ async function adminJobs(ctx) {
   let b = '<p class="eyebrow">Admin</p><h1>Jobs</h1>' + adminNav('/admin/jobs') + note(ctx.flash);
   b += '<div class="row"><a class="btn" href="/admin/jobs/new' + (cid ? '?c=' + cid : '') + '">Add a job</a>' + (cid ? '<a href="/admin/jobs">Show all contractors</a>' : '') + '</div>';
   b += '<div class="card scroll"><table><thead><tr><th>Lead</th><th>Job</th><th>Pro</th><th>Status</th><th>Sent</th><th class="r">Collected</th><th class="r">Fee</th><th></th></tr></thead><tbody>' + (rows.map(j =>
-    '<tr><td><b>' + esc(j.lead_id || '#' + j.id) + '</b></td><td>' + esc(j.title) + '<br><span class="muted">' + esc([j.city, j.zip].filter(Boolean).join(' ')) + '</span></td><td>' + esc(j.cname) + '</td><td>' + chip(W.en, displayStatus(j)) + '</td><td>' + fmtDate(j.sent_on, 'en') + '</td><td class="r">' + (j.amount_cents ? money(j.amount_cents) : '—') + '</td><td class="r">' + (j.inv_id ? money(j.inv_amount) : '—') + '</td><td class="r"><a class="btn ghost sm" href="/admin/jobs/' + j.id + '">Edit</a></td></tr>').join('') || '<tr><td>No jobs yet.</td></tr>') + '</tbody></table></div>';
+    '<tr><td><b>' + esc(j.lead_id || '#' + j.id) + '</b></td><td>' + esc(j.title) + '<br><span class="muted">' + esc([j.city, j.zip].filter(Boolean).join(' ')) + '</span></td><td>' + esc(j.cname) + '</td><td>' + chip(W.en, displayStatus(j)) + (j.status === 'New' && j.accepted_at ? '<br><span class="muted">Accepted ' + fmtDate(j.accepted_at, 'en') + '</span>' : '') + '</td><td>' + fmtDate(j.sent_on, 'en') + '</td><td class="r">' + (j.amount_cents ? money(j.amount_cents) : '—') + '</td><td class="r">' + (j.inv_id ? money(j.inv_amount) : '—') + '</td><td class="r"><a class="btn ghost sm" href="/admin/jobs/' + j.id + '">Edit</a></td></tr>').join('') || '<tr><td>No jobs yet.</td></tr>') + '</tbody></table></div>';
   return html(shell(ctx, 'Jobs', b, 'admin'));
 }
 async function adminJobForm(ctx, id, err) {
@@ -573,9 +576,9 @@ async function adminInvoices(ctx, msg) {
   b += '<div class="card scroll"><table><thead><tr><th>Invoice</th><th>Pro</th><th>Job</th><th>Status</th><th>Due / paid</th><th class="r">Amount</th><th>Actions</th></tr></thead><tbody>' + (rows.map(i => {
     let act = '';
     if (i.status === 'open' || i.status === 'zelle_sent' || i.status === 'processing') {
-      act = '<form method="post" action="/admin/invoices/' + i.id + '" class="row">' + hidden(me) + '<select name="method" style="min-height:36px">' + (i.status === 'zelle_sent' ? opt('zelle', 'Zelle', 'zelle') : '') + opt('cash', 'Cash', '') + opt('check', 'Check', '') + opt('stripe', 'Stripe', i.method) + opt('other', 'Other', '') + '</select><button class="btn sm" name="action" value="paid">Mark paid</button><button class="btn ghost sm" name="action" value="void">Cancel</button></form>';
+      act = '<form method="post" action="/admin/invoices/' + i.id + '" class="row">' + hidden(me) + '<select name="method" style="min-height:36px">' + (i.status === 'zelle_sent' ? opt('zelle', 'Zelle', 'zelle') : '') + opt('cash', 'Cash', '') + opt('check', 'Check', '') + opt('stripe', 'Stripe', i.method) + opt('other', 'Other', '') + '</select><button class="btn sm" name="action" value="paid">Mark paid</button><button class="btn ghost sm" name="action" value="void">Cancel</button>' + (i.status === 'open' ? '<a class="btn ghost sm" href="/admin/invoices/' + i.id + '/reminder">Reminder</a>' : '') + '</form>';
     } else { act = '<form method="post" action="/admin/invoices/' + i.id + '">' + hidden(me) + '<button class="btn ghost sm" name="action" value="reopen">Reopen</button></form>'; }
-    return '<tr><td><b>' + invNo(i.id) + '</b></td><td>' + esc(i.cname) + '</td><td>' + esc((i.lead_id ? i.lead_id + ' · ' : '') + (i.title || '')) + '</td><td>' + chip(W.en, i.status) + (i.method ? '<br><span class="muted">' + esc(i.method) + '</span>' : '') + '</td><td>' + (i.status === 'paid' ? fmtDate(i.paid_at, 'en') : fmtDate(i.due_on, 'en')) + '</td><td class="r"><b>' + money(i.amount_cents) + '</b></td><td>' + act + '</td></tr>';
+    return '<tr><td><b>' + invNo(i.id) + '</b></td><td>' + esc(i.cname) + '</td><td>' + esc((i.lead_id ? i.lead_id + ' · ' : '') + (i.title || '')) + '</td><td>' + invChip(W.en, i, 'en') + (i.method ? '<br><span class="muted">' + esc(i.method) + '</span>' : '') + '</td><td>' + (i.status === 'paid' ? fmtDate(i.paid_at, 'en') : fmtDate(i.due_on, 'en')) + '</td><td class="r"><b>' + money(i.amount_cents) + '</b></td><td>' + act + '</td></tr>';
   }).join('') || '<tr><td>No invoices yet. They appear when a job is marked Won.</td></tr>') + '</tbody></table></div>';
   return html(shell(ctx, 'Invoices', b, 'admin'));
 }
@@ -666,6 +669,8 @@ async function route(req, env) {
   const url = new URL(req.url), p = url.pathname.replace(/\/+$/, '') || '/', M = req.method;
   if (p === '/robots.txt') { return new Response('User-agent: *\nDisallow: /\n', {headers: {'Content-Type': 'text/plain'}}); }
   if (p === '/favicon.ico') { return new Response(null, {status: 204}); }
+  const pub = await phonePublic(req, p);
+  if (pub) { return pub; }
 
   // Mailer pickup: the Apps Script mailer fetches one message by its id, once, within 10 minutes.
   let m = p.match(/^\/mail\/outbox\/([a-f0-9]{48})$/);
@@ -695,7 +700,7 @@ async function route(req, env) {
   const ctx = {req: req, env: env, url: url, me: me, lang: lang, t: W[lang], stripeTest: /^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY || '')};
   const mk = url.searchParams.get('m');
   const FL = {won: tpl(ctx.t.savedWon, {fee: money(Number(url.searchParams.get('f')) || 0), date: fmtDate(url.searchParams.get('d'), lang)}), ok: ctx.t.saved, bad: ctx.t.savedBad,
-    added: 'Contractor added.', saved: 'Saved.', deleted: 'Deleted.', paid: 'Marked paid.', void: 'Invoice canceled.', reopen: 'Invoice reopened.', signedout: '', again: ctx.t.expiredSession};
+    added: 'Contractor added.', saved: 'Saved.', deleted: 'Deleted.', paid: 'Marked paid.', void: 'Invoice canceled.', reopen: 'Invoice reopened.', signedout: '', again: ctx.t.expiredSession, accepted: acceptedFlash(lang)};
   ctx.flash = mk && FL[mk] != null ? FL[mk] : '';
 
   let form = null;
@@ -729,6 +734,10 @@ async function route(req, env) {
 
   const hr = await hubRoute(ctx, p, M, form);
   if (hr) { return hr; }
+  const dr = await duesRoute(ctx, p, M);
+  if (dr) { return dr; }
+  const pr = await phoneRoute(ctx, p, M, form);
+  if (pr) { return pr; }
 
   if (p === '/signout' && M === 'POST') {
     await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(me.token_hash).run();
@@ -782,4 +791,4 @@ export default {
   }
 };
 
-export {esc, html, shell, redirect, json, note, sha, rand, now, today, clip, normEmail, validEmail, money, fmtDate, opt, hidden, adminNav, logEvent, W, LINK_DAYS};
+export {esc, html, shell, redirect, json, note, sha, rand, now, today, clip, normEmail, validEmail, money, fmtDate, opt, hidden, adminNav, logEvent, W, LINK_DAYS, sendMail, mailReady, invNo, addDays, tpl};

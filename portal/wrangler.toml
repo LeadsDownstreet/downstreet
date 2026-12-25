@@ -10,3 +10,7 @@ SITE_URL = "https://downstreetleads.com/pro/"
 binding = "DB"
 database_name = "downstreet-portal"
 database_id = "e5f0d5f7-8d45-4e17-832f-b6385fdeb444"
+
+# Daily invoice reminders at 8 AM Fort Worth time (14:00 UTC). They send nothing until the email sender is set up.
+[triggers]
+crons = ["0 14 * * *"]

@@ -91,5 +91,20 @@ seed-demo.sql     made-up demo data
 remove-demo.sql   removes the demo data
 mailer/Mailer.gs  Apps Script that emails sign-in codes
 wrangler.toml     for local testing: npx wrangler dev
-tests/e2e.py      82 end-to-end checks against a running copy
+tests/e2e.py      104 end-to-end checks against a running copy
 ```
+
+## Invoice-due notices and reminders (Dec 25)
+
+- A fee is due 7 days after the invoice is made (`DUE_DAYS` in `src/dues.js`). Changing the job amount later keeps the date.
+- Pros see a notice at the top of My jobs and Invoices for every open invoice: amount, due date, days left, and a Pay button. After the date it turns red and says how many days late, and the invoice shows "Overdue".
+- Email reminders run once a day at 8 AM Fort Worth time (cron `0 14 * * *`): 3 days before, on the day, the day after, then 7 and 14 days late. Each goes once, and they stop when the invoice is paid or canceled. They send nothing until the email sender (`MAILER_URL` or Resend) is set up, and never to @example.com test accounts.
+- Admin → Invoices → Reminder shows the exact email a pro gets and lets an admin send it now.
+- Run `migrate-dues.sql` once on an existing database. `seed-demo-dues.sql` gives the test account John Doe one overdue invoice and one due in 5 days.
+
+## Phone app (Dec 25)
+
+- The portal can be added to a phone's home screen (`/manifest.webmanifest`, icons drawn in `src/phone.js`, a small service worker that keeps only an offline page; job pages are never stored on the phone).
+- Job cards are bigger on phones. A new job has a one-tap **Accept job** button; after that the card shows a **Call** button. Admins see "Accepted" with the date on the Jobs list. Run `migrate-phone.sql` once on an existing database.
+- Apple Pay and Google Pay: Stripe Checkout shows them by itself when they're on in the Stripe Dashboard (Settings → Payment methods); the portal doesn't limit payment methods.
+- On iPhone, the home screen app keeps its own sign-in, so a pro signs in once inside the app.
