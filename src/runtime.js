@@ -254,11 +254,14 @@
       if (window.console) { console.info('[Downstreet] Form received, but no submitUrl is set in assets/config.js yet.', payload); }
       return Promise.resolve({ok: true, saved: false});
     }
+    var body = JSON.stringify(payload);
+    // 20 seconds, plus time for photos on a slow phone connection (about 25 KB a second).
+    var wait = 20000 + Math.round(body.length / 25);
     function attempt() {
       var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 20000) : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, wait) : null;
       // No custom headers: a plain-text POST needs no CORS preflight, which Apps Script can't answer.
-      return fetch(config.submitUrl, {method: 'POST', body: JSON.stringify(payload), redirect: 'follow', signal: ctrl ? ctrl.signal : undefined})
+      return fetch(config.submitUrl, {method: 'POST', body: body, redirect: 'follow', signal: ctrl ? ctrl.signal : undefined})
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (timer) { clearTimeout(timer); }

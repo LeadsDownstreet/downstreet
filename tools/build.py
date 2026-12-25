@@ -31,6 +31,56 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'src')
 OUT = os.path.join(ROOT, 'docs')
 
+# ---- speed: fonts come from our own site (no wait on Google's servers), with a size-matched stand-in
+# font while they load so text doesn't jump. See src/fonts/README.md.
+FONT_FILES = ('epilogue.woff2', 'overpass-800.woff2')
+EP_RANGE = ('U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2010-2014,U+2018-201E,'
+            'U+2022,U+2026,U+2032-2033,U+2039-203A,U+20AC,U+2122,U+2190-2193,U+2212')
+GOOGLE_FONTS = re.compile(r'<link rel="(?:stylesheet|preconnect)" href="https://fonts\.(?:googleapis|gstatic)\.com[^"]*"(?: crossorigin)?>\n?')
+
+
+def font_tags(base):
+    v = {n: vhash(os.path.join(SRC, 'fonts', n)) for n in FONT_FILES}
+    ep = f'{base}assets/fonts/epilogue.woff2?v={v["epilogue.woff2"]}'
+    ov = f'{base}assets/fonts/overpass-800.woff2?v={v["overpass-800.woff2"]}'
+    return (f'<link rel="preload" href="{ep}" as="font" type="font/woff2" crossorigin>\n'
+            '<style>'
+            f"@font-face{{font-family:'Epilogue';font-style:normal;font-weight:400 800;font-display:swap;src:url({ep}) format('woff2');unicode-range:{EP_RANGE}}}"
+            f"@font-face{{font-family:'Overpass';font-style:normal;font-weight:700 800;font-display:swap;src:url({ov}) format('woff2')}}"
+            "@font-face{font-family:'Epilogue Fallback';src:local('Arial'),local('ArialMT'),local('Helvetica Neue'),local('Helvetica'),local('Roboto'),local('Liberation Sans');"
+            'size-adjust:110%;ascent-override:72%;descent-override:21%;line-gap-override:0%}'
+            '</style>\n')
+
+
+FALLBACK = re.compile(r"(Epilogue(?:\\?')?,)(\s?)(?!\s*Epilogue Fallback)")
+
+
+def fast_fonts(text, base='/'):
+    """Swap Google Fonts links for our own fonts, and add the stand-in font after Epilogue in every font list."""
+    if GOOGLE_FONTS.search(text):
+        first = GOOGLE_FONTS.search(text).start()
+        text = GOOGLE_FONTS.sub('', text)
+        if 'assets/fonts/epilogue.woff2' not in text:
+            text = text[:first] + font_tags(base) + text[first:]
+    return FALLBACK.sub(lambda m: m.group(1) + m.group(2) + 'Epilogue Fallback,' + (m.group(2) or ''), text)
+
+
+TERSER = os.environ.get('TERSER') or shutil.which('terser')
+
+
+def minify_js(code):
+    """Shrink JavaScript with terser when it's installed (npm install -g terser). Without it, the code is kept as is."""
+    if not TERSER:
+        return code
+    import subprocess
+    try:
+        out = subprocess.run([TERSER, '--compress', 'passes=2', '--mangle', '--comments', '/^!|Built by/'],
+                             input=code, capture_output=True, text=True, timeout=120, check=True).stdout
+        return out if out.strip() else code
+    except Exception as err:   # never let shrinking break a build
+        print('terser skipped:', err)
+        return code
+
 SITES = [
     {
         'id': 'home',
@@ -413,8 +463,6 @@ PAGE = '''<!doctype html>
 <meta property="og:locale:alternate" content="{og_locale_alt}">
 <meta name="twitter:card" content="summary_large_image">
 {ld}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {helmet}
 <style>#app:empty{{min-height:100vh}}</style>
 </head>
@@ -740,6 +788,18 @@ def serve(directory):
     return srv
 
 
+def speed_pass(base):
+    """Every page in docs/: our own fonts instead of Google Fonts, plus the stand-in font."""
+    for folder, _, files in os.walk(OUT):
+        for n in files:
+            if n.endswith('.html'):
+                fp = os.path.join(folder, n)
+                old = open(fp, encoding='utf-8').read()
+                new = fast_fonts(old, base)
+                if new != old:
+                    open(fp, 'w', encoding='utf-8').write(new)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--site-url', default='https://downstreetleads.com',
@@ -760,10 +820,16 @@ def main():
 
     os.makedirs(os.path.join(OUT, 'assets'), exist_ok=True)
     if not args.heads_only:
-        shutil.copy(os.path.join(SRC, 'runtime.js'), os.path.join(OUT, 'assets', 'runtime.js'))
+        open(os.path.join(OUT, 'assets', 'runtime.js'), 'w', encoding='utf-8').write(minify_js(open(os.path.join(SRC, 'runtime.js'), encoding='utf-8').read()))
         sys.path.insert(0, os.path.join(ROOT, 'tools', 'house3d'))
         import export3d
-        export3d.write(os.path.join(OUT, 'assets', 'house3d.js'))
+        h3 = os.path.join(OUT, 'assets', 'house3d.js')
+        export3d.write(h3)
+        small = minify_js(open(h3, encoding='utf-8').read())
+        open(h3, 'w', encoding='utf-8').write(small)
+    os.makedirs(os.path.join(OUT, 'assets', 'fonts'), exist_ok=True)
+    for n in FONT_FILES:
+        shutil.copy(os.path.join(SRC, 'fonts', n), os.path.join(OUT, 'assets', 'fonts', n))
     config_path = os.path.join(OUT, 'assets', 'config.js')
     if not os.path.exists(config_path):
         open(config_path, 'w').write(
@@ -790,17 +856,17 @@ def main():
         bundle = ('/* Built by tools/build.py from src/%s. Edit the source, then rebuild. */\n'
                   '(function () {\n'
                   'var TEMPLATE = %s;\n'
-                  'function factory(DCLogic) {\n%s\nreturn Component;\n}\n'
+                  '%s\n'
                   'DC.mount({ template: TEMPLATE, factory: factory, routes: %s, titles: %s, alt: %s });\n'
                   '})();\n') % (site['source'], json.dumps(template, ensure_ascii=False, separators=(',', ':')),
-                                code.strip().replace('__TRADES__', json.dumps({k: {x: v[x] for x in ('ic', 'ex', 'asks', 'route', 'about')} for k, v in trades_for(site).items()}, ensure_ascii=False) if site['id'].startswith('pro') else '{}').replace('__CITIES__', json.dumps(city_facts(site['lang']), ensure_ascii=False)).replace('__HOUSE3D__', base + 'assets/house3d.js?v=' + vhash(os.path.join(OUT, 'assets', 'house3d.js'))), json.dumps(routes), json.dumps(titles, ensure_ascii=False), json.dumps(alt))
+                                minify_js('var factory = function (DCLogic) {\n' + code.strip().replace('__TRADES__', json.dumps({k: {x: v[x] for x in ('ic', 'ex', 'asks', 'route', 'about')} for k, v in trades_for(site).items()}, ensure_ascii=False) if site['id'].startswith('pro') else '{}').replace('__CITIES__', json.dumps(city_facts(site['lang']), ensure_ascii=False)).replace('__HOUSE3D__', base + 'assets/house3d.js?v=' + vhash(os.path.join(OUT, 'assets', 'house3d.js'))) + '\nreturn Component;\n};'), json.dumps(routes), json.dumps(titles, ensure_ascii=False), json.dumps(alt))
         bundle_path = os.path.join(OUT, 'assets', site['id'] + '.js')
         if args.heads_only:
             # keep the saved bundle, but give it this build's page titles (the runtime sets document.title from them)
             saved = open(bundle_path, encoding='utf-8').read()
             m = re.search(r'(DC\.mount\(\{ template: TEMPLATE, factory: factory, routes: .*?, titles: )(\{.*?\})(, alt: )', saved)
             bundle = saved[:m.start(2)] + json.dumps(titles, ensure_ascii=False) + saved[m.end(2):]
-        open(bundle_path, 'w', encoding='utf-8').write(bundle)
+        open(bundle_path, 'w', encoding='utf-8').write(fast_fonts(bundle, base))
         for pid, route, title, desc in site['pages']:
             url = site_url + site['path'] + route
             robots = '<meta name="robots" content="noindex">\n' if pid in site.get('noindex', ()) else ''
@@ -843,6 +909,7 @@ def main():
         + ''.join(f'<url><loc>{u}</loc><lastmod>{today}</lastmod>{alt(en, es)}</url>\n' for u, en, es in urls) + '</urlset>\n')
     open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nSitemap: {site_url}sitemap.xml\n')
 
+    speed_pass(base)
     if args.no_prerender:
         print('built without prerendering')
         return
@@ -886,6 +953,7 @@ def main():
             icon.screenshot(path=os.path.join(OUT, 'assets', 'touch-' + site['id'] + '.png'))
         browser.close()
     srv.shutdown()
+    speed_pass(base)
     if errors:
         print('PAGE ERRORS:', *errors, sep='\n  ')
         sys.exit(1)

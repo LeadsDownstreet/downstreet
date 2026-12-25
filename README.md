@@ -36,7 +36,17 @@ docs/                the built website. GitHub Pages serves this folder. Don't e
    python3 tools/check.py
    ```
 
+   With `terser` installed (`npm install -g terser`), the build also shrinks the JavaScript. Without it
+   the site still works, the files are just a little bigger.
+
 3. Commit `src/` and `docs/` together and push. GitHub Pages updates in a minute or two.
+
+## Speed
+
+Fonts are served from this site (`src/fonts/`, copied to `docs/assets/fonts/`), not from Google Fonts,
+so a page never waits on another company's servers. The build swaps any Google Fonts link in `src/`
+for these, and adds a size-matched stand-in font so text doesn't jump while the real one loads.
+The 3D house on the Pro home page loads after the page has shown (or right away if someone touches it).
 
 ## Forms
 

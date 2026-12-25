@@ -12,6 +12,7 @@
  *   - ignores a submission it has already saved (the site retries once if the network blips)
  *   - sends obvious bots to the Spam tab instead
  *   - emails the script owner about each new homeowner request and pro application
+ *   - saves homeowner photos (up to 3, JPEG/PNG/WebP) in a private Drive folder and links them in the row
  *
  * Setup: see README.md in this folder. Run setup() once from the editor to build the tabs.
  */
@@ -27,7 +28,8 @@ const TABS = {
     columns: [
       ['leadId', 'Lead ID'], ['received', 'Received'], ['status', 'Status'], ['name', 'Name'], ['phone', 'Phone'],
       ['service', 'Service'], ['zip', 'ZIP'], ['details', 'Details'], ['lang', 'Language'], ['check', 'Check'],
-      ['consentText', 'Consent shown'], ['page', 'Page'], ['ua', 'Browser'], ['submissionId', 'Submission ID']
+      ['consentText', 'Consent shown'], ['page', 'Page'], ['ua', 'Browser'], ['submissionId', 'Submission ID'],
+      ['photos', 'Photos']
     ],
     statuses: ['New', 'Called back', 'Sent to pro', 'Booked', 'Won', 'Lost', 'Bad lead', 'Duplicate'],
     widths: {Details: 320, 'Consent shown': 260}
@@ -126,6 +128,12 @@ const ES_TO_EN = {
 const TRANSLATE_FIELDS = ['service', 'trade', 'outcome', 'badLeadReason', 'visitWindows', 'smallestJob', 'licensedInsured', 'driveUpTo'];
 
 const MAX_FIELD = 2000;          // characters kept per field
+
+// Photos from the homeowner form. They go into this Drive folder (made on first use, shared with no one).
+const PHOTO_FOLDER = 'Downstreet request photos';
+const MAX_PHOTOS = 3;
+const MAX_PHOTO_BYTES = 3 * 1024 * 1024;   // per photo, after the site shrinks it (usually 150-400 KB)
+const PHOTO_TYPES = {'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp'};
 const MIN_MS_ON_PAGE = 2500;     // faster than this is almost certainly a bot
 
 // ---------------------------------------------------------------- web app
@@ -169,6 +177,9 @@ function handle(body) {
   const kind = String(body.kind || '');
   const tab = TABS[kind];
   const data = (body.data && typeof body.data === 'object') ? body.data : {};
+  // Photos travel next to the answers but never go into a cell as text.
+  const photos = kind === 'homeowner-request' && Array.isArray(data.photos) ? data.photos.slice(0, MAX_PHOTOS) : [];
+  delete data.photos;
   const meta = (body.meta && typeof body.meta === 'object') ? body.meta : {};
   const submissionId = clean(body.id).slice(0, 64);
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -223,6 +234,11 @@ function handle(body) {
   row.check = problems.join('; ');
 
   if (kind === 'homeowner-request') { row.leadId = nextLeadId(); }
+  if (photos.length) {
+    const saved = savePhotos(photos, row.leadId);
+    row.photos = saved.links.join('\n');
+    if (saved.failed) { problems.push(saved.failed + ' photo(s) not saved'); row.check = problems.join('; '); }
+  }
 
   const sheet = appendRow(ss, tab, row);
 
@@ -232,6 +248,43 @@ function handle(body) {
   const result = {ok: true};
   if (row.leadId) { result.leadId = row.leadId; }
   return remember(cache, submissionId, result);
+}
+
+// Checks each photo really is a picture of an allowed type and size, then files it in Drive.
+// Returns {links: [...], failed: n}. Files are private to the script owner.
+function savePhotos(photos, leadId) {
+  const links = [];
+  let failed = 0, folder = null;
+  photos.forEach(function (p, i) {
+    try {
+      const type = p && String(p.type || '');
+      const b64 = p && String(p.data || '').replace(/^data:[^,]*,/, '');
+      if (!PHOTO_TYPES[type] || !/^[A-Za-z0-9+/]+=*$/.test(b64) || b64.length > MAX_PHOTO_BYTES * 1.4) { failed++; return; }
+      const bytes = Utilities.base64Decode(b64);
+      if (!bytes.length || bytes.length > MAX_PHOTO_BYTES || !looksLike(type, bytes)) { failed++; return; }
+      if (!folder) { folder = photoFolder(); }
+      const file = folder.createFile(Utilities.newBlob(bytes, type, (leadId || 'request') + '-photo-' + (i + 1) + '.' + PHOTO_TYPES[type]));
+      links.push(file.getUrl());
+    } catch (err) {
+      console.error('photo failed', err);
+      failed++;
+    }
+  });
+  return {links: links, failed: failed};
+}
+
+// The first bytes of the file have to match its type, so nothing but a picture gets saved.
+function looksLike(type, b) {
+  const u = function (i) { return b[i] & 0xff; };
+  if (type === 'image/jpeg') { return u(0) === 0xff && u(1) === 0xd8 && u(2) === 0xff; }
+  if (type === 'image/png') { return u(0) === 0x89 && u(1) === 0x50 && u(2) === 0x4e && u(3) === 0x47; }
+  if (type === 'image/webp') { return u(0) === 0x52 && u(1) === 0x49 && u(2) === 0x46 && u(3) === 0x46 && u(8) === 0x57 && u(9) === 0x45 && u(10) === 0x42 && u(11) === 0x50; }
+  return false;
+}
+
+function photoFolder() {
+  const found = DriveApp.getFoldersByName(PHOTO_FOLDER);
+  return found.hasNext() ? found.next() : DriveApp.createFolder(PHOTO_FOLDER);
 }
 
 // Has this phone number asked before in the last 30 days? Returns the earlier lead ID, or ''.
@@ -320,6 +373,13 @@ function appendRow(ss, tab, row) {
   const keyFor = {};
   tab.columns.forEach(function (c) { keyFor[c[1]] = c[0]; });
 
+  // A column added to this script after the tab was made (like Photos) gets its header at the end.
+  tab.columns.forEach(function (c) {
+    if (header.indexOf(c[1]) === -1 && row[c[0]] != null && row[c[0]] !== '') {
+      header.push(c[1]);
+      sheet.getRange(1, header.length).setValue(c[1]).setFontWeight('bold').setBackground('#1E2226').setFontColor('#F5F3EE');
+    }
+  });
   // Any field the site sends that has no column yet gets one at the end.
   const known = tab.columns.map(function (c) { return c[0]; });
   Object.keys(row).forEach(function (k) {

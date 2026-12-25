@@ -36,8 +36,14 @@ const ctx = {
   PropertiesService: {getScriptProperties: () => ({getProperty: (k) => props[k] ?? null, setProperty: (k, v) => { props[k] = v; }})},
   MailApp: {sendEmail: (m) => mails.push(m), getRemainingDailyQuota: () => 100},
   Session: {getEffectiveUser: () => ({getEmail: () => 'owner@example.com'})},
-  ContentService: {MimeType: {JSON: 'json'}, createTextOutput: (t) => ({t, setMimeType() { return this; }})}
+  ContentService: {MimeType: {JSON: 'json'}, createTextOutput: (t) => ({t, setMimeType() { return this; }})},
+  Utilities: {base64Decode: (s) => Array.from(Buffer.from(s, 'base64')).map(b => b > 127 ? b - 256 : b), newBlob: (bytes, type, name) => ({bytes, type, name})},
+  DriveApp: {
+    getFoldersByName: () => ({hasNext: () => !!driveFolder, next: () => driveFolder}),
+    createFolder: (n) => (driveFolder = {name: n, files: [], createFile: (b) => { driveFolder.files.push(b); return {getUrl: () => 'https://drive.google.com/file/d/F' + driveFolder.files.length + '/view'}; }})
+  }
 };
+let driveFolder = null;
 vm.createContext(ctx); vm.runInContext(code, ctx);
 const post = (body) => JSON.parse(ctx.doPost({postData: {contents: JSON.stringify(body)}}).t);
 const meta = (o) => Object.assign({lang: 'en', msOnPage: 9000, ua: 'Test UA'}, o || {});
@@ -91,6 +97,20 @@ expect(mails.length === 3, 'no email for job reports');
 
 r = post({kind: 'area-request', id: 'r1', data: {trade: 'Solar', zip: '76008', contact: 'x@y.com'}, meta: meta()});
 expect(sheets['Area requests'].rows.length === 2, 'area request saved');
+
+// photos
+const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]).toString('base64');
+const gif = Buffer.from('GIF89a1234').toString('base64');
+r = post({kind: 'homeowner-request', id: 'ph1', data: {name: 'Pat', phone: '8175550111', service: 'Roofing', zip: '76107', photos: [{type: 'image/jpeg', data: jpg}, {type: 'image/jpeg', data: gif}, {type: 'text/html', data: jpg}, {type: 'image/jpeg', data: jpg}]}, meta: meta({consentText: 'By tapping…'})});
+const Hh = H.rows[0], phRow = H.rows[H.rows.length - 1];
+expect(r.ok && driveFolder && driveFolder.name === 'Downstreet request photos' && driveFolder.files.length === 1, 'only the real JPEG is saved (3-photo limit, type and bytes checked): ' + (driveFolder && driveFolder.files.length));
+expect(driveFolder.files[0].name === r.leadId + '-photo-1.jpg', 'photo named after the lead: ' + driveFolder.files[0].name);
+expect(Hh.indexOf('Photos') !== -1 && /drive\.google\.com\/file\/d\/F1/.test(phRow[Hh.indexOf('Photos')]), 'Photos column has the link');
+expect(/2 photo\(s\) not saved/.test(phRow[Hh.indexOf('Check')]), 'bad photos flagged: ' + phRow[Hh.indexOf('Check')]);
+expect(!phRow.some(v => typeof v === 'string' && v.indexOf(jpg) !== -1), 'no photo data written into a cell');
+expect(/Photos: https:\/\/drive/.test(mails[mails.length - 1].body), 'photo link in the email');
+r = post({kind: 'pro-application', id: 'ph2', data: {name: 'X', phone: '8175550112', agreedToTerms: 'yes', photos: [{type: 'image/jpeg', data: jpg}]}, meta: meta()});
+expect(driveFolder.files.length === 1 && P.rows[0].indexOf('photos') === -1, 'photos ignored on other forms');
 
 r = JSON.parse(ctx.doPost({postData: {contents: 'not json'}}).t);
 expect(r.ok === false && r.error === 'bad-json', 'bad JSON rejected');

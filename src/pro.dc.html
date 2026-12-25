@@ -751,14 +751,14 @@ body{margin:0}
 <input type="text" name="ds_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0">
 <h2 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.01em">Request a trade or area</h2>
 <label style="display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; color: var(--text)">Your trade
-<input type="text" name="trade" required="required" value="{{req.trade}}" onChange="{{req.setTrade}}" style="min-height: 50px; width: 100%; box-sizing: border-box; border: 1px solid var(--field-line); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; font-weight: 400; background: var(--input-bg); color: var(--text)">
+<input type="text" name="trade" required="required" enterkeyhint="next" value="{{req.trade}}" onChange="{{req.setTrade}}" style="min-height: 50px; width: 100%; box-sizing: border-box; border: 1px solid var(--field-line); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; font-weight: 400; background: var(--input-bg); color: var(--text)">
 </label>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 14px">
 <label style="display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; color: var(--text)">ZIP code
-<input type="text" name="zip" inputmode="numeric" maxlength="5" required="required" value="{{req.zip}}" onChange="{{req.setZip}}" style="min-height: 50px; width: 100%; box-sizing: border-box; border: 1px solid var(--field-line); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; font-weight: 400; background: var(--input-bg); color: var(--text)">
+<input type="text" name="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" enterkeyhint="next" required="required" value="{{req.zip}}" onChange="{{req.setZip}}" style="min-height: 50px; width: 100%; box-sizing: border-box; border: 1px solid var(--field-line); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; font-weight: 400; background: var(--input-bg); color: var(--text)">
 </label>
 <label style="display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; color: var(--text)">Phone or email
-<input type="text" name="contact" required="required" value="{{req.contact}}" onChange="{{req.setContact}}" style="min-height: 50px; width: 100%; box-sizing: border-box; border: 1px solid var(--field-line); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; font-weight: 400; background: var(--input-bg); color: var(--text)">
+<input type="text" name="contact" required="required" autocapitalize="none" spellcheck="false" enterkeyhint="send" value="{{req.contact}}" onChange="{{req.setContact}}" style="min-height: 50px; width: 100%; box-sizing: border-box; border: 1px solid var(--field-line); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; font-weight: 400; background: var(--input-bg); color: var(--text)">
 </label>
 </div>
 <sc-if value="{{req.hasErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #3B8CFF; font-weight: 600">{{req.err}}</p></sc-if>
@@ -870,11 +870,11 @@ body{margin:0}
 <p style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 12px; letter-spacing: 0; color: var(--muted)">STEP {{ap.n}} OF 4 <span class="sep">·</span> {{ap.title}}</p>
 <sc-if value="{{ap.s0}}" hint-placeholder-val="{{ true }}">
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px">
-<label style="display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; color: var(--text)">Business name<input type="text" autocomplete="organization" value="{{ap.f.biz}}" onChange="{{ap.set.biz}}" style="min-height: 50px; width: 100%; box-sizing: border-box; border: 1px solid var(--field-line); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; font-weight: 400; background: var(--input-bg); color: var(--text)"></label>
-<label style="display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; color: var(--text)">Your name<input type="text" autocomplete="name" value="{{ap.f.name}}" onChange="{{ap.set.name}}" style="min-height: 50px; width: 100%; box-sizing: border-box; border: 1px solid var(--field-line); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; font-weight: 400; background: var(--input-bg); color: var(--text)"></label>
-<label style="display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; color: var(--text)">Mobile phone<input type="tel" autocomplete="tel" inputmode="tel" value="{{ap.f.phone}}" onChange="{{ap.set.phone}}" style="min-height: 50px; width: 100%; box-sizing: border-box; border: 1px solid var(--field-line); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; font-weight: 400; background: var(--input-bg); color: var(--text)"></label>
-<label style="display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; color: var(--text)">Email<input type="email" autocomplete="email" value="{{ap.f.email}}" onChange="{{ap.set.email}}" style="min-height: 50px; width: 100%; box-sizing: border-box; border: 1px solid var(--field-line); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; font-weight: 400; background: var(--input-bg); color: var(--text)"></label>
-<label style="display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; color: var(--text); grid-column: 1 / -1"><span>Website or Google Business profile <span style="font-weight: 400; color: var(--muted)">(optional)</span></span><input type="text" autocomplete="url" value="{{ap.f.web}}" onChange="{{ap.set.web}}" style="min-height: 50px; width: 100%; box-sizing: border-box; border: 1px solid var(--field-line); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; font-weight: 400; background: var(--input-bg); color: var(--text)"></label>
+<label style="display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; color: var(--text)">Business name<input type="text" autocomplete="organization" autocapitalize="words" enterkeyhint="next" value="{{ap.f.biz}}" onChange="{{ap.set.biz}}" style="min-height: 50px; width: 100%; box-sizing: border-box; border: 1px solid var(--field-line); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; font-weight: 400; background: var(--input-bg); color: var(--text)"></label>
+<label style="display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; color: var(--text)">Your name<input type="text" autocomplete="name" autocapitalize="words" spellcheck="false" enterkeyhint="next" value="{{ap.f.name}}" onChange="{{ap.set.name}}" style="min-height: 50px; width: 100%; box-sizing: border-box; border: 1px solid var(--field-line); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; font-weight: 400; background: var(--input-bg); color: var(--text)"></label>
+<label style="display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; color: var(--text)">Mobile phone<input type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="next" value="{{ap.f.phone}}" onChange="{{ap.set.phone}}" style="min-height: 50px; width: 100%; box-sizing: border-box; border: 1px solid var(--field-line); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; font-weight: 400; background: var(--input-bg); color: var(--text)"></label>
+<label style="display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; color: var(--text)">Email<input type="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" value="{{ap.f.email}}" onChange="{{ap.set.email}}" style="min-height: 50px; width: 100%; box-sizing: border-box; border: 1px solid var(--field-line); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; font-weight: 400; background: var(--input-bg); color: var(--text)"></label>
+<label style="display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; color: var(--text); grid-column: 1 / -1"><span>Website or Google Business profile <span style="font-weight: 400; color: var(--muted)">(optional)</span></span><input type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" enterkeyhint="next" value="{{ap.f.web}}" onChange="{{ap.set.web}}" style="min-height: 50px; width: 100%; box-sizing: border-box; border: 1px solid var(--field-line); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; font-weight: 400; background: var(--input-bg); color: var(--text)"></label>
 </div>
 </sc-if>
 <sc-if value="{{ap.s1}}" hint-placeholder-val="{{ false }}">
@@ -885,7 +885,7 @@ body{margin:0}
 <sc-for list="{{tradeOptions}}" as="o" hint-placeholder-count="31"><option value="{{o.v}}">{{o.label}}</option></sc-for>
 </select>
 </label>
-<label style="display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; color: var(--text)">Your shop’s ZIP<input type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" value="{{ap.f.zip}}" onChange="{{ap.set.zip}}" style="min-height: 50px; width: 100%; box-sizing: border-box; border: 1px solid var(--field-line); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; font-weight: 400; background: var(--input-bg); color: var(--text)"></label>
+<label style="display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; color: var(--text)">Your shop’s ZIP<input type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" enterkeyhint="done" value="{{ap.f.zip}}" onChange="{{ap.set.zip}}" style="min-height: 50px; width: 100%; box-sizing: border-box; border: 1px solid var(--field-line); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; font-weight: 400; background: var(--input-bg); color: var(--text)"></label>
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px">
 <span style="font-size: 15px; font-weight: 600">How far will you drive for a job?</span>
@@ -976,7 +976,7 @@ body{margin:0}
 </sc-if>
 <sc-if value="{{rp.notDone}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column; gap: 20px">
-<label style="display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; color: var(--text)">Lead number<input type="text" placeholder="DS-1042" value="{{rp.f.id}}" onChange="{{rp.set.id}}" style="min-height: 50px; width: 100%; box-sizing: border-box; border: 1px solid var(--field-line); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; font-weight: 400; background: var(--input-bg); color: var(--text); max-width: 260px; font-weight: 700; letter-spacing: 0"></label>
+<label style="display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; color: var(--text)">Lead number<input type="text" placeholder="DS-1042" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="next" value="{{rp.f.id}}" onChange="{{rp.set.id}}" style="min-height: 50px; width: 100%; box-sizing: border-box; border: 1px solid var(--field-line); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; font-weight: 400; background: var(--input-bg); color: var(--text); max-width: 260px; font-weight: 700; letter-spacing: 0"></label>
 <div style="display: flex; flex-direction: column; gap: 10px">
 <span style="font-size: 15px; font-weight: 600">What happened?</span>
 <div style="display: flex; flex-wrap: wrap; gap: 8px" role="group" aria-label="Outcome">
@@ -1423,7 +1423,15 @@ class Component extends DCLogic {
         requestAnimationFrame(tick);
       })(null);
     }
-    requestAnimationFrame(sync);
+    (function start3d() {   // the 3D house loads after the page has shown, so it never slows the first view; a touch on it loads it right away
+      var started = false;
+      function go() { if (!started) { started = true; requestAnimationFrame(sync); } }
+      function later() { (window.requestIdleCallback || function (f) { return setTimeout(f, 300); })(go, {timeout: 2500}); }
+      if (document.readyState === 'complete') { later(); } else { window.addEventListener('load', later, {once: true}); }
+      document.addEventListener('pointerdown', function first(e) {
+        if (e.target && e.target.closest && e.target.closest('.hx')) { document.removeEventListener('pointerdown', first, true); go(); }
+      }, true);
+    })();
     function house() { return document.querySelector('.hx svg.house'); }
     function turn(svg, az, el, pivot) {
       var h3 = window.DS_HOUSE3D;

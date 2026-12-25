@@ -7,11 +7,12 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/icon-home.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/icon-home-48.png" sizes="48x48" type="image/png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;600;700;800&amp;display=swap">
+<link rel="preload" href="/assets/fonts/epilogue.woff2?v=488cd784e6" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:'Epilogue';font-style:normal;font-weight:400 800;font-display:swap;src:url(/assets/fonts/epilogue.woff2?v=488cd784e6) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2010-2014,U+2018-201E,U+2022,U+2026,U+2032-2033,U+2039-203A,U+20AC,U+2122,U+2190-2193,U+2212}@font-face{font-family:'Overpass';font-style:normal;font-weight:700 800;font-display:swap;src:url(/assets/fonts/overpass-800.woff2?v=863d360871) format('woff2')}@font-face{font-family:'Epilogue Fallback';src:local('Arial'),local('ArialMT'),local('Helvetica Neue'),local('Helvetica'),local('Roboto'),local('Liberation Sans');size-adjust:110%;ascent-override:72%;descent-override:21%;line-gap-override:0%}</style>
 <style>
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F5F3EE;color:#1E2226;font-family:Epilogue,system-ui,sans-serif;padding:24px;box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F5F3EE;color:#1E2226;font-family:Epilogue,Epilogue Fallback,system-ui,sans-serif;padding:24px;box-sizing:border-box}
 main{max-width:520px;display:flex;flex-direction:column;gap:18px}
-h1{margin:0;font-family:'Epilogue',sans-serif;font-weight:800;font-size:clamp(40px,8vw,64px);line-height:1;letter-spacing:-0.03em}
+h1{margin:0;font-family:'Epilogue',Epilogue Fallback,sans-serif;font-weight:800;font-size:clamp(40px,8vw,64px);line-height:1;letter-spacing:-0.03em}
 p{margin:0;font-size:18px;line-height:1.5;color:#45484C}
 nav{display:flex;flex-wrap:wrap;gap:12px}
 a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;text-decoration:none}

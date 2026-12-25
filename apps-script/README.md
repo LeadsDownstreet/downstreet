@@ -29,6 +29,19 @@ New homeowner requests and pro applications email leadsdownstreet@gmail.com (set
 **Deploy → Manage deployments → pencil → Version: New version → Deploy.** That keeps the same URL.
 A brand-new deployment gets a new URL, which you would have to paste into `config.js` again.
 
+## Photos (homeowner form)
+
+The homeowner form can take up to 3 photos of the problem. The phone shrinks each one to about
+1280 px before sending (usually 150 to 400 KB). This script checks each is a real JPEG, PNG or WebP
+under 3 MB, saves it in a Drive folder called **Downstreet request photos** (made on first use,
+shared with no one), and puts the links in a **Photos** column and in the email alert.
+
+The photo button stays hidden until both of these are done:
+
+1. Deploy this version of `Code.gs` (steps below under "Changing the script later"). Google asks
+   you to allow **Drive** access the first time, because the script now saves files there.
+2. Set `photoUpload: true` in `docs/assets/config.js`, commit and push.
+
 ## Testing without Google
 
 `tools/forms-test/` has a stand-in for Apps Script (`mock.js` runs 23 checks on `Code.gs`;
