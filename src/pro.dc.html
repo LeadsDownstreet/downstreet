@@ -89,6 +89,7 @@ body{margin:0}
 @media (prefers-reduced-motion: reduce){.ds .cfacts{gap:14px}.ds .cfacts li{grid-area:auto;animation:none !important;opacity:1;visibility:visible;transform:none}}
 .ds.still .cfacts{gap:14px}.ds.still .cfacts li{grid-area:auto;animation:none !important;opacity:1;visibility:visible;transform:none}
 .ds .tabout p{margin:0;line-height:1.55;color:var(--body)}
+.ds .tabout .tlocal{margin-top:10px;font-size:15px}.ds .tlocal a{margin-right:12px;color:inherit;text-decoration:underline;text-underline-offset:3px}
 </style>
 </helmet>
 <div class="{{rootClass}}" style="{{rootVars}} background: var(--bg); color: var(--text); font-family: Epilogue, system-ui, sans-serif; font-size: 17px; line-height: 1.55; min-height: 100vh">
@@ -701,7 +702,7 @@ body{margin:0}
 <div class="thead"><span class="tbig" aria-hidden="true"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{tp.icon}}"/></svg></span>
 <div class="thead-t"><p class="teyebrow">{{tp.group}}</p><h1 class="ttitle">{{tp.name}} jobs around Fort Worth</h1></div></div>
 <p class="tlede">{{tp.desc}} {{tp.groupDesc}}</p>
-<div class="tbox tabout"><h2>What homeowners here ask for</h2><p>{{tp.about}}</p></div>
+<div class="tbox tabout"><h2>What homeowners here ask for</h2><p>{{tp.about}}</p><sc-if value="{{tp.hasLocal}}" hint-placeholder-val="{{ false }}"><p class="tlocal"><b>Local pages for homeowners:</b> <sc-for list="{{tp.local}}" as="l" hint-placeholder-count="1"><a href="{{l.url}}">{{l.name}}</a> </sc-for></p></sc-if></div>
 <div class="tgrid">
 <div class="tbox"><h2>Requests like these</h2><ul class="tasks"><sc-for list="{{tp.asks}}" as="a" hint-placeholder-count="3"><li>{{a.t}}</li></sc-for></ul><p class="tsmall">Examples of what homeowners ask for. Every job is different.</p></div>
 <div class="tbox"><h2>What you’d pay on an example job</h2><div class="trow"><span>Example job</span><b>{{tp.ex}}</b></div><div class="trow"><span>Your Downstreet fee</span><b>{{tp.fee}}</b></div><div class="trow tkeep"><span>You keep</span><b>{{tp.keep}}</b></div><p class="tsmall">20% of the first $10,000 and 10% of anything above, only after the homeowner pays you. Nothing on jobs you lose.</p></div>
@@ -1862,7 +1863,7 @@ class Component extends DCLogic {
       calc: calc,
       popular: POPULAR.map(card),
       isTradePage: !!tData,
-      tp: tData ? {icon: tData.ic, about: tData.about || '', name: tName, lower: lower(tName), desc: tDesc, group: tPGroup ? tPGroup.name : '', groupDesc: tPGroup ? tPGroup.desc : '',
+      tp: tData ? {icon: tData.ic, about: tData.about || '', local: tData.local || [], hasLocal: !!(tData.local && tData.local.length), name: tName, lower: lower(tName), desc: tDesc, group: tPGroup ? tPGroup.name : '', groupDesc: tPGroup ? tPGroup.desc : '',
         asks: tData.asks.map(function (a) { return {t: a}; }), ex: money(tData.ex), fee: money(fee(tData.ex)), keep: money(tData.ex - fee(tData.ex)),
         claim: function () { self.claim(tName); }, backHref: siteBase + 'trades/', back: function (e) { self.go('trades', e); },
         others: (tPGroup ? tPGroup.items : []).filter(function (o) { return o !== tName; }).map(tile)} : {asks: [], others: []},

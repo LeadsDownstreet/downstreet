@@ -209,6 +209,7 @@ def trades_for(site):
     for key, name, desc in trade_rows(site):
         d = data[key]
         out[key] = {'ic': d['ic'], 'ex': d['ex'], 'asks': d['asks'][site['lang']], 'about': d.get('about', {}).get(site['lang'], ''),
+                    'local': local_links(site['lang'], site.get('base', '/'), trade=key),
                     'route': TRADE_PREFIX[site['lang']] + _slug(name) + '/', 'name': name, 'desc': desc}
     return out
 
@@ -267,14 +268,24 @@ CITY_KIND = {'en': {'soil': 'Ground', 'water': 'Water', 'weather': 'Weather', 'l
              'es': {'soil': 'Suelo', 'water': 'Agua', 'weather': 'Clima', 'local': 'Historia'}}
 
 
-def city_facts(lang):
-    """Sourced facts for each service-area city (src/cities.json), in one language, for the rotating city cards."""
+def local_links(lang, base='/', city=None, trade=None):
+    """Local service pages (tools/local.py) for one city or one trade, as [{name, url}]."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import local
+    return [{'name': e[lang]['title'].replace(', TX', ''), 'url': base + e[lang]['route']} for e in local.LOCAL
+            if (city is None or e['city'] == city) and (trade is None or e['trade'] == trade)]
+
+
+def city_facts(lang, base='/'):
+    """Sourced facts for each service-area city (src/cities.json), in one language, for the rotating city cards,
+    plus links to that city's local service pages."""
     try:
         data = json.load(open(os.path.join(SRC, 'cities.json'), encoding='utf-8'))
     except FileNotFoundError:
         return []
-    return [{'city': c['city'], 'facts': [{'kind': CITY_KIND[lang][f['k']], 'text': f[lang], 'src': f['src'], 'url': f['url']}
-                                          for f in c['facts']]} for c in data]
+    return [{'city': c['city'], 'links': local_links(lang, base, city=c['city']),
+             'facts': [{'kind': CITY_KIND[lang][f['k']], 'text': f[lang], 'src': f['src'], 'url': f['url']}
+                       for f in c['facts']]} for c in data]
 
 
 def add_trade_pages():
@@ -641,7 +652,7 @@ def write_guide_pages(base, site_url):
     """Seasonal home guides (tools/guides.py), English and Spanish, plus an index page per language.
     Static pages in the legal-page style. Returns (url, en_url, es_url) for the sitemap."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import guides, legal
+    import guides, legal, local
     esc = html.escape
     urls = []
 
@@ -705,7 +716,7 @@ def write_guide_pages(base, site_url):
             {'@type': 'ItemList', '@id': iurl + '#list', 'itemListElement': [
                 {'@type': 'ListItem', 'position': i + 1, 'url': site_url + g[lang]['route'], 'name': g[lang]['title']} for i, g in enumerate(guides.GUIDES)]}])
         page(lang, idx['route'], idx['title'], idx['desc'], idx['heading'], (L['updated'], guides.UPDATED[lang]),
-             f'<p class="lede">{esc(idx["lede"])}</p>\n<ul class="glist">{items}</ul>\n<p><a href="{base}{guides.HOWTO_INDEX[lang]["route"]}">{esc(guides.HOWTO_LABELS[lang]["howto"])} →</a></p>',
+             f'<p class="lede">{esc(idx["lede"])}</p>\n<ul class="glist">{items}</ul>\n<p><a href="{base}{guides.HOWTO_INDEX[lang]["route"]}">{esc(guides.HOWTO_LABELS[lang]["howto"])} →</a> · <a href="{base}{local.INDEX[lang]["route"]}">{esc(local.LABELS[lang]["local"])} →</a></p>',
              ld, guides.INDEX['en']['route'], guides.INDEX['es']['route'])
 
         # DIY how-tos
@@ -767,8 +778,52 @@ def write_guide_pages(base, site_url):
             {'@type': 'ItemList', '@id': hurl + '#list', 'itemListElement': [
                 {'@type': 'ListItem', 'position': i + 1, 'url': site_url + h[lang]['route'], 'name': h[lang]['title']} for i, h in enumerate(guides.HOWTOS)]}])
         page(lang, hidx['route'], hidx['title'], hidx['desc'], hidx['heading'], (L['updated'], guides.UPDATED[lang]),
-             f'<p class="lede">{esc(hidx["lede"])}</p>\n<ul class="glist">{hitems}</ul>\n<p><a href="{base}{idx["route"]}">{esc(L["guides"])} →</a></p>',
+             f'<p class="lede">{esc(hidx["lede"])}</p>\n<ul class="glist">{hitems}</ul>\n<p><a href="{base}{idx["route"]}">{esc(L["guides"])} →</a> · <a href="{base}{local.INDEX[lang]["route"]}">{esc(local.LABELS[lang]["local"])} →</a></p>',
              ld, guides.HOWTO_INDEX['en']['route'], guides.HOWTO_INDEX['es']['route'])
+
+        # Local service pages: one trade in one city (tools/local.py)
+        LL = local.LABELS[lang]
+        lidx = local.INDEX[lang]
+        S = {**guides.SOURCES, **local.SOURCES}
+        cities_ld = {}
+        for e in local.LOCAL:
+            E = e[lang]
+            url = site_url + E['route']
+            used = []
+            def cite(key):
+                if key not in used:
+                    used.append(key)
+                return f' <a class="cite" href="#src-{used.index(key) + 1}">[{used.index(key) + 1}]</a>'
+            body = [f'<p class="lede">{esc(E["lede"])}{cite(e["lede_src"])}</p>']
+            for h2, items in E['sections']:
+                body.append(f'<h2>{esc(h2)}</h2>\n<ul>' + ''.join(f'<li>{esc(t)}{cite(k)}</li>' for t, k in items) + '</ul>')
+            others = [o for o in local.LOCAL if o is not e and (o['city'] == e['city'] or o['trade'] == e['trade'])]
+            if others:
+                body.append(f'<h2>{esc(LL["links"])}</h2>\n<ul>' + ''.join(f'<li><a href="{base}{o[lang]["route"]}">{esc(o[lang]["title"])}</a></li>' for o in others) + '</ul>')
+            body.append(f'<h2>{esc(L["faq"])}</h2>' + ''.join(f'<h3>{esc(q)}</h3>\n<p>{esc(a)}</p>' for q, a in E['faq']))
+            body.append(f'<div class="cta"><p>{esc(E["cta"])}</p><a href="{base}{"" if lang == "en" else "es/"}?job={e["job"]}">{esc(E["cta_btn"])}</a></div>')
+            body.append(f'<h2>{esc(L["sources"])}</h2>\n<ol class="srcs">' + ''.join(
+                f'<li id="src-{i + 1}"><a href="{esc(S[k][1])}" rel="noopener nofollow">{esc(S[k][0])}</a></li>' for i, k in enumerate(used)) + '</ol>')
+            body.append(f'<p class="note">{esc(L["note"])}</p>')
+            org = {'@id': site_url + '#business'}
+            ld = structured_data(site_url, url, E['title'], E['desc'], lang, 'local', extra=[
+                {'@type': 'Service', '@id': url + '#service', 'name': E['title'], 'description': E['desc'],
+                 'serviceType': e['job'].replace('-', ' '), 'provider': org,
+                 'areaServed': {'@type': 'City', 'name': e['city'] + ', TX'}, 'url': url},
+                breadcrumb(url, [('Downstreet', home_url), (LL['local'], site_url + lidx['route']), (E['title'], url)])],
+                page_type='FAQPage', page_extra={'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in E['faq']],
+                                                 'citation': [S[k][1] for k in used]})
+            page(lang, E['route'], E['title'] + ' · Downstreet', E['desc'], E['title'], (LL['city'], e['city'] + ' · ' + L['updated'] + ' ' + guides.UPDATED[lang]),
+                 '\n'.join(body), ld, e['en']['route'], e['es']['route'])
+        litems = ''.join(f'<li><span class="cite">{esc(e["city"])}</span><br><a href="{base}{e[lang]["route"]}">{esc(e[lang]["title"])}</a><p>{esc(e[lang]["desc"])}</p></li>' for e in local.LOCAL)
+        lurl = site_url + lidx['route']
+        ld = structured_data(site_url, lurl, lidx['title'], lidx['desc'], lang, 'locals', page_type='CollectionPage', extra=[
+            breadcrumb(lurl, [('Downstreet', home_url), (LL['local'], lurl)]),
+            {'@type': 'ItemList', '@id': lurl + '#list', 'itemListElement': [
+                {'@type': 'ListItem', 'position': i + 1, 'url': site_url + e[lang]['route'], 'name': e[lang]['title']} for i, e in enumerate(local.LOCAL)]}])
+        page(lang, lidx['route'], lidx['title'], lidx['desc'], lidx['heading'], (L['updated'], guides.UPDATED[lang]),
+             f'<p class="lede">{esc(lidx["lede"])}</p>\n<ul class="glist">{litems}</ul>\n<p><a href="{base}{idx["route"]}">{esc(L["guides"])} →</a> · <a href="{base}{hidx["route"]}">{esc(HL["howto"])} →</a></p>',
+             ld, local.INDEX['en']['route'], local.INDEX['es']['route'])
     return urls
 
 
@@ -859,7 +914,7 @@ def main():
                   '%s\n'
                   'DC.mount({ template: TEMPLATE, factory: factory, routes: %s, titles: %s, alt: %s });\n'
                   '})();\n') % (site['source'], json.dumps(template, ensure_ascii=False, separators=(',', ':')),
-                                minify_js('var factory = function (DCLogic) {\n' + code.strip().replace('__TRADES__', json.dumps({k: {x: v[x] for x in ('ic', 'ex', 'asks', 'route', 'about')} for k, v in trades_for(site).items()}, ensure_ascii=False) if site['id'].startswith('pro') else '{}').replace('__CITIES__', json.dumps(city_facts(site['lang']), ensure_ascii=False)).replace('__HOUSE3D__', base + 'assets/house3d.js?v=' + vhash(os.path.join(OUT, 'assets', 'house3d.js'))) + '\nreturn Component;\n};'), json.dumps(routes), json.dumps(titles, ensure_ascii=False), json.dumps(alt))
+                                minify_js('var factory = function (DCLogic) {\n' + code.strip().replace('__TRADES__', json.dumps({k: {x: v[x] for x in ('ic', 'ex', 'asks', 'route', 'about', 'local')} for k, v in trades_for(site).items()}, ensure_ascii=False) if site['id'].startswith('pro') else '{}').replace('__CITIES__', json.dumps(city_facts(site['lang'], base), ensure_ascii=False)).replace('__HOUSE3D__', base + 'assets/house3d.js?v=' + vhash(os.path.join(OUT, 'assets', 'house3d.js'))) + '\nreturn Component;\n};'), json.dumps(routes), json.dumps(titles, ensure_ascii=False), json.dumps(alt))
         bundle_path = os.path.join(OUT, 'assets', site['id'] + '.js')
         if args.heads_only:
             # keep the saved bundle, but give it this build's page titles (the runtime sets document.title from them)

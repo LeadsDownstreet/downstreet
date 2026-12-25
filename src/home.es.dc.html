@@ -64,6 +64,7 @@ html{scroll-padding-top:96px}@media (max-width: 719px){html{scroll-padding-top:1
 .ds .cities{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px;text-align:left}
 .ds .city{background:var(--surface);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:12px}
 .ds .city h3{margin:0;font-family:'Epilogue',sans-serif;font-weight:800;font-size:21px;line-height:1.15}
+.ds .clinks{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;font-weight:600}.ds .clinks a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .ds .cfacts{list-style:none;margin:0;padding:0;display:grid}
 .ds .cfacts li{grid-area:1/1;display:flex;flex-direction:column;gap:6px;opacity:0;visibility:hidden;animation:cf4 24s infinite both}
 .ds .cfacts.cf3 li{animation-name:cf3;animation-duration:18s}
@@ -335,7 +336,7 @@ html{scroll-padding-top:96px}@media (max-width: 719px){html{scroll-padding-top:1
 <p class="cities-sub">Fort Worth y 15 ciudades cercanas, con algunos datos del suelo, el agua y el clima de cada una.</p>
 <div class="cities">
 <sc-for list="{{cities}}" as="c" hint-placeholder-count="16">
-<article class="city"><h3>{{c.city}}</h3><ul class="{{c.cls}}"><sc-for list="{{c.facts}}" as="f" hint-placeholder-count="4"><li style="{{f.style}}"><span class="ckind">{{f.kind}}</span><span class="ctext">{{f.text}}</span><a class="csrc" href="{{f.url}}" target="_blank" rel="noopener nofollow">{{f.srcLabel}}</a></li></sc-for></ul></article>
+<article class="city"><h3>{{c.city}}</h3><ul class="{{c.cls}}"><sc-for list="{{c.facts}}" as="f" hint-placeholder-count="4"><li style="{{f.style}}"><span class="ckind">{{f.kind}}</span><span class="ctext">{{f.text}}</span><a class="csrc" href="{{f.url}}" target="_blank" rel="noopener nofollow">{{f.srcLabel}}</a></li></sc-for></ul><sc-if value="{{c.hasLinks}}" hint-placeholder-val="{{ false }}"><p class="clinks"><sc-for list="{{c.links}}" as="l" hint-placeholder-count="1"><a href="{{l.url}}">{{l.name}}</a></sc-for></p></sc-if></article>
 </sc-for>
 </div>
 </div>
@@ -700,7 +701,7 @@ class Component extends DCLogic {
       isHome: page === 'home',
       isHow: page === 'how',
       isServices: page === 'services',
-      cities: CITIES.map(function (c) { return {city: c.city, cls: 'cfacts cf' + Math.min(4, c.facts.length), facts: c.facts.map(function (f, i) { return {kind: f.kind, text: f.text, url: f.url, srcLabel: 'Fuente: ' + f.src, style: 'animation-delay: ' + (i * 6) + 's'}; })}; }),
+      cities: CITIES.map(function (c) { return {city: c.city, links: c.links || [], hasLinks: !!(c.links && c.links.length), cls: 'cfacts cf' + Math.min(4, c.facts.length), facts: c.facts.map(function (f, i) { return {kind: f.kind, text: f.text, url: f.url, srcLabel: 'Fuente: ' + f.src, style: 'animation-delay: ' + (i * 6) + 's'}; })}; }),
       isFaq: page === 'faq',
       showBand: true,
       goHome: function (e) { self.go('home', e); },
