@@ -9,6 +9,7 @@
 //       DATA_KEY and HASH_KEY (encryption at rest and keyed code hashes, see secure.js).
 
 import {hubRoute, syncRoute, profileBanner} from './hub.js';
+import {mfaRoute} from './admin2fa.js';
 import {secureDB, keyedHash, hashMatches, safeEqual, encryptExisting, plainCount} from './secure.js';
 import {dueNotice, dueWhen, invChip, duesRoute, newDueDate} from './dues.js';
 import {PHONE_CSS, HEAD_TAGS, SW_REGISTER, phonePublic, phoneRoute, installHint, jobActions, acceptedChip, acceptedFlash} from './phone.js';
@@ -178,7 +179,7 @@ function note(msg, kind) { return msg ? '<p class="note ' + (kind || '') + '" ro
 async function loadSession(req, env) {
   const tok = cookie(req, 'ds_s');
   if (!tok || !/^[a-f0-9]{64}$/.test(tok)) { return null; }
-  const row = await env.DB.prepare('SELECT c.*, s.csrf, s.token_hash FROM sessions s JOIN contractors c ON c.id = s.contractor_id WHERE s.token_hash = ? AND s.expires_at > ? AND c.active = 1')
+  const row = await env.DB.prepare('SELECT c.*, s.csrf, s.token_hash, s.mfa_at, s.ua_hash FROM sessions s JOIN contractors c ON c.id = s.contractor_id WHERE s.token_hash = ? AND s.expires_at > ? AND c.active = 1')
     .bind(await sha(tok), now()).first();
   if (row && /@example\.com$/.test(row.email) && !(await demoAllowed(env))) { return null; }
   return row || null;
@@ -190,11 +191,13 @@ async function demoAllowed(env) {
   const r = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM contractors WHERE is_admin = 0 AND email NOT LIKE '%@example.com') + (SELECT COUNT(*) FROM quotes WHERE (source LIKE 'website%' OR source LIKE 'sheet%') AND COALESCE(lead_id, '') NOT LIKE 'DEMO-%') n").first();
   return !(r && r.n);
 }
-async function startSession(env, contractorId, back) {
+async function startSession(env, contractorId, back, req) {
   const tok = rand(32), who = await env.DB.prepare('SELECT is_admin FROM contractors WHERE id = ?').bind(contractorId).first();
   const life = who && who.is_admin ? ADMIN_SESSION_HOURS * 3600 : SESSION_DAYS * 86400; // admins sign in again every 12 hours
-  await env.DB.prepare('INSERT INTO sessions (token_hash, contractor_id, csrf, expires_at, created_at) VALUES (?, ?, ?, ?, ?)')
-    .bind(await sha(tok), contractorId, rand(16), now() + life, now()).run();
+  // Admin sessions remember the browser that signed in (see admin2fa.js) and start at the second sign-in step.
+  const ua = who && who.is_admin && req ? await sha((req.headers.get('User-Agent') || '').slice(0, 300)) : null;
+  await env.DB.prepare('INSERT INTO sessions (token_hash, contractor_id, csrf, expires_at, created_at, ua_hash) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(await sha(tok), contractorId, rand(16), now() + life, now(), ua).run();
   await env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(now()).run();
   return redirect(back || '/', {'Set-Cookie': 'ds_s=' + tok + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=' + life});
 }
@@ -433,7 +436,7 @@ async function postStripe(ctx, id) {
 
 // ---------- admin ----------
 function adminNav(active) {
-  return '<div class="row">' + [['/admin', 'Overview'], ['/admin/quotes', 'Quote requests'], ['/admin/contractors', 'Contractors'], ['/admin/jobs', 'Jobs'], ['/admin/invoices', 'Invoices'], ['/admin/sync', 'Sheet backup']]
+  return '<div class="row">' + [['/admin', 'Overview'], ['/admin/quotes', 'Quote requests'], ['/admin/contractors', 'Contractors'], ['/admin/jobs', 'Jobs'], ['/admin/invoices', 'Invoices'], ['/admin/sync', 'Sheet backup'], ['/admin/2fa/setup', 'Sign-in security']]
     .map(a => '<a class="btn ' + (a[0] === active ? '' : 'ghost ') + 'sm" href="' + a[0] + '">' + a[1] + '</a>').join('') + '</div>';
 }
 function opt(v, label, sel) { return '<option value="' + esc(v) + '"' + (String(v) === String(sel) ? ' selected' : '') + '>' + esc(label) + '</option>'; }
@@ -668,7 +671,7 @@ async function postVerify(ctx, f) {
   const c = await env.DB.prepare('SELECT * FROM contractors WHERE email = ? AND active = 1').bind(email).first();
   if (!c) { return signinPage(ctx, t.wrongCode); }
   await logEvent(env, {contractor_id: c.id, actor: c.email, kind: 'signed_in', detail: 'email code'});
-  return startSession(env, c.id, '/');
+  return startSession(env, c.id, '/', ctx.req);
 }
 async function linkPage(ctx, tok, post) {
   const t = ctx.t, env = ctx.env;
@@ -683,7 +686,7 @@ async function linkPage(ctx, tok, post) {
   const r = await env.DB.prepare('UPDATE links SET used = 1 WHERE token_hash = ? AND used = 0').bind(row.token_hash).run();
   if (!r.meta.changes) { return signinPage(ctx, t.linkBad); }
   await logEvent(env, {contractor_id: row.contractor_id, kind: 'signed_in', detail: 'sign-in link'});
-  return startSession(env, row.contractor_id, '/');
+  return startSession(env, row.contractor_id, '/', ctx.req);
 }
 function notFound(ctx) { return html(shell(ctx, '404', '<h1>404</h1><p>' + ctx.t.notFound + '</p><p><a href="/">' + ctx.t.jobs + '</a></p>'), 404); }
 
@@ -756,6 +759,8 @@ async function route(req, env) {
   if (!me) { return M === 'GET' && p !== '/' ? redirect('/signin?m=again') : (M === 'GET' ? signinPage(ctx) : redirect('/signin')); }
   if (M === 'POST' && !safeEqual(form.get('csrf') || '', me.csrf)) { return redirect('/signin?m=again'); }
 
+  const mr = await mfaRoute(ctx, p, M, form);
+  if (mr) { return mr; }
   const hr = await hubRoute(ctx, p, M, form);
   if (hr) { return hr; }
   const dr = await duesRoute(ctx, p, M);

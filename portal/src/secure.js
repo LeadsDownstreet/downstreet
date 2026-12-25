@@ -18,7 +18,8 @@ export const ENCRYPTED = {
   jobs: ['homeowner_name', 'homeowner_phone', 'address', 'details'],
   quotes: ['name', 'phone', 'email', 'address', 'details'],
   contractors: ['phone'],
-  outbox: ['to_email', 'subject', 'body']
+  outbox: ['to_email', 'subject', 'body'],
+  admin_factors: ['secret']
 };
 const PREFIX = 'enc1:';
 const enc = new TextEncoder(), dec = new TextDecoder();

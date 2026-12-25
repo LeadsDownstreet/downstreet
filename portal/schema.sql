@@ -72,7 +72,12 @@ CREATE TABLE IF NOT EXISTS sessions (
   contractor_id INTEGER NOT NULL,
   csrf TEXT NOT NULL,
   expires_at INTEGER NOT NULL,
-  created_at INTEGER NOT NULL
+  created_at INTEGER NOT NULL,
+  mfa_at INTEGER,
+  mfa_fails INTEGER NOT NULL DEFAULT 0,
+  ua_hash TEXT,
+  chal TEXT,
+  chal_exp INTEGER
 );
 CREATE TABLE IF NOT EXISTS outbox (
   id TEXT PRIMARY KEY,
@@ -120,3 +125,20 @@ CREATE TABLE IF NOT EXISTS quotes (
 CREATE INDEX IF NOT EXISTS quotes_by_status ON quotes(status);
 CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT);
 CREATE TABLE IF NOT EXISTS reminders (invoice_id INTEGER NOT NULL, step TEXT NOT NULL, sent_at TEXT, PRIMARY KEY (invoice_id, step));
+
+CREATE TABLE IF NOT EXISTS admin_factors (
+  id INTEGER PRIMARY KEY,
+  contractor_id INTEGER NOT NULL REFERENCES contractors(id),
+  kind TEXT NOT NULL,
+  label TEXT,
+  cred_id TEXT,
+  public_key TEXT,
+  alg INTEGER,
+  sign_count INTEGER NOT NULL DEFAULT 0,
+  secret TEXT,
+  confirmed INTEGER NOT NULL DEFAULT 1,
+  last_step INTEGER,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  last_used_at TEXT
+);
+CREATE INDEX IF NOT EXISTS factors_by_contractor ON admin_factors(contractor_id);

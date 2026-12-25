@@ -92,6 +92,20 @@ Turn the encryption on (Cloudflare dashboard, Workers, downstreet-portal, Settin
 
 The Google Sheet backup gets readable copies (that's its job), so keep that sheet unshared and the Google account behind it on 2-step verification.
 
+### Admin second sign-in step (Dec 25)
+
+After the emailed code, every real admin (any email not @example.com) proves it's them a second way before any admin page opens: a **passkey** (Face ID, fingerprint or the phone's screen lock), or a 6-digit code from an **authenticator app**. Setting up the first one also shows 8 one-time **recovery codes**. Code: `src/admin2fa.js`; database change: `migrate-admin-2fa.sql`.
+
+- The first admin sign-in goes straight to Admin, then Sign-in security. Add a passkey on your phone, save the recovery codes in a password manager, then add an authenticator app as a backup.
+- Admin sessions last 12 hours and only work in the browser that signed in.
+- Making a sign-in link, making a sheet sync key, and adding or removing a sign-in check ask for the second step again if it's older than 10 minutes. Other parts (like homeowner chats) can do the same with `needFreshMfa(ctx, back)` and log each read with `logAdminAccess(ctx, 'admin_read', what)`.
+- 5 wrong second-step tries end the session; 10 in an hour lock admin sign-in for an hour.
+- Every admin sign-in is logged (Admin, Sign-in security shows the last 15) and emailed to that admin once email sign-in is on.
+- One person per admin account. Never share an admin login: add each person as their own admin.
+- Passkeys belong to this portal's address. If the portal moves to a new address (like pro.downstreetleads.com), add the passkey again there.
+
+Tests that run without installing anything: `tests/security/run.sh` (Node 22 and Python 3).
+
 ## Files
 
 ```
@@ -106,6 +120,7 @@ seed-demo.sql     made-up demo data
 remove-demo.sql   removes the demo data
 mailer/Mailer.gs  Apps Script that emails sign-in codes
 src/secure.js     encryption at rest and keyed hashes
+src/admin2fa.js   admin passkeys, authenticator codes, recovery codes, admin sign-in log
 wrangler.toml     for local testing: npx wrangler dev
 tests/e2e.py      108 end-to-end checks against a running copy
 ```

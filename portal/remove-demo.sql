@@ -7,5 +7,6 @@ DELETE FROM jobs WHERE contractor_id IN (SELECT id FROM contractors WHERE email 
 DELETE FROM sessions WHERE contractor_id IN (SELECT id FROM contractors WHERE email LIKE '%@example.com');
 DELETE FROM links WHERE contractor_id IN (SELECT id FROM contractors WHERE email LIKE '%@example.com');
 DELETE FROM contractor_trades WHERE contractor_id IN (SELECT id FROM contractors WHERE email LIKE '%@example.com');
+DELETE FROM admin_factors WHERE contractor_id IN (SELECT id FROM contractors WHERE email LIKE '%@example.com');
 DELETE FROM codes WHERE email LIKE '%@example.com';
 DELETE FROM contractors WHERE email LIKE '%@example.com';
