@@ -135,6 +135,8 @@ const MAX_PHOTOS = 3;
 const MAX_PHOTO_BYTES = 3 * 1024 * 1024;   // per photo, after the site shrinks it (usually 150-400 KB)
 const PHOTO_TYPES = {'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp'};
 const MIN_MS_ON_PAGE = 2500;     // faster than this is almost certainly a bot
+const FLOOD_LIMIT = 60;          // more submissions than this in 10 minutes go to the Spam tab
+const MAX_EXTRA_FIELDS = 10;     // new, unknown fields a single submission may add as columns
 
 // ---------------------------------------------------------------- web app
 
@@ -191,8 +193,12 @@ function handle(body) {
     if (seen) { return JSON.parse(seen); }
   }
 
+  // A flood (a script hammering the form) is counted in 10-minute windows and filed as spam past the limit.
+  const win = 'flood:' + Math.floor(Date.now() / 600000), seenN = Number(cache.get(win) || 0) + 1;
+  cache.put(win, String(seenN), 900);
   const spamReason = !tab ? 'unknown form' : meta.hp ? 'filled the hidden field'
     : (Number(meta.msOnPage) > 0 && Number(meta.msOnPage) < MIN_MS_ON_PAGE) ? 'sent ' + meta.msOnPage + ' ms after the page opened'
+    : seenN > FLOOD_LIMIT ? 'more than ' + FLOOD_LIMIT + ' forms in 10 minutes'
     : '';
   if (spamReason) {
     appendRow(ss, SPAM_TAB, {received: new Date(), kind: kind, reason: spamReason, raw: JSON.stringify(body).slice(0, 5000)});
@@ -200,8 +206,12 @@ function handle(body) {
   }
 
   // Normalise the answers.
-  const row = {};
+  // Field names become sheet columns, so only plain short names are kept, and only a few new ones.
+  const row = {}, known = tab.columns.map(function (c) { return c[0]; });
+  let extra = 0;
   Object.keys(data).forEach(function (key) {
+    if (!/^[A-Za-z][A-Za-z0-9]{0,39}$/.test(key)) { return; }
+    if (known.indexOf(key) === -1 && ++extra > MAX_EXTRA_FIELDS) { return; }
     let v = data[key];
     if (Array.isArray(v)) { v = v.join(', '); }
     if (TRANSLATE_FIELDS.indexOf(key) !== -1 && typeof v === 'string') {
