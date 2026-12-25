@@ -25,7 +25,7 @@ import tempfile
 import threading
 from datetime import date
 from html.parser import HTMLParser
-from urllib.parse import urlparse
+from urllib.parse import urlparse, quote_plus
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'src')
@@ -553,6 +553,7 @@ footer{{border-top:1px solid var(--line)}}
 <a href="{privacy}">{privacy_label}</a>
 <a href="{terms}">{terms_label}</a>
 <a href="{guides}">{guides_label}</a>
+<a href="{diy}">{diy_label}</a>
 </div></footer>
 </body>
 </html>
@@ -579,7 +580,8 @@ def write_legal_pages(base, site_url):
             heading=html.escape(heading), body=fill_contact(body.format(op=legal.OPERATOR, privacy=href('privacy'))),
             operator=legal.OPERATOR, home_label=lab['home'], pro_label=lab['pro'],
             privacy=href('privacy'), terms=href('terms'), privacy_label=lab['privacy'], terms_label=lab['terms'],
-            guides=base + ('guides/' if lang == 'en' else 'es/guias/'), guides_label='Home guides' if lang == 'en' else 'Guías para la casa')
+            guides=base + ('guides/' if lang == 'en' else 'es/guias/'), guides_label='Home guides' if lang == 'en' else 'Guías para la casa',
+            diy=base + ('how-to/' if lang == 'en' else 'es/como-hacer/'), diy_label='DIY fixes' if lang == 'en' else 'Arréglelo usted mismo')
         folder = os.path.join(OUT, path)
         os.makedirs(folder, exist_ok=True)
         open(os.path.join(folder, 'index.html'), 'w', encoding='utf-8').write(page)
@@ -608,7 +610,8 @@ def write_guide_pages(base, site_url):
             other_code=other, other_lang=lab['other_lang'], updated_label=eyebrow[0], updated=eyebrow[1],
             heading=esc(heading), body=body, operator=legal.OPERATOR, home_label=lab['home'], pro_label=lab['pro'],
             privacy=lp('privacy'), terms=lp('terms'), privacy_label=lab['privacy'], terms_label=lab['terms'],
-            guides=base + guides.INDEX[lang]['route'], guides_label=guides.LABELS[lang]['guides'])
+            guides=base + guides.INDEX[lang]['route'], guides_label=guides.LABELS[lang]['guides'],
+            diy=base + guides.HOWTO_INDEX[lang]['route'], diy_label=guides.HOWTO_LABELS[lang]['howto'])
         folder = os.path.join(OUT, route)
         os.makedirs(folder, exist_ok=True)
         open(os.path.join(folder, 'index.html'), 'w', encoding='utf-8').write(doc)
@@ -629,6 +632,8 @@ def write_guide_pages(base, site_url):
             body = [f'<p class="lede">{esc(G["lede"])}{cite(g["lede_src"]) if g.get("lede_src") else ""}</p>']
             for h2, items in G['sections']:
                 body.append(f'<h2>{esc(h2)}</h2>\n<ul>' + ''.join(f'<li>{esc(t)}{cite(k)}</li>' for t, k in items) + '</ul>')
+            if g.get('see'):
+                body.append(f'<p><a href="{base}{g["see"][lang][0]}">{esc(g["see"][lang][1])}</a></p>')
             body.append(f'<h2>{esc(L["faq"])}</h2>' + ''.join(f'<h3>{esc(q)}</h3>\n<p>{esc(a)}</p>' for q, a in G['faq']))
             body.append(f'<div class="cta"><p>{esc(G["cta"])}</p><a href="{base}{"" if lang == "en" else "es/"}?job={g["job"]}">{esc(G["cta_btn"])}</a></div>')
             body.append(f'<h2>{esc(L["sources"])}</h2>\n<ol class="srcs">' + ''.join(
@@ -652,7 +657,70 @@ def write_guide_pages(base, site_url):
             {'@type': 'ItemList', '@id': iurl + '#list', 'itemListElement': [
                 {'@type': 'ListItem', 'position': i + 1, 'url': site_url + g[lang]['route'], 'name': g[lang]['title']} for i, g in enumerate(guides.GUIDES)]}])
         page(lang, idx['route'], idx['title'], idx['desc'], idx['heading'], (L['updated'], guides.UPDATED[lang]),
-             f'<p class="lede">{esc(idx["lede"])}</p>\n<ul class="glist">{items}</ul>', ld, guides.INDEX['en']['route'], guides.INDEX['es']['route'])
+             f'<p class="lede">{esc(idx["lede"])}</p>\n<ul class="glist">{items}</ul>\n<p><a href="{base}{guides.HOWTO_INDEX[lang]["route"]}">{esc(guides.HOWTO_LABELS[lang]["howto"])} →</a></p>',
+             ld, guides.INDEX['en']['route'], guides.INDEX['es']['route'])
+
+        # DIY how-tos
+        HL = guides.HOWTO_LABELS[lang]
+        hidx = guides.HOWTO_INDEX[lang]
+        aff = guides.AFFILIATE
+        store, tag = aff['store'], (aff.get('tag') or '').strip()
+        rel = 'sponsored nofollow noopener' if tag else 'nofollow noopener'
+
+        def store_url(q):
+            u = guides.STORE_SEARCH[store].format(q=quote_plus(q))
+            return u + ('&tag=' + quote_plus(tag) if tag and store == 'amazon' else '')
+
+        for h in guides.HOWTOS:
+            H = h[lang]
+            url = site_url + H['route']
+            used = []
+            def cite(key):
+                if key not in used:
+                    used.append(key)
+                return f' <a class="cite" href="#src-{used.index(key) + 1}">[{used.index(key) + 1}]</a>'
+            body = [f'<p class="lede">{esc(H["lede"])}{cite(H["lede_src"]) if H.get("lede_src") else ""}</p>']
+            disc = guides.DISCLOSURE.get(store, {}).get(lang, '') if tag else ''
+            body.append(f'<h2>{esc(HL["need"])}</h2>' + (f'\n<p class="note">{esc(disc)}</p>' if disc else '') + '\n<ul>' + ''.join(
+                f'<li><a href="{esc(store_url(q))}" rel="{rel}" target="_blank">{esc(label)}</a></li>' for label, q in H['need']) + '</ul>')
+            steps = []
+            for h2, kind, items in H['sections']:
+                tagname = 'ol' if kind == 'ol' else 'ul'
+                body.append(f'<h2>{esc(h2)}</h2>\n<{tagname}>' + ''.join(f'<li>{esc(t)}{cite(k)}</li>' for t, k in items) + f'</{tagname}>')
+                if kind == 'ol':
+                    steps.append({'@type': 'HowToSection', 'name': h2, 'itemListElement': [
+                        {'@type': 'HowToStep', 'position': i + 1, 'text': t} for i, (t, k) in enumerate(items)]})
+            pro = ([guides.PLUMB_NOTE[lang]] if h.get('plumbing') else []) + list(H['pro'])
+            body.append(f'<h2>{esc(HL["pro"])}</h2>\n<ul>' + ''.join(f'<li>{esc(t)}{cite(k)}</li>' for t, k in pro) + '</ul>')
+            if h.get('see'):
+                body.append(f'<p><a href="{base}{h["see"][lang][0]}">{esc(h["see"][lang][1])}</a></p>')
+            body.append(f'<h2>{esc(L["faq"])}</h2>' + ''.join(f'<h3>{esc(q)}</h3>\n<p>{esc(a)}</p>' for q, a in H['faq']))
+            job = ('?job=' + h['job']) if h['job'] else ''
+            body.append(f'<div class="cta"><p>{esc(H["cta"])}</p><a href="{base}{"" if lang == "en" else "es/"}{job}">{esc(H["cta_btn"])}</a></div>')
+            body.append(f'<h2>{esc(L["sources"])}</h2>\n<ol class="srcs">' + ''.join(
+                f'<li id="src-{i + 1}"><a href="{esc(guides.SOURCES[k][1])}" rel="noopener nofollow">{esc(guides.SOURCES[k][0])}</a></li>' for i, k in enumerate(used)) + '</ol>')
+            body.append(f'<p class="note">{esc(L["note"])}</p>')
+            org = {'@id': site_url + '#business'}
+            ld = structured_data(site_url, url, H['title'], H['desc'], lang, 'howto', extra=[
+                {'@type': 'HowTo', '@id': url + '#howto', 'name': H['title'], 'description': H['desc'],
+                 'inLanguage': 'es-US' if lang == 'es' else 'en-US', 'datePublished': guides.PUBLISHED,
+                 'author': org, 'publisher': org, 'mainEntityOfPage': {'@id': url},
+                 'image': site_url + ('assets/og-home-es.png' if lang == 'es' else 'assets/og-home.png'),
+                 'supply': [{'@type': 'HowToSupply', 'name': label} for label, q in H['need']],
+                 'step': steps, 'citation': [guides.SOURCES[k][1] for k in used]},
+                breadcrumb(url, [('Downstreet', home_url), (HL['howto'], site_url + hidx['route']), (H['title'], url)])],
+                page_type='FAQPage', page_extra={'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in H['faq']]})
+            page(lang, H['route'], H['title'] + ' · Downstreet', H['desc'], H['title'], (L['updated'], guides.UPDATED[lang]),
+                 '\n'.join(body), ld, h['en']['route'], h['es']['route'])
+        hitems = ''.join(f'<li><a href="{base}{h[lang]["route"]}">{esc(h[lang]["title"])}</a><p>{esc(h[lang]["desc"])}</p></li>' for h in guides.HOWTOS)
+        hurl = site_url + hidx['route']
+        ld = structured_data(site_url, hurl, hidx['title'], hidx['desc'], lang, 'howtos', page_type='CollectionPage', extra=[
+            breadcrumb(hurl, [('Downstreet', home_url), (HL['howto'], hurl)]),
+            {'@type': 'ItemList', '@id': hurl + '#list', 'itemListElement': [
+                {'@type': 'ListItem', 'position': i + 1, 'url': site_url + h[lang]['route'], 'name': h[lang]['title']} for i, h in enumerate(guides.HOWTOS)]}])
+        page(lang, hidx['route'], hidx['title'], hidx['desc'], hidx['heading'], (L['updated'], guides.UPDATED[lang]),
+             f'<p class="lede">{esc(hidx["lede"])}</p>\n<ul class="glist">{hitems}</ul>\n<p><a href="{base}{idx["route"]}">{esc(L["guides"])} →</a></p>',
+             ld, guides.HOWTO_INDEX['en']['route'], guides.HOWTO_INDEX['es']['route'])
     return urls
 
 

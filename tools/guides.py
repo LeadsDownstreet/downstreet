@@ -106,7 +106,7 @@ GUIDES = [
    'cta': '¿Necesita un techador local que revise los daños de la tormenta? Downstreet le consigue uno cerca, gratis para dueños de casa.',
    'cta_btn': 'Pedir un techador'}},
 
- {'id': 'freeze', 'lede_src': 'nws-2021', 'job': 'insulation', 'season': {'en': 'Winter', 'es': 'Invierno'},
+ {'id': 'freeze', 'lede_src': 'nws-2021', 'see': {'en': ('how-to/leaking-or-burst-pipe/', 'If a pipe already leaks or bursts, see what to do when a pipe leaks or bursts.'), 'es': ('es/como-hacer/tuberia-con-fuga-o-reventada/', 'Si una tubería ya gotea o reventó, vea qué hacer cuando una tubería gotea o revienta.')}, 'job': 'insulation', 'season': {'en': 'Winter', 'es': 'Invierno'},
   'en': {'route': 'guides/freeze-proof-pipes/',
    'title': 'How to freeze-proof your pipes before a North Texas freeze',
    'desc': 'Steps from Fort Worth Water, the Red Cross and Texas Department of Insurance to protect pipes, faucets and sprinklers before a DFW freeze.',
@@ -313,4 +313,330 @@ LABELS = {
         'note': 'General information, not professional advice. Check with your insurer, city or a licensed pro for your home.'},
  'es': {'season': 'Temporada', 'updated': 'Actualizado', 'sources': 'Fuentes', 'faq': 'Preguntas comunes', 'guides': 'Guías para la casa',
         'note': 'Información general, no consejo profesional. Consulte con su aseguradora, su ciudad o un profesional con licencia.'},
+}
+
+
+# ---------------------------------------------------------------------------
+# DIY how-tos (homeowner side). Same rules as the guides: every step from a source,
+# checked Dec 25, 2026. Each ends with a hand-off to a pro for anyone who gets stuck.
+# Parts lists link to a store search; set AFFILIATE below once a program approves the site.
+
+# Store for the parts links. While 'tag' is empty the links are plain store links with no
+# disclosure. Once Amazon Associates approves the site, put the store ID in 'tag' (for example
+# 'downstreet-20') and rebuild: links get ?tag=, rel="sponsored", and the disclosure shows
+# next to each parts list, as Amazon's Operating Agreement and the FTC require.
+AFFILIATE = {'store': 'amazon', 'tag': ''}
+STORE_SEARCH = {'amazon': 'https://www.amazon.com/s?k={q}',
+                'homedepot': 'https://www.homedepot.com/s/{q}',
+                'lowes': 'https://www.lowes.com/search?searchTerm={q}'}
+STORE_NAME = {'amazon': 'Amazon', 'homedepot': 'The Home Depot', 'lowes': 'Lowe’s'}
+DISCLOSURE = {'amazon': {'en': 'As an Amazon Associate I earn from qualifying purchases. Parts links are paid links.',
+                         'es': 'Como Asociado de Amazon, gano por compras que califican. Los enlaces de piezas son enlaces pagados.'}}
+
+SOURCES.update({
+    'fw-pipes': SOURCES['fw-pipes'],
+    'fw-news-meter': ('City of Fort Worth, Tips to protect water pipes (Jan 2026)', 'https://www.fortworthtexas.gov/news/2026/1/frozen-pipes'),
+    'illinois-flood': ('University of Illinois Extension, Flooding and electrical safety', 'https://extension.illinois.edu/energy/flooding'),
+    'epa-mold': ('U.S. EPA, A brief guide to mold, moisture and your home', 'https://www.epa.gov/mold/brief-guide-mold-moisture-and-your-home'),
+    'tdi-water': ('Texas Department of Insurance, When are water damage and mold covered?', 'https://www.tdi.texas.gov/tips/when-are-water-damage-and-mold-covered-by-insurance.html'),
+    'agrilife-dryout': ('Texas A&M AgriLife Extension, Dry out before rebuilding', 'https://agrilifeextension.tamu.edu/wp-content/uploads/2025/04/dry-out-before-rebuilding.pdf'),
+    'tsbpe-law': ('Texas State Board of Plumbing Examiners, Plumbing License Law', 'https://tsbpe.texas.gov/wp-content/uploads/documents/TSBPE_PlumbingLicenseLaw(PlainView)_Sept2025.pdf'),
+    'occ-1301-051': ('Texas Occupations Code §1301.051', 'https://law.justia.com/codes/texas/occupations-code/title-8/chapter-1301/subchapter-b/section-1301-051'),
+    'epa-fixaleak': ('EPA WaterSense, Fix a Leak Week', 'https://www.epa.gov/watersense/fix-leak-week'),
+    'epa-indoor': ('EPA WaterSense, Indoor water use fact sheet', 'https://www.epa.gov/sites/default/files/2017-03/documents/ws-facthseet-indoor-water-use-in-the-us.pdf'),
+    'epa-leakguide': ('EPA WaterSense, Leak detection guide', 'https://www.epa.gov/system/files/documents/2026-02/ws-products-leak-flow-guide.pdf'),
+    'saws-flapper': ('San Antonio Water System, Replacing your flapper', 'https://www.saws.org/service/do-it-yourself-repairs/toilet-leak/replacing-your-flapper/'),
+    'saws-faucet': ('San Antonio Water System, Tighten up indoor leaks', 'https://www.saws.org/service/do-it-yourself-repairs/tighten-up-indoor-leaks/'),
+    'calgary-faucet': ('City of Calgary, Faucet leaks and repair guide', 'https://www.calgary.ca/UEP/Water/Documents/Water-Documents/Homeowner%20Water%20Guides/Faucet-Leaks-and-Repair-Guide.pdf'),
+    'usg-repair': ('USG Sheetrock brand, Drywall repair guide', 'https://pdf.lowes.com/productdocuments/a8f612fa-e370-489a-b4ea-215bee3368a3/05251471.pdf'),
+    'ufl-holes': ('University of Florida IFAS Extension, Holes in the wall', 'https://journals.flvc.org/edis/article/download/115345/113636/164196'),
+    'adfors-kit': ('Saint-Gobain ADFORS, Wall repair kit', 'https://www.adfors.com/sites/hps-mac3-adfors-us/files/2023-02/FibaTape%20Wall%20Repair%20Kit%20Brochure.pdf'),
+    'adfors-large': ('Saint-Gobain ADFORS, Large hole repair', 'https://www.adfors.com/sites/hps-mac3-adfors-us/files/2024-05/fibatape_large%20hole_instructions.pdf'),
+    'epa-lead-diy': ('U.S. EPA, Lead-safe renovations for do-it-yourselfers', 'https://epa.gov/lead/renovation-repair-and-painting-program-do-it-yourselfers'),
+    'niosh-dust': ('NIOSH, Control of drywall sanding dust', 'https://www.govinfo.gov/content/pkg/GOVPUB-HE20_7000-PURL-LPS125074/pdf/GOVPUB-HE20_7000-PURL-LPS125074.pdf'),
+})
+
+PLUMB_NOTE = {'en': ('In Texas, plumbing work needs a licensed plumber, but a homeowner may do plumbing in their own homestead.', 'occ-1301-051'),
+              'es': ('En Texas, el trabajo de plomería requiere un plomero con licencia, pero el dueño puede hacer plomería en su propia casa (homestead).', 'occ-1301-051')}
+
+# section kinds: 'ol' numbered steps, 'ul' bullet points. need: (label, store search words).
+HOWTOS = [
+ {'id': 'pipe-leak', 'job': '', 'plumbing': True, 'see': {'en': ('guides/freeze-proof-pipes/', 'Before the next freeze, see how to freeze-proof your pipes.'), 'es': ('es/guias/proteger-tuberias-de-la-helada/', 'Antes de la próxima helada, vea cómo proteger sus tuberías.')},
+  'en': {'route': 'how-to/leaking-or-burst-pipe/',
+   'title': 'What to do when a pipe leaks or bursts',
+   'desc': 'Stop the water, stay safe around electricity, dry things out within 24 to 48 hours and file an insurance claim. Steps from Fort Worth Water, EPA and Texas Department of Insurance.',
+   'lede': 'A leaking or burst pipe can soak a house fast. The first few minutes matter most: stop the water, stay clear of electricity, then dry out and document the damage.',
+   'need': [('Pipe wrench or adjustable wrench', 'adjustable wrench'), ('Shop vacuum (wet/dry)', 'wet dry shop vacuum'), ('Box fan or air mover', 'air mover fan'), ('Dehumidifier', 'dehumidifier'), ('Buckets and old towels', 'utility bucket')],
+   'sections': [
+    ('Stop the water', 'ol', [
+      ('Close your main water shut-off. In Fort Worth it’s the gate valve on your side of the meter box. Fort Worth Water also says customers may shut off water at the meter.', 'fw-pipes'),
+      ('Make sure everyone at home knows where that valve is, and check now that it works, before you need it.', 'fw-pipes'),
+    ]),
+    ('Stay safe around electricity', 'ul', [
+      ('Never step into a room where water may be touching outlets, appliances or cords.', 'illinois-flood'),
+      ('Don’t turn off the breaker if you’d have to stand in water to reach it. Call your electric utility to shut off power at the meter instead.', 'illinois-flood'),
+      ('Have a pro check any electrical appliance that got wet before you use it.', 'illinois-flood'),
+    ]),
+    ('Dry out and document', 'ol', [
+      ('Take photos or video of the damage before you fix anything.', 'tdi-water'),
+      ('Remove standing water and start drying. Dry wet areas and items within 24 to 48 hours, which in most cases keeps mold from growing.', 'epa-mold'),
+      ('Run fans to move air over wet surfaces. Ventilation is usually the best way to dry things out.', 'agrilife-dryout'),
+      ('Tell your insurance company as soon as you can, and keep receipts for what you buy. Most home policies cover sudden water damage like a burst pipe, but usually not slow leaks.', 'tdi-water'),
+    ]),
+   ],
+   'pro': [
+      ('Call a professional if there’s a lot of water damage, mold over about 10 square feet, or if the water was sewage.', 'epa-mold'),
+      ('Fort Worth Water says calling a plumber is the safest way to handle a frozen pipe, since it may already be cracked.', 'fw-pipes'),
+   ],
+   'faq': [
+    ('What should I do first when a pipe bursts?', 'Close your main water shut-off valve. In Fort Worth it’s the gate valve on your side of the meter box. Stay out of any water that may be touching outlets or cords.'),
+    ('How fast do I need to dry things out after a leak?', 'The EPA says to dry water-damaged areas and items within 24 to 48 hours. In most cases mold won’t grow if things dry that fast.'),
+    ('Does homeowners insurance cover a burst pipe in Texas?', 'The Texas Department of Insurance says most home policies cover sudden and accidental water damage, such as a burst pipe, but usually not damage from slow leaks.'),
+   ],
+   'cta': 'Couldn’t stop it or can’t find the leak? Get a pro. Tell us what happened, pick “Something else,” and we’ll find a licensed pro near you or tell you if we don’t have one yet. If the leak damaged walls or ceilings, pick Drywall for the repair.',
+   'cta_btn': 'Get a pro'},
+  'es': {'route': 'es/como-hacer/tuberia-con-fuga-o-reventada/',
+   'title': 'Qué hacer cuando una tubería gotea o revienta',
+   'desc': 'Corte el agua, cuídese de la electricidad, seque todo en 24 a 48 horas y haga un reclamo al seguro. Pasos de Fort Worth Water, la EPA y el Departamento de Seguros de Texas.',
+   'lede': 'Una tubería que gotea o revienta puede mojar la casa muy rápido. Los primeros minutos son los que más importan: corte el agua, aléjese de la electricidad, y después seque y documente los daños.',
+   'need': [('Llave de tubo o llave ajustable', 'adjustable wrench'), ('Aspiradora para agua (wet/dry)', 'wet dry shop vacuum'), ('Ventilador o secador de aire', 'air mover fan'), ('Deshumidificador', 'dehumidifier'), ('Cubetas y toallas viejas', 'utility bucket')],
+   'sections': [
+    ('Corte el agua', 'ol', [
+      ('Cierre la llave de paso principal. En Fort Worth es la válvula de compuerta de su lado de la caja del medidor. Fort Worth Water también dice que los clientes pueden cerrar el agua en el medidor.', 'fw-pipes'),
+      ('Asegúrese de que todos en casa sepan dónde está esa llave, y revise ahora que funcione, antes de necesitarla.', 'fw-pipes'),
+    ]),
+    ('Cuídese de la electricidad', 'ul', [
+      ('Nunca entre a un cuarto donde el agua pueda estar tocando enchufes, aparatos o cables.', 'illinois-flood'),
+      ('No apague el interruptor si tiene que pararse en el agua para llegar. Mejor llame a la compañía de luz para que corte la electricidad en el medidor.', 'illinois-flood'),
+      ('Pida a un profesional que revise cualquier aparato eléctrico que se haya mojado antes de usarlo.', 'illinois-flood'),
+    ]),
+    ('Seque y documente', 'ol', [
+      ('Tome fotos o video de los daños antes de arreglar algo.', 'tdi-water'),
+      ('Saque el agua estancada y empiece a secar. Seque las áreas y cosas mojadas en 24 a 48 horas, así en la mayoría de los casos no sale moho.', 'epa-mold'),
+      ('Use ventiladores para mover aire sobre las superficies mojadas. La ventilación suele ser la mejor forma de secar.', 'agrilife-dryout'),
+      ('Avise a su aseguradora lo antes posible y guarde los recibos de lo que compre. La mayoría de las pólizas cubren daños repentinos por agua, como una tubería reventada, pero casi nunca fugas lentas.', 'tdi-water'),
+    ]),
+   ],
+   'pro': [
+      ('Llame a un profesional si hay mucho daño por agua, moho en más de unos 10 pies cuadrados, o si el agua era de drenaje.', 'epa-mold'),
+      ('Fort Worth Water dice que llamar a un plomero es lo más seguro con una tubería congelada, porque puede estar rota.', 'fw-pipes'),
+   ],
+   'faq': [
+    ('¿Qué hago primero cuando revienta una tubería?', 'Cierre la llave de paso principal. En Fort Worth es la válvula de compuerta de su lado de la caja del medidor. No se meta al agua si puede estar tocando enchufes o cables.'),
+    ('¿Qué tan rápido debo secar todo después de una fuga?', 'La EPA dice que seque las áreas y cosas mojadas en 24 a 48 horas. En la mayoría de los casos no sale moho si se seca así de rápido.'),
+    ('¿El seguro de casa cubre una tubería reventada en Texas?', 'El Departamento de Seguros de Texas dice que la mayoría de las pólizas cubren daños repentinos por agua, como una tubería reventada, pero casi nunca los de fugas lentas.'),
+   ],
+   'cta': '¿No pudo pararla o no encuentra la fuga? Pida un profesional. Cuéntenos qué pasó, elija “Otro”, y le buscamos un profesional con licencia cerca, o le avisamos si todavía no tenemos uno. Si la fuga dañó paredes o techos, elija Drywall para la reparación.',
+   'cta_btn': 'Pedir un profesional'}},
+
+ {'id': 'toilet', 'job': '', 'plumbing': True,
+  'en': {'route': 'how-to/fix-running-toilet/',
+   'title': 'How to find and fix a running or leaking toilet',
+   'desc': 'A leaky toilet can waste about 200 gallons a day. Do the food coloring test, then replace a worn flapper in five steps, from EPA WaterSense and San Antonio Water System.',
+   'lede': 'A leaky toilet can waste about 200 gallons of water a day, and most leaks come from a worn flapper or a fill valve that won’t shut off. Here’s how to check yours and fix the most common cause.',
+   'lede_src': 'epa-indoor',
+   'need': [('Food coloring or toilet dye tablets', 'toilet leak dye tablets'), ('Replacement flapper (match your toilet model)', 'toilet flapper'), ('Sponge and towel', 'cellulose sponge')],
+   'sections': [
+    ('Check for a leak', 'ol', [
+      ('Put a few drops of food coloring in the tank and don’t flush. If color shows up in the bowl after 10 minutes, the toilet leaks.', 'epa-fixaleak'),
+      ('Most toilet leaks come from a worn-out flapper or a fill valve that isn’t working right.', 'epa-leakguide'),
+      ('If the fill valve leaks, the tank overfills and water runs down the overflow pipe into the bowl. If the flapper doesn’t seal, tank water drains into the bowl.', 'saws-flapper'),
+    ]),
+    ('Replace the flapper', 'ol', [
+      ('Turn off the water to the tank.', 'saws-flapper'),
+      ('Flush to empty the tank, and note how long the chain from the flapper to the handle is.', 'saws-flapper'),
+      ('Take off the old flapper and write down the toilet’s model number.', 'saws-flapper'),
+      ('Buy the matching flapper. The wrong or a generic one can make the toilet use much more water.', 'saws-flapper'),
+      ('Put in the new flapper, set the chain the same length, turn the water back on and test flush. Adjust the chain or water level if needed.', 'saws-flapper'),
+    ]),
+    ('Keep it from coming back', 'ul', [
+      ('Check the flapper now and then, and replace it at least every five years.', 'epa-fixaleak'),
+    ]),
+   ],
+   'pro': [
+      ('A stuck fill valve can waste 4,300 gallons a day, so if the water won’t stop after a new flapper, get it fixed soon.', 'epa-leakguide'),
+   ],
+   'faq': [
+    ('How do I know if my toilet is leaking?', 'Put a few drops of food coloring in the tank and wait 10 minutes without flushing. If color shows up in the bowl, it leaks.'),
+    ('How much water does a running toilet waste?', 'The EPA says a leaky toilet can waste about 200 gallons a day, and a stuck fill valve can waste 4,300 gallons a day.'),
+    ('Can I use any toilet flapper?', 'San Antonio Water System says to match the flapper to your toilet model, because the wrong or a generic one can make the toilet use much more water.'),
+   ],
+   'cta': 'Still running after a new flapper, or not sure what’s wrong? Get a pro. Tell us what’s going on, pick “Something else,” and we’ll find a licensed pro near you or tell you if we don’t have one yet.',
+   'cta_btn': 'Get a pro'},
+  'es': {'route': 'es/como-hacer/arreglar-inodoro-que-gotea/',
+   'title': 'Cómo encontrar y arreglar un inodoro que gotea o no para de llenarse',
+   'desc': 'Un inodoro con fuga puede desperdiciar unos 200 galones al día. Haga la prueba del colorante y cambie el sapito (flapper) en cinco pasos, según EPA WaterSense y San Antonio Water System.',
+   'lede': 'Un inodoro con fuga puede desperdiciar unos 200 galones de agua al día, y casi siempre la causa es un sapito (flapper) gastado o una válvula de llenado que no cierra. Así puede revisar el suyo y arreglar la causa más común.',
+   'lede_src': 'epa-indoor',
+   'need': [('Colorante de comida o pastillas de tinte', 'toilet leak dye tablets'), ('Sapito (flapper) de repuesto para su modelo', 'toilet flapper'), ('Esponja y toalla', 'cellulose sponge')],
+   'sections': [
+    ('Revise si hay fuga', 'ol', [
+      ('Ponga unas gotas de colorante en el tanque y no jale la cadena. Si después de 10 minutos aparece color en la taza, el inodoro tiene fuga.', 'epa-fixaleak'),
+      ('La mayoría de las fugas vienen de un sapito gastado o de una válvula de llenado que no funciona bien.', 'epa-leakguide'),
+      ('Si la válvula de llenado falla, el tanque se llena de más y el agua baja por el tubo de rebose a la taza. Si el sapito no sella, el agua del tanque se va a la taza.', 'saws-flapper'),
+    ]),
+    ('Cambie el sapito', 'ol', [
+      ('Cierre el agua del tanque.', 'saws-flapper'),
+      ('Jale para vaciar el tanque y fíjese qué tan larga es la cadena del sapito a la manija.', 'saws-flapper'),
+      ('Quite el sapito viejo y anote el número de modelo del inodoro.', 'saws-flapper'),
+      ('Compre el sapito que le corresponde. Uno equivocado o genérico puede hacer que el inodoro gaste mucha más agua.', 'saws-flapper'),
+      ('Ponga el sapito nuevo, deje la cadena del mismo largo, abra el agua y pruebe. Ajuste la cadena o el nivel de agua si hace falta.', 'saws-flapper'),
+    ]),
+    ('Que no vuelva a pasar', 'ul', [
+      ('Revise el sapito de vez en cuando y cámbielo por lo menos cada cinco años.', 'epa-fixaleak'),
+    ]),
+   ],
+   'pro': [
+      ('Una válvula de llenado atorada puede desperdiciar 4,300 galones al día, así que si el agua no para después del sapito nuevo, arréglela pronto.', 'epa-leakguide'),
+   ],
+   'faq': [
+    ('¿Cómo sé si mi inodoro tiene fuga?', 'Ponga unas gotas de colorante en el tanque y espere 10 minutos sin jalar. Si aparece color en la taza, tiene fuga.'),
+    ('¿Cuánta agua desperdicia un inodoro que no para?', 'La EPA dice que un inodoro con fuga puede desperdiciar unos 200 galones al día, y una válvula de llenado atorada 4,300 galones al día.'),
+    ('¿Sirve cualquier sapito?', 'San Antonio Water System dice que use el sapito de su modelo, porque uno equivocado o genérico puede hacer que el inodoro gaste mucha más agua.'),
+   ],
+   'cta': '¿Sigue corriendo el agua con el sapito nuevo, o no sabe qué tiene? Pida un profesional. Cuéntenos qué pasa, elija “Otro”, y le buscamos un profesional con licencia cerca, o le avisamos si todavía no tenemos uno.',
+   'cta_btn': 'Pedir un profesional'}},
+
+ {'id': 'faucet', 'job': '', 'plumbing': True,
+  'en': {'route': 'how-to/fix-dripping-faucet/',
+   'title': 'How to fix a dripping faucet',
+   'desc': 'A faucet dripping once a second wastes over 3,000 gallons a year. Find your faucet type and replace the washer, O-ring or cartridge, with steps from water utilities and EPA WaterSense.',
+   'lede': 'A faucet dripping once a second can waste more than 3,000 gallons a year. Most drips come from a worn washer, O-ring or cartridge, and you can often swap it yourself.',
+   'lede_src': 'epa-fixaleak',
+   'need': [('Adjustable wrench', 'adjustable wrench'), ('Screwdriver set', 'screwdriver set'), ('Faucet washer and O-ring kit', 'faucet washer o-ring assortment'), ('Replacement cartridge (match your faucet brand)', 'faucet cartridge')],
+   'sections': [
+    ('Get ready', 'ol', [
+      ('Shut off the water and open the taps to drain them. Tubs and showers usually have no valve of their own, so turn off the main house valve for those.', 'calgary-faucet'),
+      ('Put in the drain plug or lay a towel in the sink so small parts don’t fall down the drain.', 'calgary-faucet'),
+    ]),
+    ('Find your faucet type', 'ul', [
+      ('Compression faucets have separate hot and cold handles. Ball faucets have one lever on a ball. Disc faucets have a ceramic disc in a cartridge. Cartridge faucets have a narrow cartridge inside.', 'calgary-faucet'),
+    ]),
+    ('Replace the worn part', 'ol', [
+      ('Take off the handle screw and handle, remove the packing and stem nuts, and unscrew the stem by hand.', 'saws-faucet'),
+      ('On a compression faucet, replace the rubber washer on the bottom of the stem and the stem O-ring.', 'calgary-faucet'),
+      ('On a ball faucet with a leak at the base, replace the O-rings on the faucet body. On a disc faucet, replace the inlet seals, then the cartridge if it still drips. On a cartridge faucet, replace worn O-rings on the cartridge.', 'calgary-faucet'),
+      ('Check the stem threads and the seat, replace worn parts, put it back together, turn the water on and check for leaks.', 'saws-faucet'),
+    ]),
+   ],
+   'pro': [
+      ('Read your water meter before and after two hours of no water use. If it moves at all, you probably have a leak somewhere else too.', 'epa-fixaleak'),
+   ],
+   'faq': [
+    ('How much water does a dripping faucet waste?', 'The EPA says a faucet dripping once a second can waste more than 3,000 gallons a year.'),
+    ('Why does my faucet keep dripping?', 'Usually a worn washer, O-ring or cartridge. Which one depends on your faucet type: compression, ball, disc or cartridge.'),
+    ('Do I need a plumber to fix a faucet in Texas?', 'Texas lets a homeowner do plumbing in their own homestead. Other plumbing work needs a licensed plumber.'),
+   ],
+   'cta': 'Still dripping, or the parts won’t come apart? Get a pro. Tell us about it, pick “Something else,” and we’ll find a licensed pro near you or tell you if we don’t have one yet.',
+   'cta_btn': 'Get a pro'},
+  'es': {'route': 'es/como-hacer/arreglar-llave-que-gotea/',
+   'title': 'Cómo arreglar una llave que gotea',
+   'desc': 'Una llave que gotea una vez por segundo desperdicia más de 3,000 galones al año. Identifique su tipo de llave y cambie el empaque, el O-ring o el cartucho, con pasos de compañías de agua y EPA WaterSense.',
+   'lede': 'Una llave que gotea una vez por segundo puede desperdiciar más de 3,000 galones al año. Casi siempre es un empaque, un O-ring o un cartucho gastado, y muchas veces lo puede cambiar usted.',
+   'lede_src': 'epa-fixaleak',
+   'need': [('Llave ajustable', 'adjustable wrench'), ('Juego de desarmadores', 'screwdriver set'), ('Juego de empaques y O-rings', 'faucet washer o-ring assortment'), ('Cartucho de repuesto (de la marca de su llave)', 'faucet cartridge')],
+   'sections': [
+    ('Prepárese', 'ol', [
+      ('Cierre el agua y abra las llaves para que se vacíen. Las tinas y regaderas casi nunca tienen llave propia, así que para esas cierre la llave principal de la casa.', 'calgary-faucet'),
+      ('Ponga el tapón o una toalla en el lavabo para que no se vayan las piezas chiquitas por el desagüe.', 'calgary-faucet'),
+    ]),
+    ('Identifique su tipo de llave', 'ul', [
+      ('Las de compresión tienen manijas separadas de agua fría y caliente. Las de bola tienen una palanca sobre una bola. Las de disco tienen un disco de cerámica en un cartucho. Las de cartucho tienen un cartucho delgado adentro.', 'calgary-faucet'),
+    ]),
+    ('Cambie la pieza gastada', 'ol', [
+      ('Quite el tornillo y la manija, saque las tuercas del empaque y del vástago, y destornille el vástago con la mano.', 'saws-faucet'),
+      ('En una llave de compresión, cambie el empaque de hule de abajo del vástago y el O-ring del vástago.', 'calgary-faucet'),
+      ('En una de bola con fuga en la base, cambie los O-rings del cuerpo. En una de disco, cambie los sellos de entrada, y el cartucho si sigue goteando. En una de cartucho, cambie los O-rings gastados del cartucho.', 'calgary-faucet'),
+      ('Revise la rosca del vástago y el asiento, cambie lo gastado, arme todo, abra el agua y revise que no gotee.', 'saws-faucet'),
+    ]),
+   ],
+   'pro': [
+      ('Lea el medidor de agua antes y después de dos horas sin usar agua. Si se movió, probablemente hay otra fuga en la casa.', 'epa-fixaleak'),
+   ],
+   'faq': [
+    ('¿Cuánta agua desperdicia una llave que gotea?', 'La EPA dice que una llave que gotea una vez por segundo puede desperdiciar más de 3,000 galones al año.'),
+    ('¿Por qué sigue goteando mi llave?', 'Casi siempre es un empaque, un O-ring o un cartucho gastado. Cuál depende de su tipo de llave: compresión, bola, disco o cartucho.'),
+    ('¿Necesito un plomero para arreglar una llave en Texas?', 'Texas permite que el dueño haga plomería en su propia casa (homestead). Otro trabajo de plomería requiere un plomero con licencia.'),
+   ],
+   'cta': '¿Sigue goteando o las piezas no salen? Pida un profesional. Cuéntenos, elija “Otro”, y le buscamos un profesional con licencia cerca, o le avisamos si todavía no tenemos uno.',
+   'cta_btn': 'Pedir un profesional'}},
+
+ {'id': 'drywall', 'job': 'drywall', 'plumbing': False,
+  'en': {'route': 'how-to/patch-hole-in-drywall/',
+   'title': 'How to patch a small hole in drywall',
+   'desc': 'Fill nail holes with joint compound, cover holes up to 3 inches with a self-adhesive patch, then sand and prime. Steps from USG, ADFORS and EPA lead-safe guidance.',
+   'lede': 'Nail holes, dents and holes up to a few inches are a good first DIY repair. You’ll need joint compound or spackle, a putty knife and some patience while it dries.',
+   'need': [('Joint compound or spackle', 'lightweight spackle'), ('Putty knife', 'putty knife'), ('Self-adhesive wall patch (for holes up to 3 inches)', 'drywall repair patch kit'), ('150-grit sandpaper or sanding sponge', '150 grit sanding sponge'), ('Primer', 'drywall primer'), ('Dust mask and safety glasses', 'dust mask safety glasses')],
+   'sections': [
+    ('Small holes and cracks', 'ol', [
+      ('Wipe the area clean, then fill the hole with joint compound using a putty knife.', 'usg-repair'),
+      ('For deeper holes, fill in layers and let each layer dry before adding the next.', 'ufl-holes'),
+      ('Sand and prime once it’s dry.', 'usg-repair'),
+    ]),
+    ('Holes up to about 3 inches', 'ol', [
+      ('Center a self-adhesive patch over the hole.', 'adfors-kit'),
+      ('Spread spackle over the patch, and sand it smooth once it’s dry.', 'adfors-kit'),
+      ('Let compound dry as the label says before sanding or adding another coat, and feather the edges a few inches past the patch so it blends in.', 'adfors-large'),
+    ]),
+    ('Stay safe', 'ul', [
+      ('Wear a dust mask. Dust from sanding joint compound can irritate your eyes, nose, throat and lungs.', 'niosh-dust'),
+      ('If your home was built before 1978, it may have lead paint. Mist the area before sanding, cover the floor with plastic, and clean up with a HEPA vacuum and wet cloths.', 'epa-lead-diy'),
+    ]),
+   ],
+   'pro': [
+      ('Bigger holes need a new piece of drywall cut in, which ADFORS rates as an advanced DIY job.', 'adfors-large'),
+      ('If the wall was wet or moldy, mold may be hiding on the back of the drywall. Call a pro for mold over about 10 square feet.', 'epa-mold'),
+   ],
+   'faq': [
+    ('How do I fix a nail hole in drywall?', 'Wipe it clean, fill it with joint compound or spackle using a putty knife, let it dry, then sand and prime.'),
+    ('How big a hole can a patch kit fix?', 'ADFORS’s self-adhesive wall repair kit is made for holes up to 3 inches. Bigger holes need a new piece of drywall.'),
+    ('Is it safe to sand drywall in an older house?', 'If your home was built before 1978 it may have lead paint. The EPA says to mist before sanding, cover the floor with plastic and clean up with a HEPA vacuum and wet cloths.'),
+   ],
+   'cta': 'Patch still showing, or the hole is bigger than your hand? Get a pro. Downstreet finds a local drywall pro, free for homeowners.',
+   'cta_btn': 'Get a drywall pro'},
+  'es': {'route': 'es/como-hacer/parchar-hoyo-en-drywall/',
+   'title': 'Cómo parchar un hoyo chico en la pared de drywall',
+   'desc': 'Rellene hoyos de clavo con compuesto, tape hoyos de hasta 3 pulgadas con un parche adhesivo, y después lije y ponga primer. Pasos de USG, ADFORS y la EPA.',
+   'lede': 'Los hoyos de clavo, golpes y hoyos de unas pocas pulgadas son una buena primera reparación. Necesita compuesto o masilla, una espátula y paciencia mientras seca.',
+   'need': [('Compuesto o masilla para paredes', 'lightweight spackle'), ('Espátula', 'putty knife'), ('Parche adhesivo para pared (hoyos de hasta 3 pulgadas)', 'drywall repair patch kit'), ('Lija o esponja de lija grano 150', '150 grit sanding sponge'), ('Primer', 'drywall primer'), ('Mascarilla y lentes de seguridad', 'dust mask safety glasses')],
+   'sections': [
+    ('Hoyos chicos y grietas', 'ol', [
+      ('Limpie el área y rellene el hoyo con compuesto usando una espátula.', 'usg-repair'),
+      ('En hoyos más hondos, rellene por capas y deje secar cada capa antes de la siguiente.', 'ufl-holes'),
+      ('Lije y ponga primer cuando esté seco.', 'usg-repair'),
+    ]),
+    ('Hoyos de hasta unas 3 pulgadas', 'ol', [
+      ('Centre un parche adhesivo sobre el hoyo.', 'adfors-kit'),
+      ('Unte masilla sobre el parche y lije cuando esté seco.', 'adfors-kit'),
+      ('Deje secar el compuesto como dice la etiqueta antes de lijar o poner otra capa, y extienda las orillas unas pulgadas más allá del parche para que no se note.', 'adfors-large'),
+    ]),
+    ('Cuídese', 'ul', [
+      ('Use mascarilla. El polvo de lijar el compuesto puede irritar los ojos, la nariz, la garganta y los pulmones.', 'niosh-dust'),
+      ('Si su casa es de antes de 1978, puede tener pintura con plomo. Rocíe agua antes de lijar, cubra el piso con plástico y limpie con una aspiradora HEPA y trapos mojados.', 'epa-lead-diy'),
+    ]),
+   ],
+   'pro': [
+      ('Los hoyos grandes necesitan cortar y poner un pedazo nuevo de drywall, que ADFORS considera trabajo avanzado.', 'adfors-large'),
+      ('Si la pared estuvo mojada o con moho, el moho puede estar escondido detrás del drywall. Llame a un profesional si el moho pasa de unos 10 pies cuadrados.', 'epa-mold'),
+   ],
+   'faq': [
+    ('¿Cómo arreglo un hoyo de clavo en el drywall?', 'Límpielo, rellénelo con compuesto o masilla con una espátula, déjelo secar, y después lije y ponga primer.'),
+    ('¿Qué tan grande puede ser el hoyo para un parche?', 'El kit de parche adhesivo de ADFORS es para hoyos de hasta 3 pulgadas. Los más grandes necesitan un pedazo nuevo de drywall.'),
+    ('¿Es seguro lijar drywall en una casa vieja?', 'Si su casa es de antes de 1978 puede tener pintura con plomo. La EPA dice que rocíe agua antes de lijar, cubra el piso con plástico y limpie con una aspiradora HEPA y trapos mojados.'),
+   ],
+   'cta': '¿Se sigue notando el parche, o el hoyo es más grande que su mano? Pida un profesional. Downstreet le consigue un profesional de drywall local, gratis para dueños de casa.',
+   'cta_btn': 'Pedir un profesional de drywall'}},
+]
+
+HOWTO_INDEX = {
+ 'en': {'route': 'how-to/', 'title': 'DIY home repair how-tos for Fort Worth homeowners · Downstreet',
+        'heading': 'DIY home fixes', 'desc': 'Step-by-step home repairs with sourced steps and a parts list: leaking pipes, running toilets, dripping faucets and drywall holes. Stuck? Get a local pro.',
+        'lede': 'Simple fixes you can try yourself, with every step from a trusted source. If you get stuck, we’ll find you a pro.'},
+ 'es': {'route': 'es/como-hacer/', 'title': 'Reparaciones caseras paso a paso para dueños de casa en Fort Worth · Downstreet',
+        'heading': 'Arréglelo usted mismo', 'desc': 'Reparaciones paso a paso con fuentes y lista de piezas: tuberías con fuga, inodoros que no paran, llaves que gotean y hoyos en el drywall. ¿Se atoró? Pida un profesional.',
+        'lede': 'Arreglos sencillos que puede intentar usted, con cada paso de una fuente confiable. Si se atora, le conseguimos un profesional.'},
+}
+HOWTO_LABELS = {
+ 'en': {'need': 'What you’ll need', 'pro': 'When to call a pro', 'howto': 'DIY fixes', 'kind': 'DIY'},
+ 'es': {'need': 'Lo que va a necesitar', 'pro': 'Cuándo llamar a un profesional', 'howto': 'Arréglelo usted mismo', 'kind': 'Hágalo usted'},
 }
