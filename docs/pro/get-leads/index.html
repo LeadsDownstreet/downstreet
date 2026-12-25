@@ -79,7 +79,7 @@ body{margin:0}
 .ds .tw::after{content:"";display:inline-block;width:3px;height:1em;margin-left:3px;vertical-align:-0.14em;background:currentColor;border-radius:1px}
 @keyframes ds-blink{50%{opacity:0}}
 @keyframes ds-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion: no-preference){.ds .tw::after{animation:ds-blink 1.1s steps(1) infinite}.ds .rise{animation:ds-rise .6s cubic-bezier(.2,.7,.2,1) both}.ds .rise2{animation-delay:.12s}}
+@media (prefers-reduced-motion: no-preference){.ds .tw::after{animation:ds-blink 1.1s steps(1) infinite}.ds .rise{animation:ds-rise-hero .6s cubic-bezier(.2,.7,.2,1) both}@keyframes ds-rise-hero{from{opacity:.35;transform:translateY(18px)}to{opacity:1;transform:none}}.ds .rise2{animation-delay:.12s}}
 @media (prefers-reduced-motion: no-preference){@supports (animation-timeline: view()){.ds .reveal{animation:ds-rise linear both;animation-timeline:view();animation-range:entry 0% entry 35%}}}
 .ds .pill-link{transition:text-decoration-color .15s}
 .ds .pill-link:hover{text-decoration-color:currentColor !important}
