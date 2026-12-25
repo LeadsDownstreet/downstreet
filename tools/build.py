@@ -163,6 +163,56 @@ def trades_for(site):
     return out
 
 
+def breadcrumb(url, crumbs):
+    """BreadcrumbList for a page: crumbs is [(name, url), ...] ending with this page."""
+    return {'@type': 'BreadcrumbList', '@id': url + '#breadcrumb',
+            'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': u} for i, (n, u) in enumerate(crumbs)]}
+
+
+def faq_entities(source):
+    """Questions and answers from a page file's FAQS list, as schema.org Question items (same text the page shows)."""
+    src = open(os.path.join(SRC, source), encoding='utf-8').read()
+    start = src.find('var FAQS = [')
+    if start < 0:
+        return []
+    block = src[start:src.index('\n];', start)]
+    unq = lambda t: t.replace("\\'", "'").replace('\\"', '"')
+    return [{'@type': 'Question', 'name': unq(q), 'acceptedAnswer': {'@type': 'Answer', 'text': fill_contact(unq(a))}}
+            for q, a in re.findall(r"\{q:\s*'((?:[^'\\]|\\.)*)',\s*a:\s*'((?:[^'\\]|\\.)*)'\}", block)]
+
+
+FAQ_PAGES = {('home', 'faq'), ('home-es', 'faq'), ('pro', 'rules'), ('pro-es', 'rules')}
+CRUMB_HOME = {'home': 'Downstreet', 'home-es': 'Downstreet', 'pro': 'Downstreet Pro', 'pro-es': 'Downstreet Pro'}
+
+
+def page_ld(site, pid, url, title, desc, site_url):
+    """Structured data for one app page: breadcrumbs, FAQ answers and trade services where they fit."""
+    extra, ptype, pextra = [], 'WebPage', {}
+    lang = site['lang']
+    root = site_url + site['path']
+    short = title.split(' · ')[0]
+    if pid != 'home':
+        crumbs = [(CRUMB_HOME[site['id']], root)]
+        if pid.startswith('t-'):
+            trades_route = dict((p[0], p[1]) for p in site['pages'])['trades']
+            crumbs.append(('Oficios' if lang == 'es' else 'Trades', root + trades_route))
+            t = trades_for(site)[pid[2:]]
+            short = t['name']
+            extra.append({'@type': 'Service', '@id': url + '#service',
+                          'name': (f"Clientes de {t['name'].lower()} para contratistas" if lang == 'es' else f"{t['name']} leads for contractors"),
+                          'serviceType': 'Referencias de clientes para contratistas' if lang == 'es' else 'Contractor lead referrals',
+                          'description': t['about'] or t['desc'], 'provider': {'@id': site_url + '#business'},
+                          'audience': {'@type': 'BusinessAudience', 'audienceType': 'Contratistas' if lang == 'es' else 'Contractors'},
+                          'areaServed': [{'@type': 'City', 'name': c} for c in CITIES], 'url': url})
+        crumbs.append((short, url))
+        extra.append(breadcrumb(url, crumbs))
+    if (site['id'], pid) in FAQ_PAGES:
+        qs = faq_entities(site['source'])
+        if qs:
+            ptype, pextra = 'FAQPage', {'mainEntity': qs}
+    return dict(extra=extra, page_type=ptype, page_extra=pextra)
+
+
 CITY_KIND = {'en': {'soil': 'Ground', 'water': 'Water', 'weather': 'Weather', 'local': 'Local history'},
              'es': {'soil': 'Suelo', 'water': 'Agua', 'weather': 'Clima', 'local': 'Historia'}}
 
@@ -203,13 +253,14 @@ BUSINESS_DESC = ('Downstreet connects homeowners in Fort Worth, Texas, and nearb
                  'free for homeowners. Downstreet Pro sends screened jobs to local contractors.')
 
 
-def structured_data(site_url, url, title, desc, lang, kind, noindex=False):
+def structured_data(site_url, url, title, desc, lang, kind, noindex=False, extra=None, page_type='WebPage', page_extra=None):
     """JSON-LD for search engines: the business, the website and this page.
     No phone, email or street address until they are real (site.json)."""
     biz_id, web_id = site_url + '#business', site_url + '#website'
     contact = {k: v for k, v in load_contact().items() if v}
     business = {
-        '@type': 'HomeAndConstructionBusiness', '@id': biz_id, 'name': 'Downstreet', 'url': site_url,
+        # Organization, not a LocalBusiness type: Downstreet refers jobs to independent pros and has no storefront address.
+        '@type': 'Organization', '@id': biz_id, 'name': 'Downstreet', 'url': site_url,
         'logo': site_url + 'assets/touch-home.png', 'image': site_url + 'assets/og-home.png',
         'description': BUSINESS_DESC, 'knowsLanguage': ['en', 'es'],
         'areaServed': [{'@type': 'City', 'name': c, 'containedInPlace': {'@type': 'State', 'name': 'Texas'}} for c in CITIES],
@@ -220,9 +271,10 @@ def structured_data(site_url, url, title, desc, lang, kind, noindex=False):
         business['email'] = contact['[EMAIL]']
     website = {'@type': 'WebSite', '@id': web_id, 'name': 'Downstreet', 'url': site_url,
                'inLanguage': ['en-US', 'es-US'], 'publisher': {'@id': biz_id}}
-    page = {'@type': 'WebPage', '@id': url, 'url': url, 'name': title, 'description': desc,
+    page = {'@type': page_type, '@id': url, 'url': url, 'name': title, 'description': desc,
             'inLanguage': 'es-US' if lang == 'es' else 'en-US', 'isPartOf': {'@id': web_id}, 'about': {'@id': biz_id}}
-    graph = [business, website, page]
+    page.update(page_extra or {})
+    graph = [business, website, page] + list(extra or [])
     if kind == 'home-home' and not noindex:
         graph.append({'@type': 'Service', 'name': 'Servicio para encontrar un profesional local' if lang == 'es' else 'Local home pro matching',
                       'serviceType': 'Home services referral', 'provider': {'@id': biz_id},
@@ -475,6 +527,12 @@ strong{{color:var(--ink)}}
 footer{{border-top:1px solid var(--line)}}
 .foot{{max-width:760px;margin:0 auto;padding:22px;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--muted)}}
 .foot a{{color:var(--muted)}}
+.cta{{margin:36px 0 8px;padding:22px;border-radius:14px;background:var(--y);color:#1E2226}}.cta p{{color:#1E2226;margin:0 0 14px}}
+.cta a{{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:8px;background:#1E2226;color:#F5C400;font-weight:700;text-decoration:none}}
+.srcs{{font-size:14px}}.srcs li{{color:var(--muted)}}.cite{{font-size:13px;color:var(--muted);white-space:nowrap}}
+.note{{font-size:14px;color:var(--muted)}}
+.glist{{list-style:none;padding:0;display:grid;gap:14px}}.glist li{{margin:0;padding:18px 20px;border:1px solid var(--line);border-radius:12px}}
+.glist a{{font-weight:700;font-size:19px;color:var(--ink)}}.glist p{{margin:6px 0 0}}
 </style>
 </head>
 <body>
@@ -494,6 +552,7 @@ footer{{border-top:1px solid var(--line)}}
 <a href="{pro}">{pro_label}</a>
 <a href="{privacy}">{privacy_label}</a>
 <a href="{terms}">{terms_label}</a>
+<a href="{guides}">{guides_label}</a>
 </div></footer>
 </body>
 </html>
@@ -519,11 +578,81 @@ def write_legal_pages(base, site_url):
             other_code=other, other_lang=lab['other_lang'], updated_label=lab['updated'], updated=legal.UPDATED[lang],
             heading=html.escape(heading), body=fill_contact(body.format(op=legal.OPERATOR, privacy=href('privacy'))),
             operator=legal.OPERATOR, home_label=lab['home'], pro_label=lab['pro'],
-            privacy=href('privacy'), terms=href('terms'), privacy_label=lab['privacy'], terms_label=lab['terms'])
+            privacy=href('privacy'), terms=href('terms'), privacy_label=lab['privacy'], terms_label=lab['terms'],
+            guides=base + ('guides/' if lang == 'en' else 'es/guias/'), guides_label='Home guides' if lang == 'en' else 'Guías para la casa')
         folder = os.path.join(OUT, path)
         os.makedirs(folder, exist_ok=True)
         open(os.path.join(folder, 'index.html'), 'w', encoding='utf-8').write(page)
         urls.append((site_url + path, site_url + legal.PAGES[('en', kind)][0], site_url + legal.PAGES[('es', kind)][0]))
+    return urls
+
+
+def write_guide_pages(base, site_url):
+    """Seasonal home guides (tools/guides.py), English and Spanish, plus an index page per language.
+    Static pages in the legal-page style. Returns (url, en_url, es_url) for the sitemap."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import guides, legal
+    esc = html.escape
+    urls = []
+
+    def page(lang, route, title, desc, heading, eyebrow, body, ld, en_route, es_route):
+        other = 'es' if lang == 'en' else 'en'
+        lab = legal.LABELS[lang]
+        root = '' if lang == 'en' else 'es/'
+        lp = lambda k, l=lang: base + legal.PAGES[(l, k)][0]
+        doc = LEGAL_PAGE.format(
+            lang=lang, title=esc(title), desc=esc(desc), base=base, site_url=site_url, canonical=site_url + route,
+            en_url=site_url + en_route, es_url=site_url + es_route,
+            og_locale='es_US' if lang == 'es' else 'en_US', og_image='og-home-es.png' if lang == 'es' else 'og-home.png', ld=ld,
+            skip=lab['skip'], home=base + root, pro=base + root + 'pro/', other_url=base + (es_route if lang == 'en' else en_route),
+            other_code=other, other_lang=lab['other_lang'], updated_label=eyebrow[0], updated=eyebrow[1],
+            heading=esc(heading), body=body, operator=legal.OPERATOR, home_label=lab['home'], pro_label=lab['pro'],
+            privacy=lp('privacy'), terms=lp('terms'), privacy_label=lab['privacy'], terms_label=lab['terms'],
+            guides=base + guides.INDEX[lang]['route'], guides_label=guides.LABELS[lang]['guides'])
+        folder = os.path.join(OUT, route)
+        os.makedirs(folder, exist_ok=True)
+        open(os.path.join(folder, 'index.html'), 'w', encoding='utf-8').write(doc)
+        urls.append((site_url + route, site_url + en_route, site_url + es_route))
+
+    for lang in ('en', 'es'):
+        L = guides.LABELS[lang]
+        idx = guides.INDEX[lang]
+        home_url = site_url + ('' if lang == 'en' else 'es/')
+        for g in guides.GUIDES:
+            G = g[lang]
+            url = site_url + G['route']
+            used = []
+            def cite(key):
+                if key not in used:
+                    used.append(key)
+                return f' <a class="cite" href="#src-{used.index(key) + 1}">[{used.index(key) + 1}]</a>'
+            body = [f'<p class="lede">{esc(G["lede"])}{cite(g["lede_src"]) if g.get("lede_src") else ""}</p>']
+            for h2, items in G['sections']:
+                body.append(f'<h2>{esc(h2)}</h2>\n<ul>' + ''.join(f'<li>{esc(t)}{cite(k)}</li>' for t, k in items) + '</ul>')
+            body.append(f'<h2>{esc(L["faq"])}</h2>' + ''.join(f'<h3>{esc(q)}</h3>\n<p>{esc(a)}</p>' for q, a in G['faq']))
+            body.append(f'<div class="cta"><p>{esc(G["cta"])}</p><a href="{base}{"" if lang == "en" else "es/"}?job={g["job"]}">{esc(G["cta_btn"])}</a></div>')
+            body.append(f'<h2>{esc(L["sources"])}</h2>\n<ol class="srcs">' + ''.join(
+                f'<li id="src-{i + 1}"><a href="{esc(guides.SOURCES[k][1])}" rel="noopener nofollow">{esc(guides.SOURCES[k][0])}</a></li>' for i, k in enumerate(used)) + '</ol>')
+            body.append(f'<p class="note">{esc(L["note"])}</p>')
+            org = {'@id': site_url + '#business'}
+            ld = structured_data(site_url, url, G['title'], G['desc'], lang, 'guide', extra=[
+                {'@type': 'Article', '@id': url + '#article', 'headline': G['title'], 'description': G['desc'],
+                 'inLanguage': 'es-US' if lang == 'es' else 'en-US', 'datePublished': guides.PUBLISHED, 'dateModified': guides.PUBLISHED,
+                 'author': org, 'publisher': org, 'mainEntityOfPage': {'@id': url}, 'image': site_url + ('assets/og-home-es.png' if lang == 'es' else 'assets/og-home.png'),
+                 'about': g['season']['en'] + ' home maintenance in Dallas-Fort Worth',
+                 'citation': [guides.SOURCES[k][1] for k in used]},
+                breadcrumb(url, [('Downstreet', home_url), (L['guides'], site_url + idx['route']), (G['title'], url)])],
+                page_type='FAQPage', page_extra={'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in G['faq']]})
+            page(lang, G['route'], G['title'] + ' · Downstreet', G['desc'], G['title'], (L['season'], g['season'][lang] + ' · ' + L['updated'] + ' ' + guides.UPDATED[lang]),
+                 '\n'.join(body), ld, g['en']['route'], g['es']['route'])
+        items = ''.join(f'<li><span class="cite">{esc(g["season"][lang])}</span><br><a href="{base}{g[lang]["route"]}">{esc(g[lang]["title"])}</a><p>{esc(g[lang]["desc"])}</p></li>' for g in guides.GUIDES)
+        iurl = site_url + idx['route']
+        ld = structured_data(site_url, iurl, idx['title'], idx['desc'], lang, 'guides', page_type='CollectionPage', extra=[
+            breadcrumb(iurl, [('Downstreet', home_url), (L['guides'], iurl)]),
+            {'@type': 'ItemList', '@id': iurl + '#list', 'itemListElement': [
+                {'@type': 'ListItem', 'position': i + 1, 'url': site_url + g[lang]['route'], 'name': g[lang]['title']} for i, g in enumerate(guides.GUIDES)]}])
+        page(lang, idx['route'], idx['title'], idx['desc'], idx['heading'], (L['updated'], guides.UPDATED[lang]),
+             f'<p class="lede">{esc(idx["lede"])}</p>\n<ul class="glist">{items}</ul>', ld, guides.INDEX['en']['route'], guides.INDEX['es']['route'])
     return urls
 
 
@@ -620,7 +749,7 @@ def main():
                                og_alt=html.escape(OG_ALT[site['id']]), og_site='Downstreet Pro' if site['id'].startswith('pro') else 'Downstreet',
                                og_locale_alt='en_US' if site['lang'] == 'es' else 'es_US',
                                ld=structured_data(site_url, url, title, desc, site['lang'], site['id'].split('-')[0] + '-' + pid,
-                                                  pid in site.get('noindex', ())))
+                                                  pid in site.get('noindex', ()), **page_ld(site, pid, url, title, desc, site_url)))
             folder = os.path.join(OUT, site['path'], route)
             os.makedirs(folder, exist_ok=True)
             fp = os.path.join(folder, 'index.html')
@@ -636,6 +765,7 @@ def main():
     today = date.today().isoformat()
     urls = [(u, en, es) for s, pid, fp, u, en, es in written if pid not in s.get('noindex', ())]
     urls += write_legal_pages(base, site_url)
+    urls += write_guide_pages(base, site_url)
     alt = lambda en, es: (f'<xhtml:link rel="alternate" hreflang="en" href="{en}"/>'
                           f'<xhtml:link rel="alternate" hreflang="es" href="{es}"/>'
                           f'<xhtml:link rel="alternate" hreflang="x-default" href="{en}"/>')

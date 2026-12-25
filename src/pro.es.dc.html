@@ -834,7 +834,7 @@ body{margin:0}
 <button type="button" onClick="{{q.toggle}}" aria-expanded="{{q.expanded}}" style="width: 100%; min-height: 64px; display: flex; justify-content: space-between; align-items: center; gap: 16px; background: none; border: none; padding: 18px 0; font: inherit; font-weight: 700; font-size: 18px; color: var(--text); text-align: left; cursor: pointer">
 <span>{{q.q}}</span><span style="{{q.signStyle}}" aria-hidden="true">{{q.sign}}</span>
 </button>
-<sc-if value="{{q.open}}" hint-placeholder-val="{{ false }}"><p style="margin: 0 0 22px; color: var(--body); max-width: 700px">{{q.a}}</p></sc-if>
+<p hidden="{{q.hidden}}" style="margin: 0 0 22px; color: var(--body); max-width: 700px">{{q.a}}</p>
 </div>
 </sc-for>
 </div>
@@ -1879,7 +1879,7 @@ class Component extends DCLogic {
       },
       faqs: FAQS.map(function (q, i) {
         var open = st.open === i;
-        return {q: q.q, a: q.a, open: open, expanded: open ? 'true' : 'false',
+        return {q: q.q, a: q.a, open: open, hidden: !open, expanded: open ? 'true' : 'false',
                 row: i < FAQS.length - 1 ? 'border-bottom: 1px solid var(--line)' : '',
                 sign: open ? '−' : '+',
                 signStyle: 'width: 32px; height: 32px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1; ' + (open ? 'background: var(--text); color: var(--bg)' : 'background: #3B8CFF; color: #1E2226'),
