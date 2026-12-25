@@ -640,3 +640,330 @@ HOWTO_LABELS = {
  'en': {'need': 'What you’ll need', 'pro': 'When to call a pro', 'howto': 'DIY fixes', 'kind': 'DIY'},
  'es': {'need': 'Lo que va a necesitar', 'pro': 'Cuándo llamar a un profesional', 'howto': 'Arréglelo usted mismo', 'kind': 'Hágalo usted'},
 }
+
+
+# --- More DIY how-tos (Dec 25, 2026) ---
+SOURCES.update({
+    'tampa-drains': ('City of Tampa Wastewater, Prevent blocked drains', 'https://www.tampa.gov/wastewater/programs/collections/prevent-blocked-drains'),
+    'osu-plumbing': ('Oregon State University Extension, Home plumbing', 'https://ir.library.oregonstate.edu/xmlui/bitstream/handle/1957/19404/192HomePlumbing.pdf?sequence=1'),
+    'fw-grease': ('Fort Worth Water, Grease traps', 'https://www.fortworthtexas.gov/departments/water/wastewater/grease-traps'),
+    'tceq-fog': ('Texas Commission on Environmental Quality, Fats, oils and grease at home', 'https://www.tceq.texas.gov/assistance/water/wastewater/fog/home_fog.html'),
+    'austin-flush': ('Austin Water, Only flush toilet paper', 'https://www.austintexas.gov/water/only-flush-toilet-paper'),
+    'poison-drain': ('Poison Control, What’s in drain cleaner', 'https://poison.org/articles/whats-in-drain-cleaner'),
+    'cpsc-gfci': ('U.S. Consumer Product Safety Commission, What is a GFCI?', 'https://www.cpsc.gov/s3fs-public/099_0.pdf'),
+    'cpsc-gfci-test': ('U.S. Consumer Product Safety Commission, GFCI receptacles report', 'https://www.cpsc.gov/s3fs-public/gfci.pdf'),
+    'esfi-gfci': ('Electrical Safety Foundation International, How to use GFCIs', 'https://www.esfi.org/wp-content/uploads/2026/01/How-to-Use-GFCIs.pdf'),
+    'cpsc-wiring': ('U.S. Consumer Product Safety Commission, Guide to home wiring hazards', 'https://www.cpsc.gov/s3fs-public/518.pdf'),
+    'uw-breakers': ('University of Washington EH&S, Resetting circuit breakers', 'https://ehs.washington.edu/system/files/resources/resetting-circuit-breakers.pdf'),
+    'cpsc-elec-signs': ('U.S. Consumer Product Safety Commission, Electrical safety warning signs', 'https://www.cpsc.gov/s3fs-public/elecsafety.pdf'),
+    'tdlr-exempt': ('Texas Department of Licensing and Regulation, Exemptions to electrician licensing', 'https://www.tdlr.texas.gov/ELECTRICIANS/exemptions.htm'),
+    'usfa-appliance': ('U.S. Fire Administration, Appliance and electrical fire safety', 'https://www.usfa.fema.gov/prevention/home-fires/prevent-fires/appliance-and-electrical/'),
+    'usfa-dryer': ('U.S. Fire Administration, Clothes dryer fire safety', 'https://www.usfa.fema.gov/downloads/pdf/publications/clothes_dryer_fire_safety_flyer.pdf'),
+    'nfpa-dryer': ('NFPA, Clothes dryer safety tips (via U.S. Department of Energy)', 'https://www.energy.gov/sites/prod/files/2016/06/f32/NFPA_DryerWasherSafetyTips.pdf'),
+    'whirlpool-vent': ('Whirlpool, How to clean a dryer vent', 'https://www.whirlpool.com/blog/washers-and-dryers/how-to-clean-a-dryer-vent.html'),
+    'cpsc-dryer': ('U.S. Consumer Product Safety Commission, Clothes dryer safety', 'https://www.cpsc.gov/s3fs-public/5022.pdf'),
+    'ge-recaulk': ('GE Sealants, How to recaulk your bathtub', 'https://gesealants.com/projects-howtos/how-to-recaulk-your-bathtub-for-a-fresh-mold-free-finish/'),
+    'ge-faq': ('GE Sealants, Frequently asked questions', 'https://gesealants.com/?p=14513'),
+})
+ELEC_NOTE = {'en': ('In Texas, electrical work needs a licensed electrician, but a person who owns and lives in the home may do work there unless a city ordinance regulates it.', 'tdlr-exempt'),
+             'es': ('En Texas, el trabajo eléctrico requiere un electricista con licencia, pero quien es dueño y vive en la casa puede hacer trabajo ahí, salvo que una ordenanza de la ciudad lo regule.', 'tdlr-exempt')}
+
+HOWTOS += [
+ {'id': 'drain', 'job': '', 'plumbing': True,
+  'en': {'route': 'how-to/unclog-a-drain/',
+   'title': 'How to unclog a drain',
+   'desc': 'Clear a slow or clogged sink, tub or toilet with a plunger, the trap and a drain snake, use drain cleaner safely, and keep grease out of your pipes. Steps from extension services and Texas water agencies.',
+   'lede': 'Hair, cooking grease, food bits and wipes cause most slow or blocked drains. A plunger clears many clogs, and a drain snake handles most of the rest.',
+   'lede_src': 'tampa-drains',
+   'need': [('Cup plunger (sinks and tubs)', 'sink plunger'), ('Flange plunger (toilets)', 'toilet flange plunger'), ('Drain snake (hand auger)', 'drain snake auger'), ('Bucket and rubber gloves', 'rubber gloves'), ('Sink drain strainer', 'sink drain strainer')],
+   'sections': [
+    ('Start with a plunger', 'ol', [
+      ('Stop running water into the drain until the clog is cleared, so the mess stays small.', 'tampa-drains'),
+      ('Put some water in the sink or toilet bowl and set the plunger cup over the drain opening.', 'osu-plumbing'),
+      ('Keep pumping until the clog pushes down or pulls up.', 'osu-plumbing'),
+    ]),
+    ('Clean the trap, then try a snake', 'ol', [
+      ('If plunging doesn’t clear a sink, take off the trap under it and clean it out.', 'osu-plumbing'),
+      ('Still clogged? Feed a drain snake in through the trap opening, since the cable usually won’t fit down the sink drain.', 'osu-plumbing'),
+      ('Push the cable down the pipe while twisting it. When water flows again, pull it out, put the trap back on and flush with plenty of cold water.', 'osu-plumbing'),
+    ]),
+    ('If you use a drain cleaner', 'ul', [
+      ('Chemical drain cleaners are a strong caustic or acid. Don’t use one on a drain that’s completely blocked, never plunge after pouring one in, and never mix two cleaners.', 'osu-plumbing'),
+      ('Wear goggles and rubber gloves and pour slowly so it doesn’t splash. If someone swallows it or gets it on their skin, call Poison Control at 1-800-222-1222.', 'poison-drain'),
+    ]),
+    ('Keep drains clear', 'ul', [
+      ('Don’t pour grease, fats or oils down the drain. They harden and narrow the pipe. Put household grease in the trash and use sink strainers.', 'fw-grease'),
+      ('A garbage disposal doesn’t get rid of grease. It only grinds it smaller. Rinse greasy pans with cold water.', 'tceq-fog'),
+      ('Only flush pee, poop and toilet paper. Wipes go in the trash, even ones labeled flushable.', 'austin-flush'),
+    ]),
+   ],
+   'pro': [
+      ('A clog far down the drain line may need a plumber to find and clear it.', 'tampa-drains'),
+   ],
+   'faq': [
+    ('What’s the best way to unclog a sink?', 'Start with a plunger. If that fails, clean out the trap under the sink, then run a drain snake through the trap opening.'),
+    ('Can I plunge after using drain cleaner?', 'No. Oregon State University Extension says never to use a plunger after drain cleaner is in the pipes, and never to mix two cleaners.'),
+    ('Does a garbage disposal get rid of grease?', 'No. The Texas Commission on Environmental Quality says a disposal only grinds grease into smaller pieces. Put grease in the trash instead.'),
+   ],
+   'cta': 'Still clogged, or more than one drain is backing up? Get a pro. Tell us what’s happening, pick “Something else,” and we’ll find a licensed pro near you or tell you if we don’t have one yet.',
+   'cta_btn': 'Get a pro'},
+  'es': {'route': 'es/como-hacer/destapar-un-desague/',
+   'title': 'Cómo destapar un desagüe',
+   'desc': 'Destape un lavabo, tina o inodoro con un destapador, el sifón y una serpiente, use destapacaños con cuidado y no tire grasa al desagüe. Pasos de servicios de extensión y agencias de agua de Texas.',
+   'lede': 'El pelo, la grasa de cocina, los restos de comida y las toallitas causan la mayoría de los desagües lentos o tapados. Un destapador quita muchas tapaduras, y una serpiente quita casi todas las demás.',
+   'lede_src': 'tampa-drains',
+   'need': [('Destapador de copa (lavabos y tinas)', 'sink plunger'), ('Destapador de brida (inodoros)', 'toilet flange plunger'), ('Serpiente para desagüe (manual)', 'drain snake auger'), ('Cubeta y guantes de hule', 'rubber gloves'), ('Coladera para lavabo', 'sink drain strainer')],
+   'sections': [
+    ('Empiece con el destapador', 'ol', [
+      ('No eche más agua al desagüe hasta quitar la tapadura, así el problema no crece.', 'tampa-drains'),
+      ('Ponga un poco de agua en el lavabo o la taza y coloque la copa del destapador sobre la boca del desagüe.', 'osu-plumbing'),
+      ('Bombee hasta que la tapadura baje o suba.', 'osu-plumbing'),
+    ]),
+    ('Limpie el sifón y luego use la serpiente', 'ol', [
+      ('Si el destapador no funciona en un lavabo, quite el sifón de abajo y límpielo.', 'osu-plumbing'),
+      ('¿Sigue tapado? Meta la serpiente por la abertura del sifón, porque el cable casi nunca cabe por el desagüe del lavabo.', 'osu-plumbing'),
+      ('Empuje el cable por el tubo mientras lo gira. Cuando el agua corra, sáquelo, vuelva a poner el sifón y eche bastante agua fría.', 'osu-plumbing'),
+    ]),
+    ('Si usa destapacaños', 'ul', [
+      ('Los destapacaños químicos son cáusticos o ácidos fuertes. No los use en un desagüe totalmente tapado, nunca use el destapador después de echarlos y nunca mezcle dos productos.', 'osu-plumbing'),
+      ('Use lentes y guantes de hule y vierta despacio para que no salpique. Si alguien se lo traga o le cae en la piel, llame a Control de Envenenamientos al 1-800-222-1222.', 'poison-drain'),
+    ]),
+    ('Mantenga los desagües limpios', 'ul', [
+      ('No tire grasa, manteca ni aceite al desagüe. Se endurecen y cierran el tubo. Tire la grasa a la basura y use coladeras.', 'fw-grease'),
+      ('El triturador de basura no quita la grasa, solo la hace más chiquita. Enjuague los sartenes grasosos con agua fría.', 'tceq-fog'),
+      ('Solo tire al inodoro pipí, popó y papel de baño. Las toallitas van a la basura, aunque digan que se pueden tirar.', 'austin-flush'),
+    ]),
+   ],
+   'pro': [
+      ('Una tapadura muy adentro de la línea de drenaje puede necesitar un plomero para encontrarla y quitarla.', 'tampa-drains'),
+   ],
+   'faq': [
+    ('¿Cuál es la mejor forma de destapar un lavabo?', 'Empiece con un destapador. Si no funciona, limpie el sifón de abajo y luego meta una serpiente por la abertura del sifón.'),
+    ('¿Puedo usar el destapador después de un destapacaños?', 'No. La Extensión de la Universidad Estatal de Oregón dice que nunca use un destapador después de echar destapacaños, y que nunca mezcle dos productos.'),
+    ('¿El triturador de basura quita la grasa?', 'No. La Comisión de Calidad Ambiental de Texas dice que el triturador solo hace la grasa más chiquita. Mejor tírela a la basura.'),
+   ],
+   'cta': '¿Sigue tapado o se regresa el agua en más de un desagüe? Pida un profesional. Cuéntenos qué pasa, elija “Otro”, y le buscamos un profesional con licencia cerca, o le avisamos si todavía no tenemos uno.',
+   'cta_btn': 'Pedir un profesional'}},
+
+ {'id': 'outlet', 'job': '', 'electrical': True,
+  'en': {'route': 'how-to/reset-gfci-outlet-or-breaker/',
+   'title': 'How to reset a tripped GFCI outlet or circuit breaker',
+   'desc': 'Outlets went dead? Find and reset the GFCI, test it monthly, and reset a tripped breaker safely. Steps from the CPSC and ESFI, with the warning signs that mean calling an electrician.',
+   'lede': 'When outlets suddenly go dead, the cause is often a tripped GFCI outlet or a tripped breaker. Both are quick to reset, but a breaker that keeps tripping is a warning sign.',
+   'need': [('Night-light or small lamp (for testing)', 'plug in night light'), ('Flashlight', 'led flashlight'), ('GFCI outlet tester', 'gfci outlet tester')],
+   'sections': [
+    ('Reset a GFCI outlet', 'ol', [
+      ('A GFCI cuts power when it senses a ground fault, which can happen if something gets wet.', 'esfi-gfci'),
+      ('One GFCI also protects other outlets further down the same circuit. If outlets are dead, look for a GFCI nearby, like in a bathroom, kitchen, garage or outside, and press RESET.', 'cpsc-gfci'),
+    ]),
+    ('Test it once a month', 'ol', [
+      ('Plug in a night-light and turn it on, then press TEST. The RESET button should pop out and the light should go off.', 'cpsc-gfci-test'),
+      ('Press RESET to bring the power back.', 'cpsc-gfci-test'),
+      ('If RESET doesn’t pop out when you press TEST, or the test or reset doesn’t work, the GFCI needs replacing.', 'esfi-gfci'),
+    ]),
+    ('Reset a tripped breaker', 'ol', [
+      ('First find what overloaded the circuit, for example by unplugging what was running. Stand to the side of the panel and use one hand.', 'uw-breakers'),
+      ('Some breakers just go back to ON. Others have to be pushed all the way to OFF first, then to ON.', 'cpsc-wiring'),
+      ('Don’t keep resetting a breaker that trips again. Repeated resets can cause an arc flash or a fire.', 'uw-breakers'),
+    ]),
+   ],
+   'pro': [
+      ('Stop and get help if the panel is wet, wires show behind the breaker, more than one breaker tripped, or it keeps tripping.', 'uw-breakers'),
+      ('Have a licensed electrician check your home if breakers trip often, switch plates or outlets feel hot, you smell hot plastic, or you see sparks.', 'cpsc-elec-signs'),
+      ('If an outlet or switch cover is uncomfortably hot, stop using it right away.', 'cpsc-wiring'),
+   ],
+   'faq': [
+    ('Why did half my outlets stop working?', 'Often a GFCI outlet tripped. One GFCI protects other outlets further down the same circuit, so find the GFCI nearby and press RESET.'),
+    ('How often should I test a GFCI outlet?', 'The CPSC and ESFI say to test GFCIs once a month.'),
+    ('What if my breaker keeps tripping?', 'Don’t keep resetting it. Repeated resets can cause an arc flash or a fire. Have a licensed electrician check it.'),
+   ],
+   'cta': 'Breaker keeps tripping, or an outlet is hot or sparking? Get a pro. Tell us what’s happening, pick “Something else,” and we’ll find a licensed electrician near you or tell you if we don’t have one yet.',
+   'cta_btn': 'Get a pro'},
+  'es': {'route': 'es/como-hacer/restablecer-enchufe-gfci-o-breaker/',
+   'title': 'Cómo restablecer un enchufe GFCI o un breaker que se botó',
+   'desc': '¿Se quedaron sin luz los enchufes? Encuentre y restablezca el GFCI, pruébelo cada mes y suba un breaker con seguridad. Pasos de la CPSC y ESFI, con las señales de que necesita un electricista.',
+   'lede': 'Cuando los enchufes se quedan sin luz de repente, muchas veces se botó un enchufe GFCI o un breaker. Los dos se restablecen rápido, pero un breaker que se bota una y otra vez es una señal de alerta.',
+   'need': [('Lamparita de noche o lámpara chica (para probar)', 'plug in night light'), ('Linterna', 'led flashlight'), ('Probador de enchufes GFCI', 'gfci outlet tester')],
+   'sections': [
+    ('Restablezca un enchufe GFCI', 'ol', [
+      ('Un GFCI corta la luz cuando detecta una falla a tierra, que puede pasar si algo se moja.', 'esfi-gfci'),
+      ('Un GFCI también protege otros enchufes más adelante en el mismo circuito. Si hay enchufes sin luz, busque un GFCI cerca, en el baño, la cocina, la cochera o afuera, y apriete RESET.', 'cpsc-gfci'),
+    ]),
+    ('Pruébelo una vez al mes', 'ol', [
+      ('Conecte una lamparita y préndala, y apriete TEST. El botón RESET debe salir y la luz debe apagarse.', 'cpsc-gfci-test'),
+      ('Apriete RESET para que regrese la luz.', 'cpsc-gfci-test'),
+      ('Si RESET no sale al apretar TEST, o la prueba o el reset no funcionan, hay que cambiar el GFCI.', 'esfi-gfci'),
+    ]),
+    ('Suba un breaker que se botó', 'ol', [
+      ('Primero encuentre qué sobrecargó el circuito, por ejemplo desconectando lo que estaba prendido. Párese a un lado del panel y use una sola mano.', 'uw-breakers'),
+      ('Algunos breakers solo regresan a ON. Otros hay que bajarlos hasta OFF primero y luego subirlos a ON.', 'cpsc-wiring'),
+      ('No siga subiendo un breaker que se vuelve a botar. Hacerlo una y otra vez puede causar un arco eléctrico o un incendio.', 'uw-breakers'),
+    ]),
+   ],
+   'pro': [
+      ('Pare y pida ayuda si el panel está mojado, se ven cables detrás del breaker, se botó más de uno o se sigue botando.', 'uw-breakers'),
+      ('Pida a un electricista con licencia que revise su casa si los breakers se botan seguido, las tapas de enchufes o apagadores están calientes, huele a plástico quemado o ve chispas.', 'cpsc-elec-signs'),
+      ('Si la tapa de un enchufe o apagador está muy caliente, deje de usarlo de inmediato.', 'cpsc-wiring'),
+   ],
+   'faq': [
+    ('¿Por qué dejaron de funcionar la mitad de mis enchufes?', 'Muchas veces se botó un enchufe GFCI. Un GFCI protege otros enchufes más adelante en el mismo circuito, así que busque el GFCI cercano y apriete RESET.'),
+    ('¿Cada cuánto debo probar un enchufe GFCI?', 'La CPSC y ESFI dicen que pruebe los GFCI una vez al mes.'),
+    ('¿Qué hago si el breaker se sigue botando?', 'No lo siga subiendo. Hacerlo una y otra vez puede causar un arco eléctrico o un incendio. Pida a un electricista con licencia que lo revise.'),
+   ],
+   'cta': '¿El breaker se sigue botando, o un enchufe está caliente o echa chispas? Pida un profesional. Cuéntenos qué pasa, elija “Otro”, y le buscamos un electricista con licencia cerca, o le avisamos si todavía no tenemos uno.',
+   'cta_btn': 'Pedir un profesional'}},
+
+ {'id': 'dryer', 'job': 'appliance-repair',
+  'en': {'route': 'how-to/clean-dryer-vent/',
+   'title': 'How to clean your dryer vent and lint trap',
+   'desc': 'Failure to clean is the leading cause of home dryer fires. Clean the lint filter every load and the vent at least once a year, with steps from the U.S. Fire Administration, NFPA, CPSC and Whirlpool.',
+   'lede': 'Failure to clean was the leading factor in home clothes dryer fires from 2018 to 2020. Cleaning the lint filter every load and the vent once a year cuts that risk, and your clothes dry faster too.',
+   'lede_src': 'usfa-appliance',
+   'need': [('Dryer vent cleaning brush kit', 'dryer vent cleaning kit'), ('Vacuum with hose attachment', 'shop vacuum hose attachment'), ('Foil tape or hose clamps', 'dryer vent clamp'), ('Rigid or semi-rigid metal vent duct', 'semi rigid aluminum dryer duct')],
+   'sections': [
+    ('Every load', 'ul', [
+      ('Never run the dryer without its lint filter, and clean the filter before or after every load.', 'usfa-dryer'),
+      ('Clean out lint that builds up at the back of the dryer too.', 'usfa-dryer'),
+    ]),
+    ('Clean the vent', 'ol', [
+      ('Unplug the dryer. On a gas dryer, close the gas shut-off valve first. Whirlpool suggests a pro for gas models.', 'whirlpool-vent'),
+      ('Pull the dryer about a foot from the wall, take off the clamps or tape holding the vent hose, and brush and vacuum lint out of both ends.', 'whirlpool-vent'),
+      ('Outside, take off the vent cover, brush and vacuum the duct, and put the cover back.', 'whirlpool-vent'),
+      ('Reconnect the hose, plug the dryer back in, and run an empty cycle for 10 to 15 minutes to blow out leftover dust.', 'whirlpool-vent'),
+      ('Make sure the outside vent flap opens while the dryer runs, and the duct behind it isn’t crushed or kinked.', 'usfa-dryer'),
+    ]),
+    ('Signs it’s clogged', 'ul', [
+      ('Clothes take longer to dry, the dryer gets hot to the touch, or you smell burning.', 'whirlpool-vent'),
+      ('Little or no air comes out of the outside vent while the dryer runs.', 'cpsc-dryer'),
+    ]),
+    ('Keep it safe', 'ul', [
+      ('Replace plastic or foil accordion duct with rigid or semi-rigid metal duct, which traps less lint and doesn’t crush as easily.', 'cpsc-dryer'),
+      ('Clean the vent pipe at least once a year, and don’t leave the dryer running when you leave home or go to bed.', 'nfpa-dryer'),
+      ('Plug the dryer straight into a wall outlet, never an extension cord.', 'usfa-appliance'),
+    ]),
+   ],
+   'pro': [
+      ('On a gas dryer, have a professional check that the gas line and connections aren’t leaking.', 'nfpa-dryer'),
+      ('NFPA says you can also hire a lint removal service to clean the vent.', 'nfpa-dryer'),
+   ],
+   'faq': [
+    ('How often should I clean my dryer vent?', 'NFPA says to clean the vent pipe at least once a year, and sooner if drying takes noticeably longer. Clean the lint filter every load.'),
+    ('What’s the leading cause of dryer fires?', 'Failure to clean. The U.S. Fire Administration says it was the leading factor in home clothes dryer fires from 2018 to 2020.'),
+    ('Is foil dryer duct safe?', 'The CPSC recommends rigid or semi-rigid metal duct instead of plastic or foil accordion duct, which traps lint and crushes more easily.'),
+   ],
+   'cta': 'Still slow to dry after cleaning, or it’s a gas dryer? Get a pro. Downstreet finds a local appliance repair pro, free for homeowners.',
+   'cta_btn': 'Get an appliance pro'},
+  'es': {'route': 'es/como-hacer/limpiar-ducto-de-secadora/',
+   'title': 'Cómo limpiar el ducto y el filtro de pelusa de la secadora',
+   'desc': 'No limpiarla es la causa principal de incendios de secadoras en casa. Limpie el filtro en cada carga y el ducto por lo menos una vez al año, con pasos de la Administración de Incendios de EE. UU., NFPA, CPSC y Whirlpool.',
+   'lede': 'No limpiarla fue el factor principal en los incendios de secadoras en casas de 2018 a 2020. Limpiar el filtro de pelusa en cada carga y el ducto una vez al año baja ese riesgo, y la ropa seca más rápido.',
+   'lede_src': 'usfa-appliance',
+   'need': [('Kit de cepillos para ducto de secadora', 'dryer vent cleaning kit'), ('Aspiradora con manguera', 'shop vacuum hose attachment'), ('Cinta de aluminio o abrazaderas', 'dryer vent clamp'), ('Ducto de metal rígido o semirrígido', 'semi rigid aluminum dryer duct')],
+   'sections': [
+    ('En cada carga', 'ul', [
+      ('Nunca use la secadora sin el filtro de pelusa, y límpielo antes o después de cada carga.', 'usfa-dryer'),
+      ('Limpie también la pelusa que se junta atrás de la secadora.', 'usfa-dryer'),
+    ]),
+    ('Limpie el ducto', 'ol', [
+      ('Desconecte la secadora. Si es de gas, cierre primero la llave del gas. Whirlpool sugiere un profesional para las de gas.', 'whirlpool-vent'),
+      ('Separe la secadora como un pie de la pared, quite las abrazaderas o la cinta de la manguera, y cepille y aspire la pelusa de los dos lados.', 'whirlpool-vent'),
+      ('Afuera, quite la tapa del ducto, cepille y aspire, y vuelva a poner la tapa.', 'whirlpool-vent'),
+      ('Conecte la manguera, enchufe la secadora y córrala vacía de 10 a 15 minutos para sacar el polvo que quedó.', 'whirlpool-vent'),
+      ('Revise que la tapa de afuera se abra con la secadora prendida y que el ducto de atrás no esté aplastado ni doblado.', 'usfa-dryer'),
+    ]),
+    ('Señales de que está tapado', 'ul', [
+      ('La ropa tarda más en secar, la secadora se calienta por fuera o huele a quemado.', 'whirlpool-vent'),
+      ('Sale poco o nada de aire por el ducto de afuera con la secadora prendida.', 'cpsc-dryer'),
+    ]),
+    ('Úsela con seguridad', 'ul', [
+      ('Cambie el ducto de plástico o aluminio tipo acordeón por uno de metal rígido o semirrígido, que junta menos pelusa y no se aplasta tan fácil.', 'cpsc-dryer'),
+      ('Limpie el tubo del ducto por lo menos una vez al año, y no deje la secadora prendida cuando salga o se vaya a dormir.', 'nfpa-dryer'),
+      ('Conecte la secadora directo a la pared, nunca a una extensión.', 'usfa-appliance'),
+    ]),
+   ],
+   'pro': [
+      ('Si su secadora es de gas, pida a un profesional que revise que la línea y las conexiones de gas no tengan fugas.', 'nfpa-dryer'),
+      ('NFPA dice que también puede contratar un servicio para limpiar la pelusa del ducto.', 'nfpa-dryer'),
+   ],
+   'faq': [
+    ('¿Cada cuánto debo limpiar el ducto de la secadora?', 'NFPA dice que limpie el tubo del ducto por lo menos una vez al año, y antes si la ropa tarda más en secar. Limpie el filtro en cada carga.'),
+    ('¿Cuál es la causa principal de incendios de secadoras?', 'No limpiarla. La Administración de Incendios de EE. UU. dice que fue el factor principal en los incendios de secadoras en casas de 2018 a 2020.'),
+    ('¿Es seguro el ducto de aluminio tipo acordeón?', 'La CPSC recomienda ducto de metal rígido o semirrígido en lugar de plástico o aluminio tipo acordeón, que junta pelusa y se aplasta más fácil.'),
+   ],
+   'cta': '¿Sigue tardando en secar después de limpiarla, o es de gas? Pida un profesional. Downstreet le consigue un técnico de electrodomésticos local, gratis para dueños de casa.',
+   'cta_btn': 'Pedir un técnico'}},
+
+ {'id': 'caulk', 'job': 'handyman',
+  'en': {'route': 'how-to/recaulk-tub-or-shower/',
+   'title': 'How to re-caulk a tub or shower',
+   'desc': 'Remove old caulk, clean off mold, lay a new bead of silicone and let it cure 24 hours. Steps from GE Sealants and EPA mold guidance.',
+   'lede': 'Cracked or moldy caulk lets water behind your tub and tile. Re-caulking takes an afternoon plus a day for the caulk to cure.',
+   'need': [('Caulk removal tool or utility knife', 'caulk removal tool'), ('100% silicone kitchen and bath caulk', 'silicone kitchen bath caulk'), ('Caulk gun', 'caulk gun'), ('Painter’s tape', 'painters tape'), ('Rubbing alcohol and clean rags', 'isopropyl alcohol')],
+   'sections': [
+    ('Take out the old caulk', 'ol', [
+      ('Cut along both edges of the old caulk and lift the whole bead out. A caulk removal tool helps.', 'ge-recaulk'),
+      ('Get all of the old caulk out before you put on new caulk.', 'ge-faq'),
+    ]),
+    ('Clean and dry the joint', 'ol', [
+      ('Don’t caulk over mold. Scrub mold off hard surfaces with detergent and water, and let them dry completely.', 'epa-mold'),
+      ('Wipe the joint with rubbing alcohol or a mold-resistant cleaner, then let it dry fully.', 'ge-recaulk'),
+      ('Mold-resistant caulk helps stop new growth, but it won’t kill mold that’s already there.', 'ge-faq'),
+    ]),
+    ('Lay the new bead', 'ol', [
+      ('Use 100% silicone kitchen-and-bath sealant, which flexes with movement.', 'ge-recaulk'),
+      ('For neat lines, press painter’s tape about 1/8 inch from each side of the joint.', 'ge-recaulk'),
+      ('Squeeze out one steady, continuous bead along the joint, then smooth it with a tool or gloved fingertip within a few minutes.', 'ge-recaulk'),
+      ('Don’t touch it or get it wet for 24 hours.', 'ge-recaulk'),
+    ]),
+    ('Keep mold away', 'ul', [
+      ('Run the bathroom fan or open a window when you shower.', 'epa-mold'),
+    ]),
+   ],
+   'pro': [
+      ('Call a pro if mold covers more than about 10 square feet or there’s a lot of water damage.', 'epa-mold'),
+   ],
+   'faq': [
+    ('What caulk should I use around a tub?', 'GE Sealants recommends 100% silicone kitchen-and-bath sealant, which flexes with movement.'),
+    ('Can I caulk over old caulk or mold?', 'No. Remove all the old caulk, and the EPA says not to caulk over mold. Scrub it off and let the surface dry first.'),
+    ('How long before I can shower after caulking?', 'GE says not to touch the new caulk or get it wet for 24 hours.'),
+   ],
+   'cta': 'Caulk keeps cracking, or the wall behind the tile feels soft? Get a pro. Downstreet finds a local handyman, free for homeowners.',
+   'cta_btn': 'Get a handyman'},
+  'es': {'route': 'es/como-hacer/cambiar-sellador-tina-o-regadera/',
+   'title': 'Cómo cambiar el sellador de la tina o la regadera',
+   'desc': 'Quite el sellador viejo, limpie el moho, ponga una línea nueva de silicón y déjelo curar 24 horas. Pasos de GE Sealants y la guía de moho de la EPA.',
+   'lede': 'El sellador agrietado o con moho deja pasar agua detrás de la tina y los azulejos. Cambiarlo toma una tarde más un día para que cure.',
+   'need': [('Herramienta para quitar sellador o navaja', 'caulk removal tool'), ('Silicón 100% para cocina y baño', 'silicone kitchen bath caulk'), ('Pistola para sellador', 'caulk gun'), ('Cinta de pintor', 'painters tape'), ('Alcohol y trapos limpios', 'isopropyl alcohol')],
+   'sections': [
+    ('Quite el sellador viejo', 'ol', [
+      ('Corte por las dos orillas del sellador viejo y saque toda la línea. Una herramienta para quitar sellador ayuda.', 'ge-recaulk'),
+      ('Quite todo el sellador viejo antes de poner el nuevo.', 'ge-faq'),
+    ]),
+    ('Limpie y seque la junta', 'ol', [
+      ('No selle encima del moho. Talle el moho de las superficies duras con detergente y agua, y déjelas secar por completo.', 'epa-mold'),
+      ('Limpie la junta con alcohol o un limpiador contra moho, y déjela secar bien.', 'ge-recaulk'),
+      ('El sellador resistente al moho ayuda a que no salga más, pero no mata el moho que ya está.', 'ge-faq'),
+    ]),
+    ('Ponga la línea nueva', 'ol', [
+      ('Use sellador 100% silicón para cocina y baño, que se flexiona con el movimiento.', 'ge-recaulk'),
+      ('Para líneas parejas, pegue cinta de pintor a 1/8 de pulgada de cada lado de la junta.', 'ge-recaulk'),
+      ('Saque una línea pareja y continua a lo largo de la junta, y alísela con una herramienta o un dedo con guante en pocos minutos.', 'ge-recaulk'),
+      ('No lo toque ni lo moje por 24 horas.', 'ge-recaulk'),
+    ]),
+    ('Que no regrese el moho', 'ul', [
+      ('Prenda el extractor del baño o abra una ventana cuando se bañe.', 'epa-mold'),
+    ]),
+   ],
+   'pro': [
+      ('Llame a un profesional si el moho pasa de unos 10 pies cuadrados o hay mucho daño por agua.', 'epa-mold'),
+   ],
+   'faq': [
+    ('¿Qué sellador uso alrededor de la tina?', 'GE Sealants recomienda sellador 100% silicón para cocina y baño, que se flexiona con el movimiento.'),
+    ('¿Puedo sellar encima del sellador viejo o del moho?', 'No. Quite todo el sellador viejo, y la EPA dice que no selle encima del moho. Tállelo y deje secar la superficie primero.'),
+    ('¿Cuánto tengo que esperar para bañarme después de sellar?', 'GE dice que no toque ni moje el sellador nuevo por 24 horas.'),
+   ],
+   'cta': '¿El sellador se sigue agrietando, o la pared detrás del azulejo se siente blanda? Pida un profesional. Downstreet le consigue un handyman local, gratis para dueños de casa.',
+   'cta_btn': 'Pedir un handyman'}},
+]
+HOWTO_INDEX['en']['desc'] = 'Step-by-step home repairs with sourced steps and parts lists: leaking pipes, clogged drains, running toilets, dripping faucets, dead outlets, dryer vents, caulking and drywall holes. Stuck? Get a local pro.'
+HOWTO_INDEX['es']['desc'] = 'Reparaciones paso a paso con fuentes y lista de piezas: tuberías con fuga, desagües tapados, inodoros, llaves que gotean, enchufes sin luz, ductos de secadora, sellador y hoyos en el drywall. ¿Se atoró? Pida un profesional.'

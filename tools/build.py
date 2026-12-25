@@ -690,7 +690,7 @@ def write_guide_pages(base, site_url):
                 if kind == 'ol':
                     steps.append({'@type': 'HowToSection', 'name': h2, 'itemListElement': [
                         {'@type': 'HowToStep', 'position': i + 1, 'text': t} for i, (t, k) in enumerate(items)]})
-            pro = ([guides.PLUMB_NOTE[lang]] if h.get('plumbing') else []) + list(H['pro'])
+            pro = ([guides.PLUMB_NOTE[lang]] if h.get('plumbing') else []) + ([guides.ELEC_NOTE[lang]] if h.get('electrical') else []) + list(H['pro'])
             body.append(f'<h2>{esc(HL["pro"])}</h2>\n<ul>' + ''.join(f'<li>{esc(t)}{cite(k)}</li>' for t, k in pro) + '</ul>')
             if h.get('see'):
                 body.append(f'<p><a href="{base}{h["see"][lang][0]}">{esc(h["see"][lang][1])}</a></p>')
