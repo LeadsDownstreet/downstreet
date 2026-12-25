@@ -51,7 +51,7 @@ function syncNow() {
       if (!rows || !rows.length) { return; }
       const sh = ss.getSheetByName(name);
       sh.clearContents();
-      sh.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
+      sh.getRange(1, 1, rows.length, rows[0].length).setValues(rows.map(function (r) { return r.map(safeCell_); }));
       sh.getRange(1, 1, 1, rows[0].length).setFontWeight('bold');
       sh.setFrozenRows(1);
     });
@@ -155,6 +155,9 @@ function ensureTabs_() {
 }
 
 function status_(msg) { SpreadsheetApp.getActive().getSheetByName(README).getRange(2, 1).setValue('Status: ' + msg); }
+// Text a homeowner typed could start with = and run as a formula in this sheet (for example one that
+// sends the sheet's contents to another website). A leading apostrophe keeps it plain text.
+function safeCell_(v) { return typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? "'" + v : v; }
 function stamp_() { return Utilities.formatDate(new Date(), 'America/Chicago', 'MMM d, h:mm a') + ' CT'; }
 function day_(v) {
   if (v instanceof Date) { return Utilities.formatDate(v, 'America/Chicago', 'yyyy-MM-dd'); }
