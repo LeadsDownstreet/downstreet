@@ -192,4 +192,17 @@ r = roof.post(B + '/jobs/' + jid + '/accept', data={'csrf': rc}, headers=H, allo
 check('other pro cannot accept', r2.text.count('Accepted</span>') == 1)
 r = pro.post(B + '/jobs/' + jid + '/accept', data={'csrf': 'bad'}, headers=H, allow_redirects=False); check('accept needs csrf', r.status_code == 303 and 'signin' in r.headers['Location'])
 r = jd.get(B + '/invoices/' + iid); check('apple pay wording', 'Apple Pay' in r.text)
+
+# security round 1 (Dec 25)
+r0 = requests.Session(); r0.post(B + '/signin', data={'email': 'demo-admin@example.com'}, headers=H)
+import re as _re
+code = _re.search(r'your code is <b>(\d{6})</b>', r0.post(B + '/signin', data={'email': 'demo-admin@example.com'}, headers=H).text).group(1)
+r = r0.post(B + '/signin/verify', data={'email': 'demo-admin@example.com', 'code': code}, headers=H, allow_redirects=False)
+check('admin session lasts 12 hours', 'Max-Age=43200' in r.headers.get('Set-Cookie', ''))
+r = pro.get(B + '/jobs'); check('security headers', 'max-age=31536000' in r.headers.get('Strict-Transport-Security', '') and r.headers.get('X-Frame-Options') == 'DENY')
+# a real contractor turns the demo accounts off
+c = csrf(adm.get(B + '/admin/contractors').text)
+adm.post(B + '/admin/contractors', data={'csrf': c, 'name': 'Real Pro', 'email': 'real.pro@gmail.com', 'trades': ['Painting']}, headers=H, allow_redirects=False)
+r = pro.get(B + '/jobs', allow_redirects=False); check('demo session stops once a real pro exists', r.status_code == 303)
+r = requests.post(B + '/signin', data={'email': 'demo-pro@example.com'}, headers=H); check('demo sign-in stops once a real pro exists', 'your code is' not in r.text)
 print('\n%d failures' % len(fails)); sys.exit(1 if fails else 0)
