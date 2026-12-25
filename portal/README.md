@@ -107,7 +107,7 @@ remove-demo.sql   removes the demo data
 mailer/Mailer.gs  Apps Script that emails sign-in codes
 src/secure.js     encryption at rest and keyed hashes
 wrangler.toml     for local testing: npx wrangler dev
-tests/e2e.py      104 end-to-end checks against a running copy
+tests/e2e.py      108 end-to-end checks against a running copy
 ```
 
 ## Invoice-due notices and reminders (Dec 25)
