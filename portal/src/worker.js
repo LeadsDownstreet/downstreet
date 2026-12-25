@@ -247,7 +247,7 @@ async function myJobs(env, cid) {
 }
 async function ensureInvoice(env, job, actor) {
   if (job.status !== 'Won' || !job.amount_cents) { return null; }
-  const amt = fee(job.amount_cents), due = isDate(job.collected_on) ? addDays(job.collected_on, 7) : addDays(today(), 10);
+  const amt = fee(job.amount_cents), due = addDays(today(), 7); // due 7 days after Downstreet's invoice (this is when it is made)
   const inv = await env.DB.prepare('SELECT * FROM invoices WHERE job_id = ?').bind(job.id).first();
   if (!inv) {
     const r = await env.DB.prepare("INSERT INTO invoices (contractor_id, job_id, amount_cents, status, due_on) VALUES (?, ?, ?, 'open', ?)").bind(job.contractor_id, job.id, amt, due).run();
@@ -522,7 +522,7 @@ async function adminJobForm(ctx, id, err) {
     '<label>Amount collected (if won)<input name="amount" inputmode="decimal" value="' + (j.amount_cents ? (j.amount_cents / 100) : '') + '"></label><label>Collected on<input type="date" name="collected_on" value="' + esc(j.collected_on || '') + '"></label>' +
     '<label>Bad lead reason<select name="bad_reason"><option value=""></option>' + BAD_REASONS.map(r => opt(r, r, j.bad_reason)).join('') + '</select></label></div>' +
     '<label>Details for the pro<textarea name="details" maxlength="1000">' + esc(j.details || '') + '</textarea></label>' +
-    '<p class="muted">Saving a job as Won with an amount makes its invoice (20% of the first $10,000 and 10% above), due 7 days after the collected date.</p><div><button class="btn">' + (id ? 'Save job' : 'Add job') + '</button></div></form>';
+    '<p class="muted">Saving a job as Won with an amount makes its invoice (20% of the first $10,000 and 10% above), due 7 days after the invoice is made.</p><div><button class="btn">' + (id ? 'Save job' : 'Add job') + '</button></div></form>';
   if (inv) { b += '<div class="card row"><span>Invoice <b>' + invNo(inv.id) + '</b> · ' + money(inv.amount_cents) + ' · ' + esc(inv.status) + '</span><a class="btn ghost sm" href="/admin/invoices">Manage invoices</a></div>'; }
   if (id && (!inv || inv.status !== 'paid')) { b += '<form method="post" action="/admin/jobs/' + id + '/delete" onsubmit="return confirm(\'Delete this job and its unpaid invoice?\')">' + hidden(me) + '<button class="btn danger sm">Delete job</button></form>'; }
   if (id) {

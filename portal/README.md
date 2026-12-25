@@ -15,7 +15,7 @@ a Worker (`src/worker.js`) and a D1 database (`downstreet-portal`). Address whil
 |---|---|
 | Sign-in | Email a 6-digit code (10 minutes, 5 tries). No passwords are stored. Or a one-time sign-in link you make on the admin page and text to the pro (works once, for 7 days). Sessions last 30 days. |
 | Privacy | Every contractor page reads only that contractor's rows. Homeowner contact details show only while the job is open or awaiting the fee. Pages are `noindex` and never cached. |
-| Fees | 20% of the first $10,000 collected and 10% above, per job. Due 7 days after the collected date. |
+| Fees | 20% of the first $10,000 collected and 10% above, per job. Due 7 days after Downstreet's invoice, which the portal makes when a job is marked Won. |
 | Card / bank | Stripe Checkout, once a Stripe secret key is added (test mode first). Paid card invoices mark themselves paid. |
 | Languages | English and Spanish (pro picks; admin pages are English). |
 | Jobs data | Lives in the portal's database. You add jobs on /admin/jobs, using the lead ID from the forms sheet. |
