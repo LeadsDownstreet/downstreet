@@ -77,6 +77,21 @@ Script properties: `SYNC_KEY` (and optionally `FORMS_SHEET_ID`) → run `setup`.
 
 Existing databases need `migrate-hub.sql` once (new installs get it in `schema.sql`).
 
+## Security (Dec 25)
+
+- **Sign-in:** no passwords. A 6-digit code works once, for 10 minutes, with 5 tries; at most 5 codes an hour per email and 15 per network. Pros stay signed in on their device for 30 days, admins for 12 hours. Signing out or turning an account off ends its sessions.
+- **What's stored hashed:** sign-in codes (salted, and keyed with the `HASH_KEY` secret once it's set), session tokens, sign-in links and the sheet sync key. None of them can be read back from the database.
+- **What's stored encrypted (AES-256-GCM, once `DATA_KEY` is set):** homeowner name, phone, email, address and job details on quote requests and jobs, contractor phone numbers, and queued sign-in emails. Contractor name, company and email stay readable because sign-in and search use them. See `src/secure.js`.
+- **Demo safety:** the made-up `@example.com` accounts stop working by themselves as soon as a real contractor or a real website request is stored, even if `DEMO_MODE` is left on.
+
+Turn the encryption on (Cloudflare dashboard, Workers, downstreet-portal, Settings, Variables and Secrets, add as **Secret**):
+
+1. `DATA_KEY`: 64 hex characters, for example from `openssl rand -hex 32`. Keep a copy in a password manager. If it's lost, encrypted records can't be read again, so never change it once real data is in.
+2. `HASH_KEY`: any long random string, for example from `openssl rand -hex 32`.
+3. Open Admin. If it says older records are stored without encryption, press **Encrypt them now**.
+
+The Google Sheet backup gets readable copies (that's its job), so keep that sheet unshared and the Google account behind it on 2-step verification.
+
 ## Files
 
 ```
@@ -90,6 +105,7 @@ schema.sql        database tables
 seed-demo.sql     made-up demo data
 remove-demo.sql   removes the demo data
 mailer/Mailer.gs  Apps Script that emails sign-in codes
+src/secure.js     encryption at rest and keyed hashes
 wrangler.toml     for local testing: npx wrangler dev
 tests/e2e.py      104 end-to-end checks against a running copy
 ```

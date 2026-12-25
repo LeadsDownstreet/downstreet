@@ -5,14 +5,16 @@
 // Vars: DEMO_MODE ('1' shows sign-in codes on screen for @example.com accounts),
 //       MAILER_URL (Apps Script mailer web app),
 //       MAIL_FROM (only with Resend), SITE_URL (the public Pro site).
-// Secrets (optional): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY.
+// Secrets (optional): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY,
+//       DATA_KEY and HASH_KEY (encryption at rest and keyed code hashes, see secure.js).
 
 import {hubRoute, syncRoute, profileBanner} from './hub.js';
+import {secureDB, keyedHash, hashMatches, safeEqual, encryptExisting, plainCount} from './secure.js';
 import {dueNotice, dueWhen, invChip, duesRoute, newDueDate} from './dues.js';
 import {PHONE_CSS, HEAD_TAGS, SW_REGISTER, phonePublic, phoneRoute, installHint, jobActions, acceptedChip, acceptedFlash} from './phone.js';
 
 const FEE_CAP = 1000000; // $10,000 in cents
-const CODE_MIN = 10, SESSION_DAYS = 30, LINK_DAYS = 7;
+const CODE_MIN = 10, SESSION_DAYS = 30, ADMIN_SESSION_HOURS = 12, LINK_DAYS = 7;
 const STATUSES = ['New', 'Booked', 'Quoted', 'Won', 'Lost', 'Bad lead'];
 const BAD_REASONS = ['Wrong number', 'Duplicate', 'Outside my area', 'Not my trade', 'Not a real job'];
 const enc = new TextEncoder();
@@ -159,11 +161,15 @@ const SEC_HEADERS = {
   'X-Robots-Tag': 'noindex, nofollow',
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'same-origin',
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'X-Frame-Options': 'DENY',
   'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; img-src 'self' data:; form-action 'self' https://checkout.stripe.com https://invoice.stripe.com https://buy.stripe.com; frame-ancestors 'none'; base-uri 'none'"
 };
 function html(s, status, extra) { return new Response(s, {status: status || 200, headers: Object.assign({}, SEC_HEADERS, extra || {})}); }
 function redirect(to, extra) { return new Response(null, {status: 303, headers: Object.assign({Location: to, 'Cache-Control': 'no-store'}, extra || {})}); }
-function json(o, status) { return new Response(JSON.stringify(o), {status: status || 200, headers: {'Content-Type': 'application/json', 'Cache-Control': 'no-store'}}); }
+function json(o, status) { return new Response(JSON.stringify(o), {status: status || 200, headers: {'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex, nofollow'}}); }
 function note(msg, kind) { return msg ? '<p class="note ' + (kind || '') + '" role="' + (kind === 'err' ? 'alert' : 'status') + '">' + msg + '</p>' : ''; }
 
 // ---------- sessions ----------
@@ -172,14 +178,23 @@ async function loadSession(req, env) {
   if (!tok || !/^[a-f0-9]{64}$/.test(tok)) { return null; }
   const row = await env.DB.prepare('SELECT c.*, s.csrf, s.token_hash FROM sessions s JOIN contractors c ON c.id = s.contractor_id WHERE s.token_hash = ? AND s.expires_at > ? AND c.active = 1')
     .bind(await sha(tok), now()).first();
+  if (row && /@example\.com$/.test(row.email) && !(await demoAllowed(env))) { return null; }
   return row || null;
 }
+// Demo accounts (@example.com) only work while DEMO_MODE is on and no real contractor or website
+// request is stored yet, so a forgotten DEMO_MODE can never let strangers into real data.
+async function demoAllowed(env) {
+  if (env.DEMO_MODE !== '1') { return false; }
+  const r = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM contractors WHERE is_admin = 0 AND email NOT LIKE '%@example.com') + (SELECT COUNT(*) FROM quotes WHERE (source LIKE 'website%' OR source LIKE 'sheet%') AND COALESCE(lead_id, '') NOT LIKE 'DEMO-%') n").first();
+  return !(r && r.n);
+}
 async function startSession(env, contractorId, back) {
-  const tok = rand(32);
+  const tok = rand(32), who = await env.DB.prepare('SELECT is_admin FROM contractors WHERE id = ?').bind(contractorId).first();
+  const life = who && who.is_admin ? ADMIN_SESSION_HOURS * 3600 : SESSION_DAYS * 86400; // admins sign in again every 12 hours
   await env.DB.prepare('INSERT INTO sessions (token_hash, contractor_id, csrf, expires_at, created_at) VALUES (?, ?, ?, ?, ?)')
-    .bind(await sha(tok), contractorId, rand(16), now() + SESSION_DAYS * 86400, now()).run();
+    .bind(await sha(tok), contractorId, rand(16), now() + life, now()).run();
   await env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(now()).run();
-  return redirect(back || '/', {'Set-Cookie': 'ds_s=' + tok + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=' + SESSION_DAYS * 86400});
+  return redirect(back || '/', {'Set-Cookie': 'ds_s=' + tok + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=' + life});
 }
 async function logEvent(env, e) {
   await env.DB.prepare('INSERT INTO events (contractor_id, job_id, invoice_id, actor, kind, detail) VALUES (?, ?, ?, ?, ?, ?)')
@@ -239,7 +254,7 @@ async function verifyStripeSig(env, payload, header) {
   const ts = parts.t && parts.t[0]; if (!ts || Math.abs(now() - Number(ts)) > 300) { return false; }
   const key = await crypto.subtle.importKey('raw', enc.encode(env.STRIPE_WEBHOOK_SECRET), {name: 'HMAC', hash: 'SHA-256'}, false, ['sign']);
   const sig = hex(await crypto.subtle.sign('HMAC', key, enc.encode(ts + '.' + payload)));
-  return (parts.v1 || []).some(v => v.length === sig.length && v === sig);
+  return (parts.v1 || []).some(v => safeEqual(v, sig));
 }
 
 // ---------- data ----------
@@ -433,6 +448,8 @@ async function adminOverview(ctx) {
   b += '<div class="kpis">' + [['hot', 'Quote requests to match', nq.n, '<a href="/admin/quotes" style="color:#1E2226">Match them</a>'], ['', 'Active pros', c.n, (c.av || 0) + ' available now'], ['', 'New jobs', j.n || 0, 'Not yet worked'], ['', 'In progress', j.o || 0, 'Booked or quoted'], ['', 'Won', j.w || 0, 'All time'],
     ['', 'Fees owed', money(i.owed), (i.z ? i.z + ' Zelle to confirm' : 'Not paid yet')], ['', 'Fees paid', money(i.paid), 'All time']]
     .map(k => '<div class="kpi ' + k[0] + '"><span>' + k[1] + '</span><b>' + k[2] + '</b><span>' + k[3] + '</span></div>').join('') + '</div>';
+  const plainLeft = await plainCount(env);
+  if (plainLeft) { b += '<form method="post" action="/admin/encrypt" class="card row">' + hidden(ctx.me) + '<span>' + plainLeft + ' older record(s) are stored without encryption.</span><button class="btn sm">Encrypt them now</button></form>'; }
   if (!mailReady(env)) { b += note('Email sign-in codes are off until the mailer is connected. Until then, use “Make sign-in link” on a contractor and text it to them.' + (env.DEMO_MODE === '1' ? ' Demo accounts (@example.com) see their code on screen.' : ''), 'demo'); }
   b += '<div class="card scroll"><h2>Recent activity</h2><table><tbody>' + (ev.map(e => '<tr><td class="muted">' + esc(e.at) + ' UTC</td><td>' + esc(e.actor || '') + '</td><td>' + esc(e.kind.replace(/_/g, ' ')) + (e.lead_id ? ' · ' + esc(e.lead_id) : '') + '</td><td>' + esc(e.detail || '') + '</td></tr>').join('') || '<tr><td>No activity yet.</td></tr>') + '</tbody></table></div>';
   return html(shell(ctx, 'Admin', b, 'admin'));
@@ -613,7 +630,7 @@ function codePage(ctx, email, err, demo) {
 async function postSignin(ctx, f) {
   const t = ctx.t, env = ctx.env, email = normEmail(f.get('email'));
   if (!validEmail(email)) { return signinPage(ctx, t.badEmail); }
-  const demoOk = env.DEMO_MODE === '1' && /@example\.com$/.test(email);
+  const demoOk = /@example\.com$/.test(email) && (await demoAllowed(env));
   if (!mailReady(env) && !demoOk) { return signinPage(ctx, t.mailOff); }
   const ip = ctx.req.headers.get('CF-Connecting-IP') || '';
   const lim = await env.DB.prepare('SELECT SUM(email = ?) e, SUM(ip = ?) i FROM codes WHERE created_at > ?').bind(email, ip, now() - 3600).first();
@@ -622,7 +639,7 @@ async function postSignin(ctx, f) {
   const c = await env.DB.prepare('SELECT * FROM contractors WHERE email = ? AND active = 1').bind(email).first();
   const code = code6(), salt = rand(8);
   // Every request is counted, even for unknown emails, so the page looks the same either way.
-  await env.DB.prepare('INSERT INTO codes (email, ip, salt, code_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(email, ip, salt, c ? await sha(salt + code) : 'none', now() + CODE_MIN * 60, now()).run();
+  await env.DB.prepare('INSERT INTO codes (email, ip, salt, code_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(email, ip, salt, c ? await keyedHash(env, salt + code) : 'none', now() + CODE_MIN * 60, now()).run();
   if (!c) { return codePage(ctx, email); }
   if (demoOk) { return codePage(ctx, email, '', code); }
   const subject = c.lang === 'es' ? 'Su código de Downstreet Pro: ' + code : 'Your Downstreet Pro code: ' + code;
@@ -637,7 +654,7 @@ async function postVerify(ctx, f) {
   const row = await env.DB.prepare('SELECT * FROM codes WHERE email = ? AND used = 0 ORDER BY id DESC LIMIT 1').bind(email).first();
   if (!row || row.code_hash === 'none') { return codePage(ctx, email, t.wrongCode); }
   if (row.expires_at < now() || row.tries >= 5) { return codePage(ctx, email, t.expired); }
-  if (code.length !== 6 || (await sha(row.salt + code)) !== row.code_hash) {
+  if (code.length !== 6 || !(await hashMatches(env, row.salt + code, row.code_hash))) {
     await env.DB.prepare('UPDATE codes SET tries = tries + 1 WHERE id = ?').bind(row.id).run();
     return codePage(ctx, email, row.tries + 1 >= 5 ? t.expired : t.wrongCode);
   }
@@ -764,6 +781,11 @@ async function route(req, env) {
     if (!me.is_admin) { return notFound(ctx); }
     ctx.t = W.en; ctx.lang = 'en';
     if (p === '/admin') { return adminOverview(ctx); }
+    if (p === '/admin/encrypt' && M === 'POST') {
+      const n = await encryptExisting(env);
+      await logEvent(env, {actor: me.email, kind: 'encrypted_existing', detail: n + ' records'});
+      return redirect('/admin?m=saved');
+    }
     if (p === '/admin/contractors') { return M === 'POST' ? adminAddContractor(ctx, form) : adminContractors(ctx, ctx.flash); }
     m = p.match(/^\/admin\/contractors\/(\d+)(\/link)?$/);
     if (m) {
@@ -786,7 +808,7 @@ async function route(req, env) {
 
 export default {
   async fetch(req, env) {
-    try { return await route(req, env); }
+    try { return await route(req, secureDB(env)); }
     catch (e) { console.error(e && e.stack || e); return new Response('Something went wrong. Please try again.', {status: 500, headers: {'Content-Type': 'text/plain; charset=utf-8'}}); }
   }
 };
