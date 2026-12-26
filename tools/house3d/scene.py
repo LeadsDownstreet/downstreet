@@ -28,6 +28,8 @@ TRADES = [
     ('gutter', 'Gutters & gutter cleaning', 'LIGHT WORK', 'Cleaning, guards and new seamless gutters.'),
     ('pressure', 'Pressure washing', 'LIGHT WORK', 'Sidewalks, driveways, siding and fences.'),
     ('appliance', 'Appliance repair', 'LIGHT WORK', 'Washers, dryers, fridges and ranges.'),
+    ('clean', 'House cleaning', 'LIGHT WORK', 'Regular, deep and move-out cleaning.'),
+    ('pest', 'Pest control', 'LIGHT WORK', 'Bugs, rodents, termites and extermination.'),
     ('floor', 'Flooring', 'MID-SIZE', 'Wood, tile, vinyl plank and carpet.'),
     ('epoxy', 'Epoxy floor coatings', 'MID-SIZE', 'Garage and shop floors that shine.'),
     ('cabinets', 'Cabinets & countertops', 'MID-SIZE', 'New cabinets, refacing, quartz and granite tops.'),
@@ -53,7 +55,7 @@ TRADES = [
     ('septic', 'Septic & sewer', 'HEAVY DUTY', 'Sewer lines, cleanouts and septic service.'),
 ]
 LABEL = {k: t for k, t, g, j in TRADES}
-IN_ONLY = {'kitchen', 'cabinets', 'bath', 'floor'}
+IN_ONLY = {'kitchen', 'cabinets', 'bath', 'floor', 'clean'}
 
 
 def P(key=None):
@@ -187,6 +189,12 @@ def rooms(cam_x):
             p.poly([(5.0, 6.2, z1 - 0.05), (6.6, 6.2, z1 - 0.05), (6.6, 6.9, z1 - 0.05), (5.0, 6.9, z1 - 0.05)], CREAM)
             p.line([(5.8, 6.2, z1 - 0.05), (5.8, 4.2, z1 - 0.3), (5.8, 2.0, z1 - 1.2)], CREAM_D, 2)
             out.append(p)
+            c = P('clean')   # bucket and mop
+            c.box(5.4, 6.7, y0, y0 + 1.1, 3.0, 4.3, {'front': BLUE, 'left': BLUE_D, 'right': BLUE_D, 'top': BLUE_DD})
+            c.line([(5.4, y0 + 1.1, 3.0), (6.7, y0 + 1.1, 3.0)], '#6FA8FF', 1.6)
+            c.box(6.9, 7.6, y0, y0 + 0.3, 3.2, 4.0, {'front': CREAM_S, 'top': CREAM, 'left': CREAM_D, 'right': CREAM_D})
+            c.line([(7.25, y0 + 0.3, 3.6), (6.6, y0 + 6.4, 4.8)], CREAM_D, 2.2)
+            out.append(c)
         if key == 'kitchen':
             k = P('kitchen')
             for y in (5.7, 6.1):
@@ -336,6 +344,9 @@ def yard_front():
                  .box(3.25, 4.15, 1.0, 1.25, -7.55, -6.65, {'front': '#9AA1A8', 'top': '#B3B9BF', 'right': '#7E868E', 'left': '#7E868E'}))
     parts.append(P('land').dot((11.3, 1.1, -1.5), 1.2, '#2B353D')
                  .dot((2.6, 1.0, -1.4), 1.1, '#2B353D'))
+    parts.append(P('pest').box(17.0, 18.4, 0, 0.75, -0.95, -0.25, {'front': SLATE_L, 'top': SLATE, 'right': SLATE_D, 'left': SLATE_D})
+                 .poly([(17.0, 0.42, -0.97), (18.4, 0.42, -0.97), (18.4, 0.56, -0.97), (17.0, 0.56, -0.97)], YEL)
+                 .dot((16.5, 0.05, -1.3), 0.09, CREAM_D).dot((16.0, 0.05, -1.55), 0.09, CREAM_D).dot((15.5, 0.05, -1.7), 0.09, CREAM_D))
     parts.append(P('handy').box(12.2, 14.6, 0, 1.15, -5.4, -4.2, {'front': BLUE, 'top': '#6FA8FF', 'right': BLUE_D, 'left': BLUE_D})
                  .line([(12.8, 1.15, -4.8), (12.8, 1.6, -4.8), (14.0, 1.6, -4.8), (14.0, 1.15, -4.8)], YEL, 2.6))
     return parts
@@ -365,7 +376,7 @@ def layer(mode, cam_x):
     return parts
 
 
-PAD = {'smart': 10, 'septic': 12, 'handy': 6, 'gen': 4, 'lights': 0, 'water': 4, 'appliance': 4, 'epoxy': 7}
+PAD = {'pest': 8, 'clean': 4, 'smart': 10, 'septic': 12, 'handy': 6, 'gen': 4, 'lights': 0, 'water': 4, 'appliance': 4, 'epoxy': 7}
 
 
 def render(cam, mode):

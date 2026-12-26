@@ -71,7 +71,7 @@ a{color:#1E2226}
 .ds .sticky-cta{display:none}@media (max-width: 719px){.ds .sticky-cta{display:block;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom, 0px));z-index:60;transform:translateY(160%);opacity:0;pointer-events:none;transition:transform .25s ease,opacity .25s ease}html.ds-cta-on .ds .sticky-cta{transform:none;opacity:1;pointer-events:auto}.ds footer{padding-bottom:96px !important}}@media (prefers-reduced-motion: reduce){.ds .sticky-cta{transition:none}}.ds .sticky-btn{width:100%;min-height:52px;border:none;border-radius:10px;font:inherit;font-weight:700;font-size:17px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.28);background:#F5C400;color:#1E2226}.ds .sticky-btn:focus-visible{outline:3px solid currentColor;outline-offset:2px}@media (prefers-reduced-motion: no-preference){@keyframes ds-pulse{0%{transform:scale(1)}40%{transform:scale(1.045)}100%{transform:scale(1)}}.ds .chip[aria-pressed="true"]{animation:ds-pulse .32s ease-out}}/* centered layout */.ds>:not(header){text-align:center}.ds>:not(header) [style*="text-align: left"]:not(th):not(td):not(input):not(textarea):not(.hx):not(.hx *){text-align:center !important}.ds>:not(header) [style*="display: flex"]:not([style*="flex-direction: column"]):not(.calc [style*="space-between"]):not(.hx):not(.hx *),.ds>:not(header) [style*="display: inline-flex"]:not(.hx):not(.hx *){justify-content:center !important}.ds>:not(header) [style*="justify-content: space-between"]:not(.hx):not(.hx *):not(.calc *){flex-direction:column !important;align-items:center !important}.ds>:not(header) [style*="align-items: flex-start"]:not(.hx):not(.hx *),.ds>:not(header) [style*="align-items: flex-end"]:not(.hx):not(.hx *){align-items:center !important}.ds>:not(header) [style*="max-width"]:not(.hx):not(.hx *){margin-left:auto !important;margin-right:auto !important}.ds>:not(header) [style*="flex-direction: column"]:not(.hx):not(.hx *)>svg,.ds>:not(header) [style*="flex-direction: column"]:not(.hx):not(.hx *)>[role="img"],.ds>:not(header) [style^="width: 78px; height: 78px"]{align-self:center;margin-left:auto;margin-right:auto}.ds input,.ds textarea,.ds select{text-align:left}@media (min-width: 1101px){.ds .route-line{left:12.5% !important;right:12.5% !important}}.ds .nav-u{background:linear-gradient(#E0B000,#E0B000) left 100%/0% 3px no-repeat;padding-bottom:3px;margin-top:3px;transition:background-size .28s cubic-bezier(.2,.7,.2,1)}.ds.dark .nav-u{background-image:linear-gradient(#F5C400,#F5C400);background-size:0% 2px}.ds .tabs a:hover .nav-u,.ds .tabs a:focus-visible .nav-u,.ds .tabs a[aria-current="page"] .nav-u{background-size:100% 3px}.ds.dark .tabs a:hover .nav-u,.ds.dark .tabs a:focus-visible .nav-u,.ds.dark .tabs a[aria-current="page"] .nav-u{background-size:100% 2px}@media (prefers-reduced-motion: reduce){.ds .nav-u{transition:none}}
 .ds .logo-door{isolation:isolate}.ds .logo-door>svg{z-index:0}.ds .logo-door>svg~svg{z-index:2}.ds .logo-door::before{content:"";position:absolute;left:40%;top:42%;width:20%;height:30%;background:#FFE9A0;opacity:0;z-index:1;transition:opacity .3s ease}.ds .logo-door>svg:nth-of-type(2){transform-origin:40% 57%;transition:transform .4s cubic-bezier(.2,.7,.2,1)}.ds .logo-door>svg:nth-of-type(3) path{transition:fill .35s ease}.ds a:hover .logo-door::before,.ds a:focus-visible .logo-door::before{opacity:1}.ds a:hover .logo-door>svg:nth-of-type(2),.ds a:focus-visible .logo-door>svg:nth-of-type(2){transform:scaleX(0)}.ds a:hover .logo-door>svg:nth-of-type(3) path,.ds a:focus-visible .logo-door>svg:nth-of-type(3) path{fill:#FFE9A0 !important}@media (prefers-reduced-motion: reduce){.ds .logo-door::before,.ds .logo-door>svg,.ds .logo-door>svg path{transition:none !important}}
 html{scroll-padding-top:96px}@media (max-width: 719px){html{scroll-padding-top:128px}}
-</style>
+.ds .tab-theme{display:none}@media (max-width: 900px){.ds .tab-theme{display:inline-flex;align-items:center;justify-content:center;flex:none;order:9;width:44px;height:44px;margin-left:auto;padding:0;border:1.5px solid var(--line-strong);border-radius:8px;background:transparent;color:var(--text);cursor:pointer}}@media (max-width: 640px){.ds .tab-theme{width:40px;height:40px;margin-left:4px}}@media (max-width: 380px){.ds .tab-theme{width:36px;height:36px}}.ds .tab-theme:focus-visible{outline:3px solid currentColor;outline-offset:2px}</style>
 <style>
 /* city facts (SEO thread): each card cycles through its facts; all facts stay in the HTML */
 .ds .cities-wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
@@ -124,6 +124,7 @@ html{scroll-padding-top:96px}@media (max-width: 719px){html{scroll-padding-top:1
 
 <a href="/faq/" aria-current="page" style="display: inline-flex; align-items: center; box-sizing: border-box; text-decoration: none; min-height: 44px; padding: 10px 14px; border: none; border-radius: 8px; font: inherit; font-size: 15px; white-space: nowrap; cursor: pointer; background: transparent; color: var(--text); font-weight: 700"><span class="nav-u">FAQ</span></a>
 
+<button type="button" class="tab-theme" aria-label="Switch to dark mode" title="Switch to dark mode"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><path d="M19.5 14.5 A8 8 0 0 1 9.5 4.5 A8 8 0 1 0 19.5 14.5 Z"></path></svg></button>
 <a class="pro-tab" href="/pro/" style="display: none; align-items: center; color: var(--text); text-decoration: none; font-weight: 600; white-space: nowrap">For Pros</a>
 </div>
 <a class="pro-link" href="/pro/" style="display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px; box-sizing: border-box; border-radius: 8px; background: #3B8CFF; color: #1E2226; text-decoration: none; font-weight: 700; font-size: 15px; white-space: nowrap">For Pros</a>
@@ -211,7 +212,7 @@ html{scroll-padding-top:96px}@media (max-width: 719px){html{scroll-padding-top:1
 </section>
 
 
-<section class="reveal" data-sticky-hide="" style="padding: 0 clamp(20px, 5vw, 64px) clamp(48px, 7vw, 80px)">
+<section class="reveal" style="padding: 0 clamp(20px, 5vw, 64px) clamp(48px, 7vw, 80px)">
 <div class="on-dark" style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; background: var(--band); color: #F5F3EE; border-radius: 12px; padding: clamp(24px, 4vw, 40px); display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px">
 <div style="position: relative; width: 64px; height: 64px; flex: none" role="img" aria-label="Downstreet logo">
 
@@ -227,7 +228,7 @@ html{scroll-padding-top:96px}@media (max-width: 719px){html{scroll-padding-top:1
 </div>
 </section>
 
-<div class="sticky-cta"><button type="button" class="sticky-btn">Get a pro</button></div>
+<div class="sticky-cta"><button type="button" class="sticky-btn">Get help</button></div>
 <footer style="padding: 36px clamp(20px, 5vw, 64px) 44px; border-top: 1px solid var(--line)">
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: center; justify-content: space-between; font-size: 15px; color: var(--muted)">
 <div style="display: flex; align-items: center; gap: 12px">
@@ -260,7 +261,7 @@ html{scroll-padding-top:96px}@media (max-width: 719px){html{scroll-padding-top:1
 <noscript><p style="font-family:system-ui,sans-serif;padding:16px">Turn on JavaScript to use the forms and calculators on this site.</p></noscript>
 <script src="/assets/config.js?v=a02179affd"></script>
 <script src="/assets/morphdom.min.js?v=d5851599ae"></script>
-<script src="/assets/runtime.js?v=709a062079"></script>
-<script src="/assets/home.js?v=df8c1e400b"></script>
+<script src="/assets/runtime.js?v=19ac6fd83e"></script>
+<script src="/assets/home.js?v=bf0dfd867e"></script>
 </body>
 </html>

@@ -23,6 +23,8 @@ ES_JOBS = {
     'gutter': 'Limpieza, protectores y canaletas nuevas sin uniones.',
     'pressure': 'Banquetas, entradas, paredes exteriores y cercas.',
     'appliance': 'Lavadoras, secadoras, refrigeradores y estufas.',
+    'clean': 'Limpieza regular, profunda y de mudanza.',
+    'pest': 'Insectos, roedores, termitas y fumigación.',
     'floor': 'Madera, loseta, vinil y alfombra.',
     'epoxy': 'Pisos de cochera y taller que brillan.',
     'cabinets': 'Gabinetes nuevos, cambio de frentes, cuarzo y granito.',
@@ -420,10 +422,10 @@ def patch(path, lang):
     for line in m.group(1).split('\n'):
         items += re.findall(r"'((?:[^'\\]|\\.)*)'", line.split('items: [', 1)[1])
     order_en = [g for grp in (
-        ['Christmas lights', 'Handyman', 'Painting', 'Drywall', 'Gutters & gutter cleaning', 'Pressure washing', 'Appliance repair'],
+        ['Christmas lights', 'Handyman', 'Painting', 'Drywall', 'Gutters & gutter cleaning', 'Pressure washing', 'Appliance repair', 'House cleaning', 'Pest control'],
         ['Flooring', 'Epoxy floor coatings', 'Cabinets & countertops', 'Windows & doors', 'Fencing', 'Decks', 'Insulation', 'Landscaping', 'Chimney & fireplace', 'Generators', 'Water treatment & softeners', 'Smart home & security'],
         ['Kitchen remodeling', 'Bath remodeling', 'Basements', 'Home additions & remodels', 'Roofing', 'Siding', 'Foundation & waterproofing', 'Concrete & driveways', 'Masonry & stucco', 'Solar', 'Septic & sewer']) for g in grp]
-    assert len(items) == 30, (path, len(items))
+    assert len(items) == 32, (path, len(items))
     local = dict(zip(order_en, items))
     names = [local[tn] for k, tn, g, j in scene.TRADES]
     t = re.sub(r"var HOUSE = \{\n.*?\n\};\n", '', t, flags=re.S)

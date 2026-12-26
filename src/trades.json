@@ -598,5 +598,45 @@
    "en": "Septic and sewer jobs include sewer line repair and replacement, drain cleanouts, and septic tank pumping and service for homes around Fort Worth.",
    "es": "Los trabajos de fosa séptica y drenaje incluyen reparar y cambiar la línea de drenaje, registros de limpieza, y vaciar y dar servicio a fosas sépticas en casas de Fort Worth."
   }
+ },
+ "clean": {
+  "ic": "M6 21h12l-1.5-9h-9zM9 12V9h6v3M17.5 3l-4 9M4 7l1 1M7 4l.5 1.5M3.5 10.5l1.5-.5",
+  "ex": 250,
+  "asks": {
+   "en": [
+    "A deep clean before family visits",
+    "Every-other-week cleaning for a busy household",
+    "Move-out cleaning so the deposit comes back"
+   ],
+   "es": [
+    "Una limpieza profunda antes de que llegue la familia",
+    "Limpieza cada dos semanas para una casa ocupada",
+    "Limpieza de mudanza para recuperar el depósito"
+   ]
+  },
+  "about": {
+   "en": "House cleaning leads in Fort Worth, Arlington and nearby cities come from homeowners asking for regular cleaning, deep cleans, move-in and move-out cleaning and one-time cleanups.",
+   "es": "Los clientes de limpieza de casas en Fort Worth, Arlington y ciudades cercanas son dueños de casa que piden limpieza regular, limpiezas profundas, limpieza de entrada o salida de mudanza y limpiezas de una sola vez."
+  }
+ },
+ "pest": {
+  "ic": "M12 7a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3zM12 7V5M10 4l2 1 2-1M9 11H5M9 14.5l-4 1.5M9.3 9 6 7M15 11h4M15 14.5l4 1.5M14.7 9 18 7",
+  "ex": 400,
+  "asks": {
+   "en": [
+    "Ants in the kitchen that keep coming back",
+    "Mice in the attic and garage",
+    "A termite inspection and treatment"
+   ],
+   "es": [
+    "Hormigas en la cocina que siempre regresan",
+    "Ratones en el ático y la cochera",
+    "Una revisión y tratamiento de termitas"
+   ]
+  },
+  "about": {
+   "en": "Pest control leads in Fort Worth, Arlington and nearby cities come from homeowners asking for ant, roach and spider treatment, rodent removal, termite inspections and regular extermination plans.",
+   "es": "Los clientes de control de plagas en Fort Worth, Arlington y ciudades cercanas son dueños de casa que piden tratamiento para hormigas, cucarachas y arañas, sacar roedores, revisiones de termitas y planes de fumigación regulares."
+  }
  }
 }
