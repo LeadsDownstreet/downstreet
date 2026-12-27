@@ -116,6 +116,7 @@ const CSS = [
   'h1{font-size:clamp(32px,5vw,52px)}h2{font-size:24px}p{margin:0}',
   'header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px clamp(16px,4vw,40px);border-bottom:1px solid var(--line);background:var(--surface)}',
   '.brand{display:flex;align-items:center;gap:8px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:20px;text-decoration:none;color:var(--text)}',
+  '.brand .logo{flex:none;display:block}.brand .door{transform-box:fill-box;transform-origin:left center;transition:transform .35s ease}.brand:hover .door,.brand:focus-visible .door{transform:scaleX(.3)}@media (prefers-reduced-motion:reduce){.brand .door{transition:none}}',
   '.tag{font-family:Overpass,Inter,sans-serif;font-size:11px;letter-spacing:.14em;background:var(--accent);color:#1E2226;padding:3px 7px;border-radius:5px}',
   'nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center}nav a,nav button{padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--body);font:inherit;font-weight:600;font-size:15px;background:none;border:0;cursor:pointer}',
   'nav a.on{background:var(--surface-2);color:var(--text)}main{max-width:1100px;margin:0 auto;padding:clamp(24px,4vw,48px) clamp(16px,4vw,40px) 64px;display:flex;flex-direction:column;gap:22px}',
@@ -143,6 +144,9 @@ const CSS = [
   '.inline{display:inline}footer{max-width:1100px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 40px;color:var(--muted);font-size:13px}'
 ].join('');
 
+// The Downstreet house, the same shape as on the public sites. The door and path take the accent color
+// (blue here, green on the admin site), and the door swings open when you point at the logo.
+const LOGO = '<svg class="logo" viewBox="0 0 100 100" width="30" height="30" aria-hidden="true"><path d="M50 6 L89 36 V72 H11 V36 Z" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><path d="M40 42 H60 V72 H40 Z" fill="var(--bg)"/><path class="door" d="M40 42 H60 V72 H40 Z" fill="var(--accent)"/><path d="M42 79 H58 L68 98 H32 Z" fill="var(--accent)"/></svg>';
 // The admin site's look: green in place of the pro site's blue, so staff always know where they are.
 const ADMIN_CSS = ':root{--accent:#22C55E;--accent-text:#15803D}@media (prefers-color-scheme:dark){:root{--accent-text:#4ADE80}}';
 
@@ -161,7 +165,7 @@ function shell(ctx, title, body, active) {
   return '<!doctype html><html lang="' + ctx.lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + HEAD_TAGS +
     '<meta name="robots" content="noindex"><title>' + esc(title) + (ctx.mode === 'admin' ? ' · Downstreet Admin' : ' · Downstreet Pro') + '</title>' +
     '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;600;700&family=Overpass:wght@800&display=swap">' +
-    '<style>' + CSS + PHONE_CSS + (ctx.mode === 'admin' ? ADMIN_CSS : '') + '</style></head><body><header><a class="brand" href="/">Downstreet <span class="tag">' + (ctx.mode === 'admin' ? 'ADMIN' : 'PRO') + '</span></a><nav>' + nav + '</nav></header>' +
+    '<style>' + CSS + PHONE_CSS + (ctx.mode === 'admin' ? ADMIN_CSS : '') + '</style></head><body><header><a class="brand" href="/">' + LOGO + 'Downstreet <span class="tag">' + (ctx.mode === 'admin' ? 'ADMIN' : 'PRO') + '</span></a><nav>' + nav + '</nav></header>' +
     '<main>' + body + '</main><footer>' + (ctx.env.DEMO_MODE === '1' ? 'Demo mode. ' : '') + (ctx.stripeTest ? 'Stripe test mode. ' : '') + 'Downstreet Pro · Fort Worth</footer>' + SW_REGISTER + '</body></html>';
 }
 
