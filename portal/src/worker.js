@@ -13,6 +13,7 @@ import {mfaRoute} from './admin2fa.js';
 import {secureDB, keyedHash, hashMatches, safeEqual, encryptExisting, plainCount} from './secure.js';
 import {dueNotice, dueWhen, invChip, duesRoute, newDueDate} from './dues.js';
 import {extRoute, extensionBox, adminAlerts} from './extensions.js';
+import {todoRoute, todoState, todoOverlay, todoButton, showTodo} from './todo.js';
 import {feeCalc} from './calc.js';
 import {homeRoute, chatRoute, msgCounts, chatLink, setHomeowner} from './chat.js';
 import {PHONE_CSS, HEAD_TAGS, SW_REGISTER, phonePublic, phoneRoute, installHint, jobActions, acceptedChip, acceptedFlash} from './phone.js';
@@ -461,7 +462,8 @@ async function adminOverview(ctx) {
   const j = await env.DB.prepare("SELECT SUM(status='New') n, SUM(status IN ('Booked','Quoted')) o, SUM(status='Won') w, COUNT(*) a FROM jobs").first();
   const i = await env.DB.prepare("SELECT COALESCE(SUM(CASE WHEN status IN ('open','zelle_sent','processing') THEN amount_cents END),0) owed, COALESCE(SUM(CASE WHEN status='paid' THEN amount_cents END),0) paid, SUM(status='zelle_sent') z FROM invoices").first();
   const ev = (await env.DB.prepare('SELECT e.*, j.lead_id FROM events e LEFT JOIN jobs j ON j.id = e.job_id ORDER BY e.id DESC LIMIT 15').all()).results;
-  let b = '<p class="eyebrow">Admin</p><h1>Downstreet Pro portal</h1>' + adminNav('/admin') + note(ctx.flash);
+  const st = await todoState(ctx);
+  let b = (showTodo(ctx) ? todoOverlay(ctx, st) : '') + '<p class="eyebrow">Admin</p><h1>Downstreet Pro portal</h1>' + adminNav('/admin') + todoButton(st) + note(ctx.flash);
   b += await adminAlerts(env);
   b += '<div class="kpis">' + [['hot', 'Quote requests to match', nq.n, '<a href="/admin/quotes" style="color:#1E2226">Match them</a>'], ['', 'Active pros', c.n, (c.av || 0) + ' available now'], ['', 'New jobs', j.n || 0, 'Not yet worked'], ['', 'In progress', j.o || 0, 'Booked or quoted'], ['', 'Selected', j.w || 0, 'All time'],
     ['', 'Fees owed', money(i.owed), (i.z ? i.z + ' Zelle to confirm' : 'Not paid yet')], ['', 'Fees paid', money(i.paid), 'All time']]
@@ -801,6 +803,8 @@ async function route(req, env) {
   if (pr) { return pr; }
   const cr = await chatRoute(ctx, p, M, form);
   if (cr) { return cr; }
+  const tr = await todoRoute(ctx, p, M, form);
+  if (tr) { return tr; }
 
   if (p === '/signout' && M === 'POST') {
     await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(me.token_hash).run();

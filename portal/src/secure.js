@@ -21,6 +21,7 @@ export const ENCRYPTED = {
   outbox: ['to_email', 'subject', 'body'],
   admin_factors: ['secret'],
   extensions: ['reason'],
+  admin_todos: ['text'],
   messages: ['body']
 };
 const PREFIX = 'enc1:';
