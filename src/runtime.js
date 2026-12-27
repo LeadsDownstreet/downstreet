@@ -398,11 +398,11 @@
                  : { q: '¿Hablas español?', p: 'Este sitio también está en español.', b: 'Ver en español', x: 'Cerrar', l: 'es' };
       var css = '.ds-lb{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:70;max-width:min(300px,calc(100vw - 32px));' +
         'background:var(--surface,#fff);color:var(--text,#1E2226);border:1px solid var(--line,#E4E2DC);border-radius:16px 16px 4px 16px;padding:14px 44px 14px 16px;' +
-        'box-shadow:0 14px 34px -12px rgba(0,0,0,.35);font:inherit;font-size:15px;line-height:1.4;opacity:0;transform:translateY(10px);transition:opacity .3s ease,transform .3s ease}' +
+        'box-shadow:0 14px 34px -12px rgba(0,0,0,.35);font-family:Epilogue,\'Epilogue Fallback\',system-ui,sans-serif;font-size:15px;line-height:1.4;opacity:0;transform:translateY(10px);transition:opacity .3s ease,transform .3s ease}' +
         '.ds-lb.on{opacity:1;transform:none}.ds-lb::after{content:"";position:absolute;right:18px;bottom:-9px;width:16px;height:16px;background:inherit;border-right:1px solid var(--line,#E4E2DC);border-bottom:1px solid var(--line,#E4E2DC);transform:rotate(45deg) skew(10deg,10deg);border-bottom-right-radius:3px}' +
         '.ds-lb strong{display:block;font-family:Epilogue,sans-serif;font-weight:800;font-size:17px;margin-bottom:2px}' +
         '.ds-lb p{margin:0 0 10px;color:var(--body,#45484C)}' +
-        '.ds-lb a{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none;background:' + (pro ? '#3B8CFF' : '#F5C400') + ';color:#1E2226}' +
+        '.ds-lb a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;font-size:15px;border-radius:8px;font-weight:700;text-decoration:none;background:' + (pro ? '#3B8CFF' : '#F5C400') + ';color:#1E2226}' +
         '.ds-lb button{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:var(--muted,#5E5A4E);cursor:pointer;display:flex;align-items:center;justify-content:center}' +
         '.ds-lb button:hover{color:var(--text,#1E2226)}.ds-lb a:focus-visible,.ds-lb button:focus-visible{outline:3px solid currentColor;outline-offset:2px}' +
         '@media (max-width:719px){.ds-lb{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}' +
