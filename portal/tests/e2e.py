@@ -174,6 +174,13 @@ t1 = signin('test1@example.com'); r = t1.get(B + '/jobs'); check('no notice when
 r = pro.get(B + '/invoices'); due7 = (datetime.datetime.now(zoneinfo.ZoneInfo('America/Chicago')).date() + datetime.timedelta(days=7))
 check('new invoice due 7 days after invoice date', due7.strftime('%b ') + str(due7.day) + due7.strftime(', %Y') in r.text and '7 days left' in pro.get(B + '/jobs').text)
 jes = signin('jane.doe@example.com'); r = jes.get(B + '/jobs'); check('no notice for jane', 'Tiene una factura' not in r.text)
+r = jd.get(B + '/jobs'); check('overdue notice says it puts the agreement at risk', 'This is past due, so please pay it today. Overdue fees put your agreement with Downstreet at risk.' in r.text)
+if len(sys.argv) > 2:  # 3 days or less left: amber notice that asks for attention now (Dec 27)
+    import sqlite3; dbc = sqlite3.connect(sys.argv[2]); d2 = (datetime.datetime.now(zoneinfo.ZoneInfo('America/Chicago')).date() + datetime.timedelta(days=2)).isoformat()
+    cur = dbc.execute("INSERT INTO invoices (contractor_id, amount_cents, status, due_on) SELECT id, 15000, 'open', ? FROM contractors WHERE email = 'test1@example.com'", (d2,)); dbc.commit(); soon_id = cur.lastrowid
+    r = t1.get(B + '/jobs'); check('due-soon notice', 'Please pay your invoice soon' in r.text and 'This needs your attention now. Paying on time keeps your agreement with Downstreet in good standing, and overdue fees put it at risk.' in r.text and 'Pay $150 now' in r.text and '2 days left' in r.text and 'role="alert"' in r.text)
+    r = adm.get(B + '/admin/invoices/' + str(soon_id) + '/reminder'); check('due-soon email wording', 'Please pay soon: INV-' in r.text and 'overdue fees put it at risk' in r.text)
+    dbc.execute('DELETE FROM invoices WHERE id = ?', (soon_id,)); dbc.commit(); dbc.close()
 
 # phone app and one-tap Accept (Dec 25)
 r = requests.get(B + '/manifest.webmanifest'); mf = r.json() if r.status_code == 200 else {}

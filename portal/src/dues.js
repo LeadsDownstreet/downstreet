@@ -5,7 +5,8 @@ import {esc, html, shell, redirect, note, hidden, money, fmtDate, today, logEven
 
 export const DUE_DAYS = 7; // A fee is due 7 days after Downstreet's invoice (decided Dec 25).
 const PORTAL = 'https://downstreet-portal.downstreetleads.workers.dev';
-const RED = '#C2410C';
+const RED = '#C2410C', AMBER = '#B45309';
+const SOON_DAYS = 3; // 3 days or less left: the notice turns amber and asks for attention now.
 
 const DW = {
   en: {
@@ -14,6 +15,10 @@ const DW = {
     left1: '1 day left', leftN: '{n} days left', today: 'Due today', late: 'Overdue by {n} day(s)', due: 'Due {date}', pay: 'Pay {amt}', overdue: 'Overdue',
     mSoon: 'Reminder: {no} for {amt} is due {date}', mToday: '{no} for {amt} is due today', mLate: '{no} for {amt} is overdue',
     mHi: 'Hi {name},', mBody1: 'Your Downstreet referral fee for {job} is {amt}. It’s due {date}.', mBodyLate: 'Your Downstreet referral fee for {job} is {amt}. It was due {date}, so it’s now {n} day(s) late.',
+    soon1: 'Please pay your invoice soon', soonN: 'Please pay your {n} invoices soon', payNow: 'Pay {amt} now',
+    subSoon: 'This needs your attention now. Paying on time keeps your agreement with Downstreet in good standing, and overdue fees put it at risk.',
+    subLate: 'This is past due, so please pay it today. Overdue fees put your agreement with Downstreet at risk.',
+    mSoonUrgent: 'Please pay soon: {no} for {amt} is due {date}',
     mPay: 'You can pay it by card or bank here:', mPaid: 'If you’ve already paid, thank you, and you can ignore this email.', mBye: 'Thanks,\nDownstreet'
   },
   es: {
@@ -22,6 +27,10 @@ const DW = {
     left1: 'Queda 1 día', leftN: 'Quedan {n} días', today: 'Vence hoy', late: 'Vencida hace {n} día(s)', due: 'Vence el {date}', pay: 'Pagar {amt}', overdue: 'Vencida',
     mSoon: 'Recordatorio: {no} por {amt} vence el {date}', mToday: '{no} por {amt} vence hoy', mLate: '{no} por {amt} está vencida',
     mHi: 'Hola, {name}:', mBody1: 'Su cuota de Downstreet por {job} es de {amt}. Vence el {date}.', mBodyLate: 'Su cuota de Downstreet por {job} es de {amt}. Venció el {date}, así que lleva {n} día(s) de retraso.',
+    soon1: 'Por favor pague su factura pronto', soonN: 'Por favor pague sus {n} facturas pronto', payNow: 'Pagar {amt} ahora',
+    subSoon: 'Esto requiere su atención ahora. Pagar a tiempo mantiene su acuerdo con Downstreet en buen estado, y las cuotas vencidas lo ponen en riesgo.',
+    subLate: 'Esta factura ya venció, así que por favor páguela hoy. Las cuotas vencidas ponen en riesgo su acuerdo con Downstreet.',
+    mSoonUrgent: 'Por favor pague pronto: {no} por {amt} vence el {date}',
     mPay: 'Puede pagarla con tarjeta o banco aquí:', mPaid: 'Si ya pagó, muchas gracias, y puede ignorar este correo.', mBye: 'Gracias,\nDownstreet'
   }
 };
@@ -34,6 +43,7 @@ export function daysLeft(due) {
   return Math.round((b - a) / 86400000);
 }
 export function isOverdue(i) { const d = daysLeft(i.due_on); return i.status === 'open' && d !== null && d < 0; }
+export function isDueSoon(i) { const d = daysLeft(i.due_on); return i.status === 'open' && d !== null && d >= 0 && d <= SOON_DAYS; }
 function whenText(d, lang) {
   const w = DW[lang] || DW.en;
   if (d === null) { return ''; }
@@ -46,7 +56,7 @@ export function dueWhen(i, lang) {
   if (i.status !== 'open') { return ''; }
   const d = daysLeft(i.due_on);
   if (d === null) { return ''; }
-  return ' · <b' + (d < 0 ? ' style="color:' + RED + '"' : '') + '>' + esc(whenText(d, lang)) + '</b>';
+  return ' · <b' + (d < 0 ? ' style="color:' + RED + '"' : d <= SOON_DAYS ? ' style="color:' + AMBER + '"' : '') + '>' + esc(whenText(d, lang)) + '</b>';
 }
 // The status chip, with Overdue in place of Open once the date has passed.
 export function invChip(t, i, lang) {
@@ -59,16 +69,18 @@ export async function dueNotice(ctx) {
   const me = ctx.me, L = ctx.lang, w = DW[L] || DW.en;
   const rows = (await ctx.env.DB.prepare("SELECT i.*, j.lead_id, j.title FROM invoices i LEFT JOIN jobs j ON j.id = i.job_id WHERE i.contractor_id = ? AND i.status = 'open' ORDER BY i.due_on, i.id").bind(me.id).all()).results;
   if (!rows.length) { return ''; }
-  const late = rows.filter(isOverdue).length;
-  const head = late ? (late === 1 ? w.late1 : tpl(w.lateN, {n: late})) : (rows.length === 1 ? w.one : tpl(w.many, {n: rows.length}));
-  let b = '<section class="card" role="status" style="display:flex;flex-direction:column;gap:12px;border:2px solid ' + (late ? RED : 'var(--accent)') + '">' +
-    '<h2 style="font-size:22px">' + esc(head) + '</h2><p class="muted">' + esc(w.sub) + '</p>';
+  const late = rows.filter(isOverdue).length, soon = rows.filter(isDueSoon).length, urgent = late || soon;
+  const head = late ? (late === 1 ? w.late1 : tpl(w.lateN, {n: late})) : soon ? (soon === 1 ? w.soon1 : tpl(w.soonN, {n: soon})) : (rows.length === 1 ? w.one : tpl(w.many, {n: rows.length}));
+  const color = late ? RED : soon ? AMBER : 'var(--accent)';
+  let b = '<section class="card" role="' + (urgent ? 'alert' : 'status') + '" style="display:flex;flex-direction:column;gap:12px;border:2px solid ' + color + (urgent ? ';border-left-width:8px' : '') + '">' +
+    '<h2 style="font-size:22px' + (urgent ? ';color:' + color : '') + '">' + esc(head) + '</h2>' +
+    (urgent ? '<p style="margin:0;font-weight:600">' + esc(late ? w.subLate : w.subSoon) + '</p>' : '') + '<p class="muted">' + esc(w.sub) + '</p>';
   b += rows.map(i => {
     const d = daysLeft(i.due_on);
     return '<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:12px">' +
       '<div style="display:flex;flex-direction:column;gap:4px"><span><b>' + invNo(i.id) + '</b> · ' + esc((i.lead_id ? i.lead_id + ' · ' : '') + (i.title || '')) + '</span>' +
-      '<span><b style="font-size:20px">' + money(i.amount_cents) + '</b> · ' + esc(tpl(w.due, {date: fmtDate(i.due_on, L)})) + ' · <b' + (d !== null && d < 0 ? ' style="color:' + RED + '"' : '') + '>' + esc(whenText(d, L)) + '</b></span></div>' +
-      '<a class="btn sm" href="/invoices/' + i.id + '">' + esc(tpl(w.pay, {amt: money(i.amount_cents)})) + '</a></div>';
+      '<span><b style="font-size:20px">' + money(i.amount_cents) + '</b> · ' + esc(tpl(w.due, {date: fmtDate(i.due_on, L)})) + ' · <b' + (d !== null && d < 0 ? ' style="color:' + RED + '"' : d !== null && d <= SOON_DAYS ? ' style="color:' + AMBER + '"' : '') + '>' + esc(whenText(d, L)) + '</b></span></div>' +
+      '<a class="btn sm" href="/invoices/' + i.id + '">' + esc(tpl(d !== null && d <= SOON_DAYS ? w.payNow : w.pay, {amt: money(i.amount_cents)})) + '</a></div>';
   }).join('');
   return b + '</section>';
 }
@@ -80,9 +92,10 @@ function stepFor(d) { for (const s of STEPS) { if (s[1] < 0 ? d <= s[1] : d <= s
 export function reminderText(i, c) {
   const L = c.lang === 'es' ? 'es' : 'en', w = DW[L], d = daysLeft(i.due_on), no = invNo(i.id), amt = money(i.amount_cents), date = fmtDate(i.due_on, L);
   const job = (i.lead_id ? i.lead_id + ' ' : '') + (i.title ? '(' + i.title + ')' : '');
-  const subject = d < 0 ? tpl(w.mLate, {no: no, amt: amt}) : d === 0 ? tpl(w.mToday, {no: no, amt: amt}) : tpl(w.mSoon, {no: no, amt: amt, date: date});
-  const body = [tpl(w.mHi, {name: (c.name || '').split(' ')[0]}), '', d < 0 ? tpl(w.mBodyLate, {job: job, amt: amt, date: date, n: -d}) : tpl(w.mBody1, {job: job, amt: amt, date: date}), '',
-    w.mPay, PORTAL + '/invoices/' + i.id, '', w.mPaid, '', w.mBye].join('\n');
+  const subject = d < 0 ? tpl(w.mLate, {no: no, amt: amt}) : d === 0 ? tpl(w.mToday, {no: no, amt: amt}) : tpl(d <= SOON_DAYS ? w.mSoonUrgent : w.mSoon, {no: no, amt: amt, date: date});
+  const urge = d < 0 ? [w.subLate, ''] : d <= SOON_DAYS ? [w.subSoon, ''] : [];
+  const body = [tpl(w.mHi, {name: (c.name || '').split(' ')[0]}), '', d < 0 ? tpl(w.mBodyLate, {job: job, amt: amt, date: date, n: -d}) : tpl(w.mBody1, {job: job, amt: amt, date: date}), ''].concat(urge, [
+    w.mPay, PORTAL + '/invoices/' + i.id, '', w.mPaid, '', w.mBye]).join('\n');
   return {subject: subject, body: body};
 }
 async function openWithPro(env, where, args) {
