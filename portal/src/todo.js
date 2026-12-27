@@ -51,7 +51,7 @@ export async function todoState(ctx) {
   }
   const own = (await env.DB.prepare("SELECT * FROM admin_todos WHERE (done_at IS NULL AND canceled_at IS NULL) OR date(COALESCE(done_at, canceled_at), '-6 hours') = ? ORDER BY id").bind(day).all()).results;
   for (const o of own) { items.push({own: o.id, label: o.text, total: 1, done: o.done_at ? 1 : 0, state: o.canceled_at ? 'cancel' : o.done_at ? 'done' : 'open'}); }
-  const live = items.filter(i => i.state !== 'cancel');
+  const live = items.filter(i => i.state !== 'cancel' && !i.empty);
   return {items: items, done: live.filter(i => i.state === 'done').length, count: live.length, left: live.filter(i => i.state === 'open').length};
 }
 
@@ -96,7 +96,7 @@ const TODO_CSS = '<style>' +
   '.todo-box:hover{border-color:var(--accent)}.todo-box.on{background:var(--accent);border-color:var(--accent)}.todo-box.off{color:var(--muted);cursor:default}span.todo-box.on{cursor:default}' +
   '.todo-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.todo-txt b{font-size:16px;overflow-wrap:anywhere}.todo-txt span{font-size:14px;color:var(--muted)}' +
   '.todo-acts{display:flex;gap:8px;flex:none}' +
-  '.todo-add{display:flex;gap:8px;margin-top:14px}.todo-add input{flex:1;min-width:0}' +
+  '.todo-add{display:flex;flex-wrap:nowrap;gap:8px;margin-top:14px}.todo-add input{flex:1 1 auto;min-width:0;width:auto!important}.todo-add .btn{flex:0 0 auto;width:auto!important}' +
   '.todo-foot{display:flex;justify-content:flex-end;margin-top:16px}' +
   '@media (max-width:640px){.todo-wrap{padding:12px 10px 20px}.todo-card{padding:18px 16px}.todo-card h2{font-size:24px}.todo-item{flex-wrap:wrap}.todo-acts{width:100%;padding-left:42px}.todo-acts .btn,.todo-acts form{flex:1}.todo-acts form .btn{width:100%}.todo-box{width:34px;height:34px;min-height:34px}.todo-foot .btn{width:100%}}' +
   '</style>';
@@ -104,7 +104,7 @@ const TODO_CSS = '<style>' +
 // The overlay. Shown on the overview after each sign-in, once a day, and whenever ?todo=1 is asked for.
 export function todoOverlay(ctx, st) {
   const pct = st.count ? Math.round(st.done * 100 / st.count) : 100;
-  const sum = st.left === 0 ? 'All done for today. Nice work.' : st.done + ' of ' + st.count + ' done today';
+  const sum = st.count === 0 ? 'Nothing waiting on you right now.' : st.left === 0 ? 'All done for today. Nice work.' : st.done + ' of ' + st.count + ' done today';
   return TODO_CSS + '<div class="todo-wrap" role="dialog" aria-modal="true" aria-labelledby="todo-h"><div class="todo-card">' +
     '<p class="eyebrow">' + esc(greet(ctx)) + '</p><h2 id="todo-h">Your to-do list</h2>' +
     '<div class="todo-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + st.count + '" aria-valuenow="' + st.done + '"><span style="width:' + pct + '%"></span></div>' +
