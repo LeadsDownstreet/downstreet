@@ -418,6 +418,18 @@
       close.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
       box.appendChild(strong); box.appendChild(para); box.appendChild(link); box.appendChild(close);
       function done() { try { ss.setItem('ds-lang-bubble', '0'); } catch (err) {} }
+      // The bubble lives outside the page's .ds root, so copy its theme colors across and keep them in step.
+      var VARS = ['--surface', '--text', '--line', '--body', '--muted'];
+      function sync() {
+        try {
+          var ds = document.querySelector('#app .ds') || document.querySelector('.ds');
+          if (!ds) { return; }
+          var cs = getComputedStyle(ds);
+          for (var i = 0; i < VARS.length; i++) { var v = cs.getPropertyValue(VARS[i]); if (v) { box.style.setProperty(VARS[i], v.trim()); } }
+        } catch (err) {}
+      }
+      sync();
+      try { new MutationObserver(sync).observe(document.getElementById('app'), { attributes: true, subtree: true, attributeFilter: ['class', 'style'] }); } catch (err) {}
       function href() { return site.alt.base + (site.alt.routes[comp.state.page] || ''); }
       link.href = href();
       link.addEventListener('click', function () { link.href = href(); done(); });
