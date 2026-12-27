@@ -298,7 +298,7 @@ body{margin:0}
 <div style="background: var(--surface-2); border-radius: 12px; padding: 12px 14px"><div style="font-size: 13px; color: var(--muted)">Arriba de $10K al 10%</div><div style="font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 22px">{{calc.feeB}}</div></div>
 <div style="background: var(--surface-2); border-radius: 12px; padding: 12px 14px"><div style="font-size: 13px; color: var(--muted)">Tasa efectiva</div><div style="font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 22px">{{calc.rate}}</div></div>
 </div>
-<p style="margin: 0; font-size: 13px; color: var(--muted)">Se calcula por trabajo, sobre el dinero que ya cobró. No se debe nada en trabajos que pierde.</p>
+<p style="margin: 0; font-size: 13px; color: var(--muted)">Se calcula por trabajo, sobre el dinero que ya cobró. No se debe nada en trabajos para los que no lo seleccionan.</p>
 </div>
 </div>
 </div>
@@ -591,7 +591,7 @@ body{margin:0}
 <div style="background: var(--surface-2); border-radius: 12px; padding: 12px 14px"><div style="font-size: 13px; color: var(--muted)">Arriba de $10K al 10%</div><div style="font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 22px">{{calc.feeB}}</div></div>
 <div style="background: var(--surface-2); border-radius: 12px; padding: 12px 14px"><div style="font-size: 13px; color: var(--muted)">Tasa efectiva</div><div style="font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 22px">{{calc.rate}}</div></div>
 </div>
-<p style="margin: 0; font-size: 13px; color: var(--muted)">Se calcula por trabajo, sobre el dinero que ya cobró. No se debe nada en trabajos que pierde.</p>
+<p style="margin: 0; font-size: 13px; color: var(--muted)">Se calcula por trabajo, sobre el dinero que ya cobró. No se debe nada en trabajos para los que no lo seleccionan.</p>
 </div>
 </div>
 <div style="background: var(--surface); border-radius: 12px; padding: clamp(20px, 3vw, 32px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: clamp(24px, 4vw, 44px)">
@@ -712,7 +712,7 @@ body{margin:0}
 <div class="tbox tabout"><h2>Lo que piden los dueños de casa aquí</h2><p>{{tp.about}}</p><sc-if value="{{tp.hasLocal}}" hint-placeholder-val="{{ false }}"><p class="tlocal"><b>Páginas locales para dueños de casa:</b> <sc-for list="{{tp.local}}" as="l" hint-placeholder-count="1"><a href="{{l.url}}">{{l.name}}</a> </sc-for></p></sc-if></div>
 <div class="tgrid">
 <div class="tbox"><h2>Solicitudes como estas</h2><ul class="tasks"><sc-for list="{{tp.asks}}" as="a" hint-placeholder-count="3"><li>{{a.t}}</li></sc-for></ul><p class="tsmall">Ejemplos de lo que piden los dueños de casa. Cada trabajo es diferente.</p></div>
-<div class="tbox"><h2>Lo que pagaría en un trabajo de ejemplo</h2><div class="trow"><span>Trabajo de ejemplo</span><b>{{tp.ex}}</b></div><div class="trow"><span>Su comisión de Downstreet</span><b>{{tp.fee}}</b></div><div class="trow tkeep"><span>Usted se queda con</span><b>{{tp.keep}}</b></div><p class="tsmall">20% de los primeros $10,000 y 10% de lo que pase, solo después de que el cliente le paga. Nada en los trabajos que pierde.</p></div>
+<div class="tbox"><h2>Lo que pagaría en un trabajo de ejemplo</h2><div class="trow"><span>Trabajo de ejemplo</span><b>{{tp.ex}}</b></div><div class="trow"><span>Su comisión de Downstreet</span><b>{{tp.fee}}</b></div><div class="trow tkeep"><span>Usted se queda con</span><b>{{tp.keep}}</b></div><p class="tsmall">20% de los primeros $10,000 y 10% de lo que pase, solo después de que el cliente le paga. Nada en los trabajos para los que no lo seleccionan.</p></div>
 </div>
 <div class="tbox"><h2>Cómo funciona</h2><ol class="tsteps"><li>Un dueño de casa cerca de usted le pide ayuda a Downstreet con un trabajo de {{tp.lower}}.</li><li>Nos comunicamos con él primero, tomamos los detalles y confirmamos que el trabajo es real.</li><li>Se lo mandamos solo a usted. Usted le llama, hace el trabajo y paga la comisión solo después de que le pagan.</li></ol></div>
 <div class="tcta"><button type="button" class="btn-y" onClick="{{tp.claim}}">Reciba trabajos de {{tp.lower}} <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none"><path d="M5 12 H18 M13 7 L18 12 L13 17"/></svg></button></div>
