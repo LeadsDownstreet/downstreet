@@ -13,9 +13,9 @@ const DW = {
   en: {
     one: 'You have an invoice due', many: 'You have {n} invoices due', late1: 'You have an overdue invoice', lateN: 'You have {n} overdue invoices',
     sub: 'Downstreet’s referral fee is due 7 days after we send the invoice. Pay by card or bank on the invoice.',
-    left1: '1 day left', leftN: '{n} days left', today: 'Due today', late: 'Overdue by {n} day(s)', due: 'Due {date}', pay: 'Pay {amt}', overdue: 'Overdue',
+    left1: '1 day left', leftN: '{n} days left', today: 'Due today', late: 'Overdue by {n} days', lateOne: 'Overdue by 1 day', days1: '1 day', daysN: '{n} days', due: 'Due {date}', pay: 'Pay {amt}', overdue: 'Overdue',
     mSoon: 'Reminder: {no} for {amt} is due {date}', mToday: '{no} for {amt} is due today', mLate: '{no} for {amt} is overdue',
-    mHi: 'Hi {name},', mBody1: 'Your Downstreet referral fee for {job} is {amt}. It’s due {date}.', mBodyLate: 'Your Downstreet referral fee for {job} is {amt}. It was due {date}, so it’s now {n} day(s) late.',
+    mHi: 'Hi {name},', mBody1: 'Your Downstreet referral fee for {job} is {amt}. It’s due {date}.', mBodyLate: 'Your Downstreet referral fee for {job} is {amt}. It was due {date}, so it’s now {days} late.',
     soon1: 'Please pay your invoice soon', soonN: 'Please pay your {n} invoices soon', payNow: 'Pay {amt} now',
     subSoon: 'This needs your attention now. Paying on time keeps your agreement with Downstreet in good standing, and overdue fees put it at risk.',
     subLate: 'This is past due, so please pay it today. Overdue fees put your agreement with Downstreet at risk.',
@@ -25,9 +25,9 @@ const DW = {
   es: {
     one: 'Tiene una factura por pagar', many: 'Tiene {n} facturas por pagar', late1: 'Tiene una factura vencida', lateN: 'Tiene {n} facturas vencidas',
     sub: 'La cuota de Downstreet vence 7 días después de que le mandamos la factura. Pague con tarjeta o banco en la factura.',
-    left1: 'Queda 1 día', leftN: 'Quedan {n} días', today: 'Vence hoy', late: 'Vencida hace {n} día(s)', due: 'Vence el {date}', pay: 'Pagar {amt}', overdue: 'Vencida',
+    left1: 'Queda 1 día', leftN: 'Quedan {n} días', today: 'Vence hoy', late: 'Vencida hace {n} días', lateOne: 'Vencida hace 1 día', days1: '1 día', daysN: '{n} días', due: 'Vence el {date}', pay: 'Pagar {amt}', overdue: 'Vencida',
     mSoon: 'Recordatorio: {no} por {amt} vence el {date}', mToday: '{no} por {amt} vence hoy', mLate: '{no} por {amt} está vencida',
-    mHi: 'Hola, {name}:', mBody1: 'Su cuota de Downstreet por {job} es de {amt}. Vence el {date}.', mBodyLate: 'Su cuota de Downstreet por {job} es de {amt}. Venció el {date}, así que lleva {n} día(s) de retraso.',
+    mHi: 'Hola, {name}:', mBody1: 'Su cuota de Downstreet por {job} es de {amt}. Vence el {date}.', mBodyLate: 'Su cuota de Downstreet por {job} es de {amt}. Venció el {date}, así que lleva {days} de retraso.',
     soon1: 'Por favor pague su factura pronto', soonN: 'Por favor pague sus {n} facturas pronto', payNow: 'Pagar {amt} ahora',
     subSoon: 'Esto requiere su atención ahora. Pagar a tiempo mantiene su acuerdo con Downstreet en buen estado, y las cuotas vencidas lo ponen en riesgo.',
     subLate: 'Esta factura ya venció, así que por favor páguela hoy. Las cuotas vencidas ponen en riesgo su acuerdo con Downstreet.',
@@ -48,11 +48,11 @@ export function isDueSoon(i) { const d = daysLeft(i.due_on); return i.status ===
 function whenText(d, lang) {
   const w = DW[lang] || DW.en;
   if (d === null) { return ''; }
-  if (d < 0) { return tpl(w.late, {n: -d}); }
+  if (d < 0) { return d === -1 ? w.lateOne : tpl(w.late, {n: -d}); }
   if (d === 0) { return w.today; }
   return d === 1 ? w.left1 : tpl(w.leftN, {n: d});
 }
-// Short "· 3 days left" or "· Overdue by 2 day(s)" for an open invoice.
+// Short "· 3 days left" or "· Overdue by 2 days" for an open invoice.
 export function dueWhen(i, lang) {
   if (i.status !== 'open') { return ''; }
   const d = daysLeft(i.due_on);
@@ -98,7 +98,7 @@ export function reminderText(i, c) {
   const job = (i.lead_id ? i.lead_id + ' ' : '') + (i.title ? '(' + i.title + ')' : '');
   const subject = d < 0 ? tpl(w.mLate, {no: no, amt: amt}) : d === 0 ? tpl(w.mToday, {no: no, amt: amt}) : tpl(d <= SOON_DAYS ? w.mSoonUrgent : w.mSoon, {no: no, amt: amt, date: date});
   const urge = (d < 0 ? [w.subLate, ''] : d <= SOON_DAYS ? [w.subSoon, ''] : []).concat(i.xstatus === 'approved' && d <= SOON_DAYS ? [xw(L).finalSoon, ''] : []);
-  const body = [tpl(w.mHi, {name: (c.name || '').split(' ')[0]}), '', d < 0 ? tpl(w.mBodyLate, {job: job, amt: amt, date: date, n: -d}) : tpl(w.mBody1, {job: job, amt: amt, date: date}), ''].concat(urge, [
+  const body = [tpl(w.mHi, {name: (c.name || '').split(' ')[0]}), '', d < 0 ? tpl(w.mBodyLate, {job: job, amt: amt, date: date, days: d === -1 ? w.days1 : tpl(w.daysN, {n: -d})}) : tpl(w.mBody1, {job: job, amt: amt, date: date}), ''].concat(urge, [
     w.mPay, PORTAL + '/invoices/' + i.id, '', w.mPaid, '', w.mBye]).join('\n');
   return {subject: subject, body: body};
 }

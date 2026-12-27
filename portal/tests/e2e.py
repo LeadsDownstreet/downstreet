@@ -162,10 +162,11 @@ r = requests.post(B + '/sync/import', json=body, headers=A); o = r.json(); check
 # invoice-due notice and reminders (Dec 25)
 import datetime, zoneinfo
 jd = signin('john.doe@example.com')
-r = jd.get(B + '/jobs'); check('due notice on jobs page', 'You have an overdue invoice' in r.text and 'Overdue by 2 day(s)' in r.text and '5 days left' in r.text and 'Pay $960' in r.text and 'Pay $360' in r.text)
+r = jd.get(B + '/jobs'); check('due notice on jobs page', 'You have an overdue invoice' in r.text and 'Overdue by 2 days' in r.text and '5 days left' in r.text and 'Pay $960' in r.text and 'Pay $360' in r.text)
 r = jd.get(B + '/invoices'); check('overdue chip and notice on invoices page', 'Overdue</span>' in r.text and 'You have an overdue invoice' in r.text)
 iid = re.search(r'/invoices/(\d+)">Pay \$960', r.text).group(1)
-r = jd.get(B + '/invoices/' + iid); check('invoice page says overdue', 'Overdue by 2 day(s)' in r.text)
+r = jd.get(B + '/invoices/' + iid); check('invoice page says overdue', 'Overdue by 2 days' in r.text)
+r = adm.get(B + '/admin/invoices/' + iid + '/reminder'); check('reminder email says days, not day(s)', 'so it’s now 2 days late' in r.text and 'day(s)' not in r.text)
 r = adm.get(B + '/admin/invoices'); check('admin sees overdue and reminder link', '/invoices/' + iid + '/reminder"' in r.text and 'Overdue</span>' in r.text)
 r = adm.get(B + '/admin/invoices/' + iid + '/reminder'); check('reminder preview', 'is overdue' in r.text and 'john.doe@example.com' in r.text and 'isn’t set up' in r.text and 'disabled' in r.text)
 r = adm.post(B + '/admin/invoices/' + iid + '/reminder', data={'csrf': csrf(r.text)}, headers=H); check('send now refused without mailer', 'isn’t set up yet' in r.text)
