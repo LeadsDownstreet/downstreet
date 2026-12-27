@@ -81,7 +81,7 @@ export async function dueNotice(ctx) {
     (rows.some(i => i.xstatus === 'approved' && (isDueSoon(i) || isOverdue(i))) ? '<p style="margin:0;font-weight:600">' + esc(xw(L).finalSoon) + '</p>' : '') + '<p class="muted">' + esc(w.sub) + '</p>';
   b += rows.map(i => {
     const d = daysLeft(i.due_on);
-    return '<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:12px">' +
+    return '<div class="row due-row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:12px">' +
       '<div style="display:flex;flex-direction:column;gap:4px"><span><b>' + invNo(i.id) + '</b> · ' + esc((i.lead_id ? i.lead_id + ' · ' : '') + (i.title || '')) + '</span>' +
       '<span><b style="font-size:20px">' + money(i.amount_cents) + '</b> · ' + esc(tpl(w.due, {date: fmtDate(i.due_on, L)})) + ' · <b' + (d !== null && d < 0 ? ' style="color:' + RED + '"' : d !== null && d <= SOON_DAYS ? ' style="color:' + AMBER + '"' : '') + '>' + esc(whenText(d, L)) + '</b></span></div>' +
       '<a class="btn sm" href="/invoices/' + i.id + '">' + esc(tpl(d !== null && d <= SOON_DAYS ? w.payNow : w.pay, {amt: money(i.amount_cents)})) + '</a></div>';

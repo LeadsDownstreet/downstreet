@@ -63,7 +63,7 @@ const W = {
     kNew: 'New', kNewS: 'Call these first', kOpen: 'In progress', kOpenS: 'Booked or quoted', kWon: 'Selected this month', kWonS: '{amt} collected', kDue: 'Fees due', kDueS: 'Due by {date}', kDueNone: 'Nothing owed',
     oweBar: 'You have {n} open invoice(s) for {amt}.', payNow: 'Pay now', noJobs: 'No jobs yet. When we send you a homeowner, it shows up here.',
     lead: 'Lead', job: 'Job', where: 'Where', status: 'Status', sent: 'Sent', next: 'Next step', collected: 'Collected', feeH: 'Fee', homeowner: 'Homeowner', details: 'Details', update: 'Update', view: 'Open',
-    st_New: 'New', st_Booked: 'Booked', st_Quoted: 'Quoted', st_Won: 'Selected', 'st_Lost': 'Lost', 'st_Bad lead': 'Credited', st_Paid: 'Fee paid',
+    st_New: 'New', st_Booked: 'Booked', st_Quoted: 'Quoted', st_Won: 'Selected', 'st_Lost': 'Not selected', pk_Won: 'Selected and paid', 'pk_Bad lead': 'Bad lead', 'st_Bad lead': 'Credited', st_Paid: 'Fee paid',
     back: 'Back to my jobs', updH: 'Update this job', updP: 'Tell us where it stands. If the homeowner selected you and paid you, we figure the fee from what you collected.',
     nextStep: 'Next step (optional)', nextPh: 'Visit Thu 5:30 PM', amount: 'Amount you collected', collectedOn: 'Date you were paid', reason: 'What was wrong with the lead?',
     save: 'Save update', pickStatus: 'Pick what happened with the job.', needAmt: 'Add the amount you collected so we can figure the fee.', needReason: 'Pick what was wrong with the lead.',
@@ -90,7 +90,7 @@ const W = {
     kNew: 'Nuevos', kNewS: 'Llame primero a estos', kOpen: 'En curso', kOpenS: 'Agendados o cotizados', kWon: 'Seleccionados este mes', kWonS: '{amt} cobrados', kDue: 'Cuotas por pagar', kDueS: 'Vence el {date}', kDueNone: 'No debe nada',
     oweBar: 'Tiene {n} factura(s) abierta(s) por {amt}.', payNow: 'Pagar ahora', noJobs: 'Todavía no hay trabajos. Cuando le mandemos un cliente, aparecerá aquí.',
     lead: 'Cliente', job: 'Trabajo', where: 'Dónde', status: 'Estado', sent: 'Enviado', next: 'Siguiente paso', collected: 'Cobrado', feeH: 'Cuota', homeowner: 'Dueño de casa', details: 'Detalles', update: 'Actualizar', view: 'Abrir',
-    st_New: 'Nuevo', st_Booked: 'Agendado', st_Quoted: 'Cotizado', st_Won: 'Seleccionado', 'st_Lost': 'Perdido', 'st_Bad lead': 'Acreditado', st_Paid: 'Cuota pagada',
+    st_New: 'Nuevo', st_Booked: 'Agendado', st_Quoted: 'Cotizado', st_Won: 'Seleccionado', 'st_Lost': 'No seleccionado', pk_Won: 'Seleccionado y pagado', 'pk_Bad lead': 'Cliente malo', 'st_Bad lead': 'Acreditado', st_Paid: 'Cuota pagada',
     back: 'Volver a mis trabajos', updH: 'Actualizar este trabajo', updP: 'Díganos cómo va. Si el cliente lo seleccionó y le pagó, calculamos la cuota con lo que cobró.',
     nextStep: 'Siguiente paso (opcional)', nextPh: 'Visita jue 5:30 PM', amount: 'Cantidad que cobró', collectedOn: 'Fecha en que le pagaron', reason: '¿Qué estuvo mal con el cliente?',
     save: 'Guardar', pickStatus: 'Elija qué pasó con el trabajo.', needAmt: 'Ponga la cantidad que cobró para calcular la cuota.', needReason: 'Elija qué estuvo mal con el cliente.',
@@ -143,6 +143,9 @@ const CSS = [
   '.inline{display:inline}footer{max-width:1100px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 40px;color:var(--muted);font-size:13px}'
 ].join('');
 
+// The admin site's look: green in place of the pro site's blue, so staff always know where they are.
+const ADMIN_CSS = ':root{--accent:#22C55E;--accent-text:#15803D}@media (prefers-color-scheme:dark){:root{--accent-text:#4ADE80}}';
+
 function shell(ctx, title, body, active) {
   const t = ctx.t, me = ctx.me, path = ctx.url.pathname;
   let nav = '';
@@ -150,14 +153,15 @@ function shell(ctx, title, body, active) {
     nav += '<a href="/jobs" class="' + (active === 'jobs' ? 'on' : '') + '">' + t.jobs + '</a>';
     nav += '<a href="/invoices" class="' + (active === 'invoices' ? 'on' : '') + '">' + t.invoices + '</a>';
     nav += '<a href="/profile" class="' + (active === 'profile' ? 'on' : '') + '">' + (ctx.lang === 'es' ? 'Mi perfil' : 'My profile') + '</a>';
-    if (me.is_admin) { nav += '<a href="/admin" class="' + (active === 'admin' ? 'on' : '') + '">' + t.admin + '</a>'; }
+    if (me.is_admin && ctx.mode !== 'pro') { nav += '<a href="/admin" class="' + (active === 'admin' ? 'on' : '') + '">' + t.admin + '</a>'; }
   }
+  if (me && ctx.mode === 'admin') { nav = '<a href="/admin" class="on">Admin</a>'; }
   nav += '<a href="/lang?to=' + (ctx.lang === 'es' ? 'en' : 'es') + '&back=' + encodeURIComponent(path) + '" lang="' + (ctx.lang === 'es' ? 'en' : 'es') + '">' + t.other + '</a>';
   if (me) { nav += '<form method="post" action="/signout" class="inline"><input type="hidden" name="csrf" value="' + esc(me.csrf) + '"><button>' + t.signout + '</button></form>'; }
   return '<!doctype html><html lang="' + ctx.lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + HEAD_TAGS +
-    '<meta name="robots" content="noindex"><title>' + esc(title) + ' · Downstreet Pro</title>' +
+    '<meta name="robots" content="noindex"><title>' + esc(title) + (ctx.mode === 'admin' ? ' · Downstreet Admin' : ' · Downstreet Pro') + '</title>' +
     '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;600;700&family=Overpass:wght@800&display=swap">' +
-    '<style>' + CSS + PHONE_CSS + '</style></head><body><header><a class="brand" href="/">Downstreet <span class="tag">PRO</span></a><nav>' + nav + '</nav></header>' +
+    '<style>' + CSS + PHONE_CSS + (ctx.mode === 'admin' ? ADMIN_CSS : '') + '</style></head><body><header><a class="brand" href="/">Downstreet <span class="tag">' + (ctx.mode === 'admin' ? 'ADMIN' : 'PRO') + '</span></a><nav>' + nav + '</nav></header>' +
     '<main>' + body + '</main><footer>' + (ctx.env.DEMO_MODE === '1' ? 'Demo mode. ' : '') + (ctx.stripeTest ? 'Stripe test mode. ' : '') + 'Downstreet Pro · Fort Worth</footer>' + SW_REGISTER + '</body></html>';
 }
 
@@ -339,7 +343,7 @@ async function pageJob(ctx, id, msg, err) {
   if (j.amount_cents) { b += '<div class="meta"><span>' + t.collected + ': <b>' + money(j.amount_cents) + '</b> (' + fmtDate(j.collected_on, L) + ')</span>' + (j.inv_id ? '<span>' + t.feeH + ': <b>' + money(j.inv_amount) + '</b></span><a href="/invoices/' + j.inv_id + '">' + invNo(j.inv_id) + '</a>' : '') + '</div>'; }
   b += '</div>';
   if (editable) {
-    const radios = ['Booked', 'Quoted', 'Won', 'Lost', 'Bad lead'].map(s => '<label><input type="radio" name="status" value="' + s + '"' + (j.status === s ? ' checked' : '') + '> ' + esc(t['st_' + s]) + '</label>').join('');
+    const radios = ['Booked', 'Quoted', 'Won', 'Lost', 'Bad lead'].map(s => '<label><input type="radio" name="status" value="' + s + '"' + (j.status === s ? ' checked' : '') + '> ' + esc(t['pk_' + s] || t['st_' + s]) + '</label>').join('');
     const reasons = BAD_REASONS.map(r => '<option value="' + esc(r) + '">' + esc(t[REASON_KEYS[r]]) + '</option>').join('');
     b += '<form method="post" class="card stack" style="max-width:none"><h2>' + t.updH + '</h2><p class="muted">' + t.updP + '</p>' +
       '<input type="hidden" name="csrf" value="' + esc(me.csrf) + '"><div class="radios" role="radiogroup">' + radios + '</div>' +
@@ -391,7 +395,7 @@ async function pageInvoices(ctx) {
   b += await dueNotice(ctx);
   if (!rows.length) { b += '<div class="card"><p>' + t.invNone + '</p></div>'; }
   else {
-    b += '<div class="card scroll"><table><thead><tr><th>' + t.invoice + '</th><th>' + t.job + '</th><th>' + t.status + '</th><th>' + t.due + '</th><th class="r">' + t.amountH + '</th><th></th></tr></thead><tbody>' +
+    b += '<div class="card scroll"><table class="stack-sm"><thead><tr><th>' + t.invoice + '</th><th>' + t.job + '</th><th>' + t.status + '</th><th>' + t.due + '</th><th class="r">' + t.amountH + '</th><th></th></tr></thead><tbody>' +
       rows.map(i => '<tr><td><b>' + invNo(i.id) + '</b></td><td>' + esc((i.lead_id ? i.lead_id + ' · ' : '') + (i.title || '')) + '</td><td>' + invChip(t, i, L) + '</td><td>' + (i.status === 'paid' ? fmtDate(i.paid_at, L) : fmtDate(i.due_on, L)) + '</td><td class="r"><b>' + money(i.amount_cents) + '</b></td><td class="r"><a class="btn ' + (i.status === 'open' ? '' : 'ghost ') + 'sm" href="/invoices/' + i.id + '">' + (i.status === 'open' ? t.payNow : t.view) + '</a></td></tr>').join('') +
       '</tbody></table></div>';
   }
@@ -522,7 +526,7 @@ async function adminMakeLink(ctx, id) {
   await env.DB.prepare('INSERT INTO links (token_hash, contractor_id, expires_at) VALUES (?, ?, ?)').bind(await sha(tok), id, now() + LINK_DAYS * 86400).run();
   await env.DB.prepare('DELETE FROM links WHERE expires_at < ? OR used = 1').bind(now()).run();
   await logEvent(env, {contractor_id: id, actor: ctx.me.email, kind: 'signin_link_made'});
-  return adminContractor(ctx, id, '', '', ctx.url.origin + '/link/' + tok);
+  return adminContractor(ctx, id, '', '', proUrl(ctx.env, ctx.url) + '/link/' + tok);
 }
 
 async function adminJobs(ctx) {
@@ -549,7 +553,7 @@ async function adminJobForm(ctx, id, err) {
     '<label>Homeowner email (lets them chat with the pro)<input name="homeowner_email" type="email" maxlength="200" value="' + esc(j.homeowner_email || '') + '"></label>' +
     '<label>Street address<input name="address" maxlength="160" value="' + esc(j.address || '') + '"></label><label>City<input name="city" maxlength="60" value="' + esc(j.city || '') + '"></label>' +
     '<label>ZIP<input name="zip" maxlength="10" value="' + esc(j.zip || '') + '"></label><label>Sent to pro on<input type="date" name="sent_on" value="' + esc(j.sent_on || '') + '"></label>' +
-    '<label>Status<select name="status">' + STATUSES.map(s => opt(s, s === 'Won' ? 'Selected' : s, j.status)).join('') + '</select></label><label>Next step<input name="next_step" maxlength="120" value="' + esc(j.next_step || '') + '"></label>' +
+    '<label>Status<select name="status">' + STATUSES.map(s => opt(s, s === 'Won' ? 'Selected' : s === 'Lost' ? 'Not selected' : s, j.status)).join('') + '</select></label><label>Next step<input name="next_step" maxlength="120" value="' + esc(j.next_step || '') + '"></label>' +
     '<label>Amount collected (if selected)<input name="amount" inputmode="decimal" value="' + (j.amount_cents ? (j.amount_cents / 100) : '') + '"></label><label>Collected on<input type="date" name="collected_on" value="' + esc(j.collected_on || '') + '"></label>' +
     '<label>Bad lead reason<select name="bad_reason"><option value=""></option>' + BAD_REASONS.map(r => opt(r, r, j.bad_reason)).join('') + '</select></label></div>' +
     '<label>Details for the pro<textarea name="details" maxlength="1000">' + esc(j.details || '') + '</textarea></label>' +
@@ -626,14 +630,15 @@ async function adminInvoiceAction(ctx, id, f) {
 // ---------- sign-in pages ----------
 function signinPage(ctx, err) {
   const t = ctx.t, site = ctx.env.SITE_URL || 'https://downstreetleads.com/pro/';
-  const b = '<div class="card stack" style="max-width:520px;align-self:center;width:100%;gap:16px"><p class="eyebrow">' + t.portal + '</p><h1 style="font-size:40px">' + t.signinH + '</h1><p style="color:var(--body)">' + t.signinP + '</p>' + note(ctx.flash) + note(err, 'err') +
+  const adm = ctx.mode === 'admin';
+  const b = '<div class="card stack" style="max-width:520px;align-self:center;width:100%;gap:16px"><p class="eyebrow">' + (adm ? 'Downstreet admin' : t.portal) + '</p><h1 style="font-size:40px">' + (adm ? 'Staff sign-in' : t.signinH) + '</h1><p style="color:var(--body)">' + (adm ? 'Enter your Downstreet staff email. We\u2019ll email you a 6-digit code, then ask for your passkey or authenticator app.' : t.signinP) + '</p>' + note(ctx.flash) + note(err, 'err') +
     '<form method="post" action="/signin" class="stack"><label>' + t.email + '<input type="email" name="email" required autocomplete="email" maxlength="200"></label><div><button class="btn">' + t.sendCode + '</button></div></form>' +
-    '<p class="muted">' + t.notPro + ' <a href="' + esc(ctx.lang === 'es' ? site.replace(/\/pro\/?$/, '/es/pro/') + 'recibir-clientes/' : site + 'get-leads/') + '">' + t.apply + '</a></p></div>';
+    (adm ? '</div>' : '<p class="muted">' + t.notPro + ' <a href="' + esc(ctx.lang === 'es' ? site.replace(/\/pro\/?$/, '/es/pro/') + 'recibir-clientes/' : site + 'get-leads/') + '">' + t.apply + '</a></p></div>');
   return html(shell(ctx, t.signin, b));
 }
 function codePage(ctx, email, err, demo) {
   const t = ctx.t;
-  const b = '<div class="card stack" style="max-width:520px;align-self:center;width:100%;gap:16px"><p class="eyebrow">' + t.portal + '</p><h1 style="font-size:40px">' + t.codeH + '</h1><p style="color:var(--body)">' + esc(tpl(t.codeP, {email: email})) + '</p>' +
+  const b = '<div class="card stack" style="max-width:520px;align-self:center;width:100%;gap:16px"><p class="eyebrow">' + (ctx.mode === 'admin' ? 'Downstreet admin' : t.portal) + '</p><h1 style="font-size:40px">' + t.codeH + '</h1><p style="color:var(--body)">' + esc(tpl(t.codeP, {email: email})) + '</p>' +
     (demo ? '<p class="note demo">' + tpl(t.demoCode, {code: '<b>' + demo + '</b>'}) + '</p>' : '') + note(err, 'err') +
     '<form method="post" action="/signin/verify" class="stack"><input type="hidden" name="email" value="' + esc(email) + '"><label>' + t.code + '<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus style="font-size:24px;letter-spacing:.3em;max-width:220px"></label><div><button class="btn">' + t.verify + '</button></div></form>' +
     '<form method="post" action="/signin"><input type="hidden" name="email" value="' + esc(email) + '"><button class="btn ghost sm">' + t.newCode + '</button></form></div>';
@@ -646,7 +651,8 @@ async function postSignin(ctx, f) {
   if (!mailReady(env) && !demoOk) { return signinPage(ctx, t.mailOff); }
   const ip = ctx.req.headers.get('CF-Connecting-IP') || '';
   await env.DB.prepare('DELETE FROM codes WHERE created_at < ?').bind(now() - 86400).run();
-  const c = await env.DB.prepare('SELECT * FROM contractors WHERE email = ? AND active = 1').bind(email).first();
+  let c = await env.DB.prepare('SELECT * FROM contractors WHERE email = ? AND active = 1').bind(email).first();
+  if (!allowedHere(env, c)) { c = null; } // staff sign in on the admin site, pros on the pro site
   const code = code6(), salt = rand(8);
   // Every request is counted, even for unknown emails, so the page looks the same either way.
   // Count and store in one statement, so a burst of parallel requests can't slip past the hourly limit.
@@ -695,6 +701,12 @@ async function linkPage(ctx, tok, post) {
   await logEvent(env, {contractor_id: row.contractor_id, kind: 'signed_in', detail: 'sign-in link'});
   return startSession(env, row.contractor_id, '/', ctx.req);
 }
+// Which front door this is. The admin site (ADMIN_SITE=1) lets only admins in and shows only admin pages;
+// the pro site (PRO_ONLY=1) has no admin pages and no admin sign-in. Both use the same database.
+// With neither set, one site does both (used by the local tests).
+function siteMode(env) { return env.ADMIN_SITE === '1' ? 'admin' : env.PRO_ONLY === '1' ? 'pro' : 'both'; }
+function allowedHere(env, c) { const m = siteMode(env); return !!c && !(m === 'admin' && !c.is_admin) && !(m === 'pro' && c.is_admin); }
+function proUrl(env, url) { return String(env.PRO_URL || url.origin).replace(/\/$/, ''); }
 function notFound(ctx) { return html(shell(ctx, '404', '<h1>404</h1><p>' + ctx.t.notFound + '</p><p><a href="/">' + ctx.t.jobs + '</a></p>'), 404); }
 
 // ---------- router ----------
@@ -729,13 +741,18 @@ async function route(req, env) {
   const sr = await syncRoute(req, env, p, M);
   if (sr) { return sr; }
 
-  const me = await loadSession(req, env);
+  let me = await loadSession(req, env);
+  const mode = siteMode(env);
+  if (me && !allowedHere(env, me)) { me = null; }
   let lang = cookie(req, 'ds_l'); if (lang !== 'es' && lang !== 'en') { lang = me && me.lang === 'es' ? 'es' : 'en'; }
   const ctx = {req: req, env: env, url: url, me: me, lang: lang, t: W[lang], stripeTest: /^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY || '')};
   const mk = url.searchParams.get('m');
   const FL = {won: tpl(ctx.t.savedWon, {fee: money(Number(url.searchParams.get('f')) || 0), date: fmtDate(url.searchParams.get('d'), lang)}), ok: ctx.t.saved, bad: ctx.t.savedBad,
     added: 'Contractor added.', saved: 'Saved.', deleted: 'Deleted.', paid: 'Marked paid.', void: 'Invoice canceled.', reopen: 'Invoice reopened.', signedout: '', again: ctx.t.expiredSession, accepted: acceptedFlash(lang)};
   ctx.flash = mk && FL[mk] != null ? FL[mk] : '';
+  ctx.mode = mode;
+  if (mode === 'admin' && ['/', '/signin', '/signin/verify', '/signout', '/lang'].indexOf(p) < 0 && p.indexOf('/admin') !== 0) { return notFound(ctx); }
+  if (mode === 'pro' && p.indexOf('/admin') === 0) { return notFound(ctx); }
 
   let form = null;
   if (M === 'POST') {
@@ -838,4 +855,4 @@ export default {
   }
 };
 
-export {esc, html, shell, redirect, json, note, sha, rand, now, today, clip, normEmail, validEmail, money, fmtDate, opt, hidden, adminNav, logEvent, W, LINK_DAYS, demoAllowed, sendMail, mailReady, invNo, addDays, tpl};
+export {esc, html, shell, redirect, json, note, sha, rand, now, today, clip, normEmail, validEmail, money, fmtDate, opt, hidden, adminNav, logEvent, W, LINK_DAYS, demoAllowed, sendMail, mailReady, invNo, addDays, tpl, proUrl, siteMode};

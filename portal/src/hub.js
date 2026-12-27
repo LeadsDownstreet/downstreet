@@ -1,7 +1,7 @@
 // Downstreet Pro portal, part 2: trades, availability, homeowner quote requests, matching,
 // and the Google Sheets backup sync. Keep this file free of backticks.
 import {safeEqual} from './secure.js';
-import {esc, html, shell, redirect, json, note, sha, rand, now, today, clip, normEmail, validEmail, money, fmtDate, opt, hidden, adminNav, logEvent, W, LINK_DAYS} from './worker.js';
+import {esc, html, shell, redirect, json, note, sha, rand, now, today, clip, normEmail, validEmail, money, fmtDate, opt, hidden, adminNav, logEvent, W, LINK_DAYS, proUrl} from './worker.js';
 import {setHomeowner} from './chat.js';
 
 // The 30 trades on downstreetleads.com, in English and Spanish.
@@ -177,7 +177,7 @@ async function adminPro(ctx, id, msg, err, linkUrl) {
     '<label>Language<select name="lang">' + opt('en', 'English', c.lang) + opt('es', 'Español', c.lang) + '</select></label><label>Account<select name="active">' + opt('1', 'Active, can sign in', c.active) + opt('0', 'Turned off', c.active) + '</select></label></div>' +
     tradesForm('en', tr.map(r => r.trade), spec) + availForm('en', c) + '<div><button class="btn">Save</button></div></form>';
   b += '<div class="card row"><form method="post" action="/admin/contractors/' + c.id + '/link" class="inline">' + hidden(me) + '<button class="btn ghost">Make sign-in link</button></form><a class="btn ghost" href="/admin/jobs?c=' + c.id + '">All their jobs</a><a class="btn ghost" href="/admin/jobs/new?c=' + c.id + '">Add a job for them</a></div>';
-  if (jobs.length) { b += '<div class="card scroll"><h2>Recent jobs</h2><table><tbody>' + jobs.map(j => '<tr><td><b>' + esc(j.lead_id || '#' + j.id) + '</b></td><td>' + esc(j.title) + '</td><td>' + esc(j.status === 'Won' ? 'Selected' : j.status) + '</td><td class="r"><a href="/admin/jobs/' + j.id + '">Edit</a></td></tr>').join('') + '</tbody></table></div>'; }
+  if (jobs.length) { b += '<div class="card scroll"><h2>Recent jobs</h2><table><tbody>' + jobs.map(j => '<tr><td><b>' + esc(j.lead_id || '#' + j.id) + '</b></td><td>' + esc(j.title) + '</td><td>' + esc(j.status === 'Won' ? 'Selected' : j.status === 'Lost' ? 'Not selected' : j.status) + '</td><td class="r"><a href="/admin/jobs/' + j.id + '">Edit</a></td></tr>').join('') + '</tbody></table></div>'; }
   return html(shell(ctx, c.name, b, 'admin'));
 }
 async function adminSavePro(ctx, id, f) {
@@ -202,7 +202,7 @@ async function adminProLink(ctx, id) {
   await env.DB.prepare('INSERT INTO links (token_hash, contractor_id, expires_at) VALUES (?, ?, ?)').bind(await sha(tok), id, now() + LINK_DAYS * 86400).run();
   await env.DB.prepare('DELETE FROM links WHERE expires_at < ? OR used = 1').bind(now()).run();
   await logEvent(env, {contractor_id: id, actor: ctx.me.email, kind: 'signin_link_made'});
-  return adminPro(ctx, id, '', '', ctx.url.origin + '/link/' + tok);
+  return adminPro(ctx, id, '', '', proUrl(ctx.env, ctx.url) + '/link/' + tok);
 }
 
 // ---------- admin: quote requests ----------

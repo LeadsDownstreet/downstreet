@@ -15,7 +15,12 @@ const PW = {
 
 // Extra styles: bigger touch targets on phones, and the install hint only on phones outside the installed app.
 export const PHONE_CSS = '.jobacts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.a2hs{display:none}' +
-  '@media (max-width:640px){.job{padding:18px}.job h2{font-size:22px!important}.jobacts .btn{flex:1 1 140px;min-height:52px;font-size:17px}.a2hs{display:flex}}' +
+  '@media (max-width:640px){header{padding:10px 14px;gap:6px}header nav{width:100%;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -4px}header nav::-webkit-scrollbar{display:none}header nav a,header nav button{min-height:44px;display:inline-flex;align-items:center;white-space:nowrap;flex:none}' +
+  'main{padding:20px 14px 56px;gap:18px}.card{padding:16px;border-radius:16px}h1{font-size:30px}.lede{font-size:16px}.kpis{grid-template-columns:1fr 1fr;gap:10px}.kpi{padding:12px}.kpi b{font-size:24px;word-break:break-word}' +
+  '.btn.sm{min-height:44px;padding:8px 14px;font-size:15px}.due-row .btn,.due-row>div{width:100%}.due-row .btn{min-height:50px;font-size:17px}.big{font-size:36px}' +
+  'main form .btn:not(.sm){width:100%}main input:not([type=radio]):not([type=checkbox]),main select,main textarea{width:100%;font-size:16px}.radios label{flex:1 1 140px;min-height:48px}' +
+  '.stack-sm thead{display:none}.stack-sm,.stack-sm tbody,.stack-sm tr{display:block}.stack-sm tr{border-top:1px solid var(--line);padding:10px 0}.stack-sm td{display:inline-block;border:0;padding:2px 10px 2px 0}.stack-sm td.r{text-align:left}' +
+  '.job{padding:18px}.job h2{font-size:22px!important}.jobacts .btn{flex:1 1 140px;min-height:52px;font-size:17px}.a2hs{display:flex}}' +
   '@media (display-mode:standalone){.a2hs{display:none!important}}';
 
 export const HEAD_TAGS = '<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="' + BLUE + '">' +

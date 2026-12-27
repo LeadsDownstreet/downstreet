@@ -13,6 +13,8 @@ class St { constructor(sql, args) { this.sql = sql; this.args = args || []; }
   async raw() { return db.prepare(this.sql).all(...norm(this.args)).map(r => Object.values(r)); } }
 const DB = {prepare: s => new St(s), batch: async l => { db.exec('BEGIN'); try { const o = []; for (const s of l) { o.push(await s.run()); } db.exec('COMMIT'); return o; } catch (e) { db.exec('ROLLBACK'); throw e; } }, exec: async s => db.exec(s)};
 const env = {DB, DEMO_MODE: '1', SITE_URL: 'https://downstreetleads.com/pro/'};
+if (process.env.ADMIN_SITE) { env.ADMIN_SITE = '1'; env.PRO_URL = 'https://pro.example'; }
+if (process.env.PRO_ONLY) { env.PRO_ONLY = '1'; }
 if (withKeys === '1') { env.DATA_KEY = 'ab'.repeat(32); env.HASH_KEY = 'test-hash-key-0123456789'; }
 if (withKeys === 'stripe') { env.STRIPE_WEBHOOK_SECRET = 'whsec_test'; }
 const worker = (await import(srcDir + '/index.js')).default;
