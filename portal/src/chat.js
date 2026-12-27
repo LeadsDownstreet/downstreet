@@ -6,6 +6,7 @@
 import {esc, html, shell, redirect, json, note, hidden, rand, sha, now, clip, normEmail, validEmail, logEvent, sendMail, mailReady, adminNav, demoAllowed} from './worker.js';
 import {keyedHash, hashMatches, safeEqual} from './secure.js';
 import {needFreshMfa} from './admin2fa.js';
+import {rateBox, saveRating, rateRedirect} from './ratings.js';
 
 const HOME_DAYS = 30, CODE_MIN = 10, MAX_LEN = 2000, PER_HOUR = 30;
 
@@ -194,18 +195,20 @@ export async function homeRoute(ctx, p, M, form) {
       '<article class="card job"><h2 style="font-size:20px">' + esc(j.title) + '</h2><div class="meta"><span><b>' + esc(j.cname) + '</b>' + (j.cbusiness ? ' · ' + esc(j.cbusiness) + '</span>' : '</span>') + '</div><div class="jobacts"><a class="btn" href="/h/chat/' + j.id + '">' + w.open + '</a></div></article>').join('') + '</div>' : '<div class="card"><p>' + w.noJobs + '</p></div>');
     return homeShell(ctx, w.homeH, b, hs);
   }
-  const m = p.match(/^\/h\/chat\/(\d+)(\/poll)?$/);
+  const m = p.match(/^\/h\/chat\/(\d+)(\/poll|\/rate)?$/);
   if (m) {
     const job = await homeJob(env, hs, Number(m[1]));
     if (!job) { return redirect('/h'); }
     const base = '/h/chat/' + job.id;
+    if (m[2] === '/rate') { if (M === 'POST') { await saveRating(env, job, form); } return rateRedirect(job); }
     if (m[2] && M === 'GET') { return pollJson(await messagesFor(env, job.id, Number(ctx.url.searchParams.get('after')) || 0), ctx.lang); }
     if (M === 'POST' && !m[2]) {
       if (!canPost(job)) { return redirect(base); }
       const e = await postMessage(env, job.id, 'homeowner', form.get('body'));
       return e === 'slow' ? homeShell(ctx, w.messages, chatPage(ctx, {job: job, as: 'homeowner', other: first(job.cname), msgs: await messagesFor(env, job.id), base: base, back: '/h', csrf: hs.csrf, canPost: true, err: w.slow}), hs) : redirect(base + '#msgbox');
     }
-    return homeShell(ctx, w.messages, chatPage(ctx, {job: job, as: 'homeowner', other: first(job.cname), msgs: await messagesFor(env, job.id), base: base, back: '/h', csrf: hs.csrf, canPost: canPost(job), closedNote: w.closed, poll: true}), hs);
+    const extra = await rateBox(ctx, job, hs.csrf, ctx.url.searchParams.get('rated') === '1');
+    return homeShell(ctx, w.messages, chatPage(ctx, {job: job, as: 'homeowner', other: first(job.cname), msgs: await messagesFor(env, job.id), base: base, back: '/h', csrf: hs.csrf, canPost: canPost(job), closedNote: w.closed, poll: true, extra: extra}), hs);
   }
   return redirect('/h');
 }

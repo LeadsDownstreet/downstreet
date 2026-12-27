@@ -3,6 +3,7 @@
 import {safeEqual} from './secure.js';
 import {esc, html, shell, redirect, json, note, sha, rand, now, today, clip, normEmail, validEmail, money, fmtDate, opt, hidden, adminNav, logEvent, W, LINK_DAYS, proUrl} from './worker.js';
 import {setHomeowner} from './chat.js';
+import {rankPros, rankAll, ratingChip, nearChip, jobHistory} from './ratings.js';
 
 // The 30 trades on downstreetleads.com, in English and Spanish.
 export const TRADES = [
@@ -70,6 +71,12 @@ function tradesForm(lang, chosen, spec) {
     '<div class="radios">' + EN.map(x => '<label><input type="checkbox" name="trades" value="' + esc(x) + '"' + (has[x] ? ' checked' : '') + '> ' + esc(tradeName(x, lang)) + '</label>').join('') + '</div>' +
     '<label>' + t.spec + '<select name="specialized">' + opt('', t.specNone, spec || '') + EN.map(x => opt(x, tradeName(x, lang), spec || '')).join('') + '</select></label></fieldset>';
 }
+function placeForm(lang, c) {
+  const es = lang === 'es';
+  return '<fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:10px"><legend style="font-weight:700;margin-bottom:6px">' + (es ? 'Dónde está su base' : 'Where you’re based') + '</legend><p class="muted">' + (es ? 'Downstreet le manda primero los trabajos cerca de usted.' : 'Downstreet sends you nearby jobs first.') + '</p>' +
+    '<div class="grid2"><label>' + (es ? 'Ciudad' : 'City') + '<input name="city" maxlength="60" autocomplete="address-level2" value="' + esc(c.city || '') + '"></label><label>' + (es ? 'Código postal' : 'ZIP code') + '<input name="zip" maxlength="10" inputmode="numeric" autocomplete="postal-code" value="' + esc(c.zip || '') + '"></label></div></fieldset>';
+}
+function readPlace(f) { return {city: clip(f.get('city'), 60) || null, zip: (String(f.get('zip') || '').match(/\d{5}/) || [null])[0]}; }
 function availForm(lang, c) {
   const t = HW[lang] || HW.en;
   return '<fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:10px"><legend style="font-weight:700;margin-bottom:6px">' + t.avail + '</legend>' +
@@ -82,19 +89,20 @@ async function pageProfile(ctx, msg, err, keep) {
   const me = ctx.me, L = ctx.lang, t = HW[L];
   const tr = keep ? keep.list.map(x => ({trade: x, specialized: x === keep.spec ? 1 : 0})) : await tradesOf(ctx.env, me.id);
   const spec = (tr.filter(r => r.specialized)[0] || {}).trade || '';
-  const c = keep ? {available: keep.available, available_note: keep.note} : me;
+  const c = keep ? {available: keep.available, available_note: keep.note, city: keep.city, zip: keep.zip} : me;
   let b = '<div style="display:flex;flex-direction:column;gap:12px"><p class="eyebrow">' + W[L].portal + '</p><h1>' + t.profile + '</h1><p class="lede">' + t.profileP + '</p></div>' + note(msg) + note(err, 'err');
-  b += '<form method="post" class="card stack" style="max-width:none">' + hidden(me) + tradesForm(L, tr.map(r => r.trade), spec) + availForm(L, c) + '<div><button class="btn">' + t.save + '</button></div></form>';
+  b += '<form method="post" class="card stack" style="max-width:none">' + hidden(me) + tradesForm(L, tr.map(r => r.trade), spec) + placeForm(L, c) + availForm(L, c) + '<div><button class="btn">' + t.save + '</button></div></form>';
+  b += await jobHistory(ctx.env, me.id, L, false);
   return html(shell(ctx, t.profile, b, 'profile'));
 }
 async function postProfile(ctx, f) {
   const me = ctx.me, env = ctx.env, t = HW[ctx.lang], tr = readTrades(f);
   const available = f.get('available') === '0' ? 0 : 1, note2 = clip(f.get('available_note'), 120) || null;
-  const keep = {list: tr.list, spec: tr.spec, available: available, note: note2};
+  const pl = readPlace(f), keep = {list: tr.list, spec: tr.spec, available: available, note: note2, city: pl.city, zip: pl.zip};
   if (!tr.list.length) { return pageProfile(ctx, '', t.pickTrade, keep); }
   if (tr.spec && tr.list.indexOf(tr.spec) < 0) { return pageProfile(ctx, '', t.specMust, keep); }
   await saveTrades(env, me.id, tr.list, tr.spec);
-  await env.DB.prepare('UPDATE contractors SET available = ?, available_note = ? WHERE id = ?').bind(available, note2, me.id).run();
+  await env.DB.prepare('UPDATE contractors SET available = ?, available_note = ?, city = ?, zip = ? WHERE id = ?').bind(available, note2, pl.city, pl.zip, me.id).run();
   await logEvent(env, {contractor_id: me.id, actor: me.email, kind: 'profile_saved', detail: tr.list.length + ' trades' + (tr.spec ? ', specialized: ' + tr.spec : '') + (available ? '' : ', not available')});
   return redirect('/profile?m=psaved');
 }
@@ -138,12 +146,12 @@ async function adminPros(ctx, msg, err) {
   }).join('') || '<div class="card"><p>No one matches that search.</p></div>') + '</div>';
   b += '<details class="card"><summary style="font-weight:700;cursor:pointer">Add a contractor</summary><form method="post" class="stack" style="max-width:none;margin-top:14px"><p class="muted">They sign in with this email. Nothing is sent to them until you make a sign-in link or they ask for a code.</p>' + hidden(me) +
     '<div class="grid2"><label>Name<input name="name" required maxlength="100"></label><label>Business<input name="business" maxlength="120"></label><label>Email<input name="email" type="email" required maxlength="200"></label><label>Phone<input name="phone" maxlength="40"></label>' +
-    '<label>Language<select name="lang">' + opt('en', 'English', 'en') + opt('es', 'Español', '') + '</select></label></div>' + tradesForm('en', [], '') + availForm('en', {available: 1}) + '<div><button class="btn">Add contractor</button></div></form></details>';
+    '<label>Language<select name="lang">' + opt('en', 'English', 'en') + opt('es', 'Español', '') + '</select></label></div>' + tradesForm('en', [], '') + placeForm('en', {}) + availForm('en', {available: 1}) + '<div><button class="btn">Add contractor</button></div></form></details>';
   return html(shell(ctx, 'Contractors', b, 'admin'));
 }
 function proFields(f) {
   return {name: clip(f.get('name'), 100), business: clip(f.get('business'), 120), email: normEmail(f.get('email')), phone: clip(f.get('phone'), 40), lang: f.get('lang') === 'es' ? 'es' : 'en',
-    available: f.get('available') === '0' ? 0 : 1, available_note: clip(f.get('available_note'), 120) || null};
+    available: f.get('available') === '0' ? 0 : 1, available_note: clip(f.get('available_note'), 120) || null, city: readPlace(f).city, zip: readPlace(f).zip};
 }
 async function adminAddPro(ctx, f) {
   const env = ctx.env, c = proFields(f), tr = readTrades(f);
@@ -151,8 +159,8 @@ async function adminAddPro(ctx, f) {
   if (tr.spec && tr.list.indexOf(tr.spec) < 0) { return adminPros(ctx, '', 'The Specialized trade has to be one of the ticked trades.'); }
   let id;
   try {
-    const r = await env.DB.prepare('INSERT INTO contractors (email, name, business, phone, trade, lang, available, available_note) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(c.email, c.name, c.business, c.phone, tr.spec || tr.list[0] || '', c.lang, c.available, c.available_note).run();
+    const r = await env.DB.prepare('INSERT INTO contractors (email, name, business, phone, trade, lang, available, available_note, city, zip) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(c.email, c.name, c.business, c.phone, tr.spec || tr.list[0] || '', c.lang, c.available, c.available_note, c.city, c.zip).run();
     id = r.meta.last_row_id;
   } catch (e) { return adminPros(ctx, '', 'That email is already on file.'); }
   await saveTrades(env, id, tr.list, tr.spec);
@@ -164,7 +172,6 @@ async function adminPro(ctx, id, msg, err, linkUrl) {
   const c = await env.DB.prepare('SELECT * FROM contractors WHERE id = ?').bind(id).first();
   if (!c) { return null; }
   const tr = await tradesOf(env, id), spec = (tr.filter(r => r.specialized)[0] || {}).trade || '';
-  const jobs = (await env.DB.prepare("SELECT id, lead_id, title, status FROM jobs WHERE contractor_id = ? ORDER BY CASE status WHEN 'New' THEN 0 WHEN 'Booked' THEN 1 WHEN 'Quoted' THEN 2 ELSE 3 END, id DESC LIMIT 12").bind(id).all()).results;
   let b = '<p><a href="/admin/contractors">← Contractors</a></p><div class="row"><h1>' + esc(c.name) + '</h1>' + availChip(c) + '</div>' + note(msg) + note(err, 'err');
   if (c.agreement_ended_at) { b += '<div class="card row" style="justify-content:space-between;border:2px solid #C2410C"><span><b>Agreement ended ' + esc(c.agreement_ended_at) + '.</b> An invoice wasn\u2019t paid by its extended due date, so they get no new jobs.</span><form method="post" action="/admin/contractors/' + c.id + '/restore">' + hidden(me) + '<button class="btn ghost sm">Restore agreement</button></form></div>'; }
   if (linkUrl) {
@@ -175,9 +182,9 @@ async function adminPro(ctx, id, msg, err, linkUrl) {
   b += '<form method="post" class="card stack" style="max-width:none"><h2>Details</h2>' + hidden(me) +
     '<div class="grid2"><label>Name<input name="name" required maxlength="100" value="' + esc(c.name) + '"></label><label>Business<input name="business" maxlength="120" value="' + esc(c.business || '') + '"></label><label>Email<input name="email" type="email" required value="' + esc(c.email) + '"></label><label>Phone<input name="phone" value="' + esc(c.phone || '') + '"></label>' +
     '<label>Language<select name="lang">' + opt('en', 'English', c.lang) + opt('es', 'Español', c.lang) + '</select></label><label>Account<select name="active">' + opt('1', 'Active, can sign in', c.active) + opt('0', 'Turned off', c.active) + '</select></label></div>' +
-    tradesForm('en', tr.map(r => r.trade), spec) + availForm('en', c) + '<div><button class="btn">Save</button></div></form>';
+    tradesForm('en', tr.map(r => r.trade), spec) + placeForm('en', c) + availForm('en', c) + '<div><button class="btn">Save</button></div></form>';
   b += '<div class="card row"><form method="post" action="/admin/contractors/' + c.id + '/link" class="inline">' + hidden(me) + '<button class="btn ghost">Make sign-in link</button></form><a class="btn ghost" href="/admin/jobs?c=' + c.id + '">All their jobs</a><a class="btn ghost" href="/admin/jobs/new?c=' + c.id + '">Add a job for them</a></div>';
-  if (jobs.length) { b += '<div class="card scroll"><h2>Recent jobs</h2><table><tbody>' + jobs.map(j => '<tr><td><b>' + esc(j.lead_id || '#' + j.id) + '</b></td><td>' + esc(j.title) + '</td><td>' + esc(j.status === 'Won' ? 'Selected' : j.status === 'Lost' ? 'Not selected' : j.status) + '</td><td class="r"><a href="/admin/jobs/' + j.id + '">Edit</a></td></tr>').join('') + '</tbody></table></div>'; }
+  b += await jobHistory(env, id, 'en', true);
   return html(shell(ctx, c.name, b, 'admin'));
 }
 async function adminSavePro(ctx, id, f) {
@@ -186,8 +193,8 @@ async function adminSavePro(ctx, id, f) {
   if (Number(id) === ctx.me.id && !active) { return adminPro(ctx, id, '', 'You can’t turn off your own account.'); }
   if (tr.spec && tr.list.indexOf(tr.spec) < 0) { return adminPro(ctx, id, '', 'The Specialized trade has to be one of the ticked trades.'); }
   try {
-    await env.DB.prepare('UPDATE contractors SET name = ?, business = ?, email = ?, phone = ?, trade = ?, lang = ?, active = ?, available = ?, available_note = ? WHERE id = ?')
-      .bind(c.name, c.business, c.email, c.phone, tr.spec || tr.list[0] || '', c.lang, active, c.available, c.available_note, id).run();
+    await env.DB.prepare('UPDATE contractors SET name = ?, business = ?, email = ?, phone = ?, trade = ?, lang = ?, active = ?, available = ?, available_note = ?, city = ?, zip = ? WHERE id = ?')
+      .bind(c.name, c.business, c.email, c.phone, tr.spec || tr.list[0] || '', c.lang, active, c.available, c.available_note, c.city, c.zip, id).run();
   } catch (e) { return adminPro(ctx, id, '', 'That email belongs to another account.'); }
   await saveTrades(env, id, tr.list, tr.spec);
   if (!active) { await env.DB.prepare('DELETE FROM sessions WHERE contractor_id = ?').bind(id).run(); }
@@ -251,10 +258,6 @@ async function adminAddQuote(ctx, f) {
   await logEvent(ctx.env, {actor: ctx.me.email, kind: 'quote_added', detail: (v.lead_id || 'Q-' + id) + ' ' + v.trade});
   return redirect('/admin/quotes/' + id + '?m=qadded');
 }
-async function candidates(env, trade) {
-  const rows = (await env.DB.prepare("SELECT c.*, t.specialized, (SELECT COUNT(*) FROM jobs WHERE contractor_id = c.id AND status IN ('New','Booked','Quoted')) open_jobs FROM contractors c JOIN contractor_trades t ON t.contractor_id = c.id AND t.trade = ? WHERE c.active = 1 AND c.is_admin = 0 AND c.agreement_ended_at IS NULL ORDER BY c.available DESC, t.specialized DESC, open_jobs ASC, c.name").bind(trade || '').all()).results;
-  return rows;
-}
 async function adminQuote(ctx, id, msg, err) {
   const env = ctx.env, me = ctx.me;
   const q = await env.DB.prepare('SELECT q.*, c.name cname, c.email cemail FROM quotes q LEFT JOIN contractors c ON c.id = q.contractor_id WHERE q.id = ?').bind(id).first();
@@ -268,11 +271,13 @@ async function adminQuote(ctx, id, msg, err) {
       '<form method="post" action="/admin/quotes/' + q.id + '/unmatch" class="inline" onsubmit="return confirm(\'Take this request back from the pro? Their job is removed if they haven’t started it.\')">' + hidden(me) + '<button class="btn ghost sm">Take it back</button></form></div>';
   }
   if (q.status === 'New') {
-    const cands = await candidates(env, q.trade);
-    b += '<div class="card scroll"><h2>Match a pro</h2><p class="muted">Pros who take ' + esc(q.trade || 'this trade') + ', available and specialized first. Sending it gives the pro this homeowner’s contact details in their portal. Call or text the pro too, since the portal doesn’t notify them yet.</p><table><tbody>' + (cands.map(c =>
-      '<tr><td><b>' + esc(c.name) + '</b><br><span class="muted">' + esc([c.business, c.phone].filter(Boolean).join(' · ')) + '</span></td><td>' + (c.specialized ? '<span class="chip New">★ Specialized</span>' : '') + '</td><td>' + availChip(c) + '</td><td class="r">' + c.open_jobs + ' open</td>' +
+    const all = await rankPros(env, q), shown = Math.max(5, Math.min(500, Number(ctx.url.searchParams.get('n')) || 5)), cands = all.slice(0, shown);
+    b += '<div class="card scroll" id="pros"><h2>Match a pro</h2><p class="muted">Pros who take ' + esc(q.trade || 'this trade') + ': available first, then same ZIP, same city and best rated. Sending it gives the pro this homeowner’s contact details in their portal. Call or text the pro too, since the portal doesn’t notify them yet.</p><table><tbody>' + (cands.map(c =>
+      '<tr><td><b>' + esc(c.name) + '</b><br><span class="muted">' + esc([c.business, c.phone].filter(Boolean).join(' · ')) + '</span></td><td>' + nearChip(c) + ' ' + ratingChip(c.stats) + (c.specialized ? ' <span class="chip New">★ Specialized</span>' : '') + '</td><td>' + availChip(c) + '</td><td class="r">' + c.open_jobs + ' open</td>' +
       '<td class="r"><form method="post" action="/admin/quotes/' + q.id + '/match" class="inline">' + hidden(me) + '<input type="hidden" name="contractor_id" value="' + c.id + '"><button class="btn sm' + (c.available ? '' : ' ghost') + '">Send to ' + esc(c.name.split(' ')[0]) + '</button></form></td></tr>').join('') ||
       '<tr><td>No active pro has ' + esc(q.trade || 'this trade') + ' on their profile yet.</td></tr>') + '</tbody></table>';
+    if (all.length > shown) { b += '<p><a class="btn ghost sm" href="/admin/quotes/' + q.id + '?n=' + (shown + 5) + '#pros">Show 5 more</a> <span class="muted">' + (all.length - shown) + ' more with ' + esc(q.trade || 'this trade') + '</span></p>'; }
+    else if (all.length > 5) { b += '<p class="muted">That’s everyone with ' + esc(q.trade || 'this trade') + '.</p>'; }
     const others = (await env.DB.prepare('SELECT id, name, business, available FROM contractors WHERE active = 1 AND is_admin = 0 ORDER BY available DESC, name').all()).results;
     if (others.length) {
       b += '<form method="post" action="/admin/quotes/' + q.id + '/match" class="row" style="margin-top:12px">' + hidden(me) + '<label>Or send to anyone<select name="contractor_id">' + others.map(c => opt(c.id, c.name + (c.business ? ' · ' + c.business : '') + (c.available ? '' : ' (not available)'), '')).join('') + '</select></label><button class="btn ghost sm" style="align-self:flex-end">Send</button></form>';
@@ -293,7 +298,7 @@ async function adminSaveQuote(ctx, id, f) {
   await logEvent(env, {actor: ctx.me.email, kind: 'quote_saved', detail: (v.lead_id || 'Q-' + id) + ' ' + status});
   return redirect('/admin/quotes/' + id + '?m=saved');
 }
-// The admin home page's "Give out jobs" panel: each waiting quote request with its best three pros, one tap to send.
+// The admin home page's "Give out jobs" panel: each waiting quote request with its best five pros, one tap to send, and 5 more on request.
 const GIVE_CSS = '<style>.give{display:grid;gap:12px}.give-q{display:grid;gap:10px}.give-q .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}.give-q h3{margin:0;font-size:19px}' +
   '.give-q .det{margin:0;color:var(--body);font-size:15px}.give-pros{display:grid;gap:8px}.give-pro{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px}' +
   '.give-pro .who{flex:1 1 180px;min-width:0}.give-pro .who b{display:block}.give-pro .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.give-pro .tags .chip{min-height:22px;font-size:12px;padding:1px 8px}.give-pro form{flex:none}' +
@@ -306,15 +311,16 @@ export async function giveJobsPanel(ctx) {
   const given = (await env.DB.prepare("SELECT q.id, q.lead_id, q.trade, c.name cname, j.status jstatus FROM quotes q JOIN contractors c ON c.id = q.contractor_id LEFT JOIN jobs j ON j.id = q.job_id WHERE q.status = 'Matched' AND date(q.updated_at, '-6 hours') = ? ORDER BY q.updated_at DESC LIMIT 5").bind(today()).all()).results;
   let b = GIVE_CSS + '<section class="give" id="give"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Give out jobs' + (total ? ' (' + total + ' waiting)' : '') + '</h2><a class="btn ghost sm" href="/admin/quotes">All quote requests</a></div>';
   if (!waiting.length) { b += '<div class="card"><p style="margin:0">No quote requests waiting. New ones show up here.</p></div>'; }
+  const ranked = await rankAll(env, waiting);
   for (const q of waiting) {
-    const cands = (await candidates(env, q.trade)).slice(0, 3);
-    b += '<div class="card give-q"><div class="top"><h3>' + esc(q.trade || 'Quote request') + (q.city || q.zip ? ' · ' + esc([q.city, q.zip].filter(Boolean).join(' ')) : '') + '</h3><span class="muted">' + esc(qLabel(q)) + (q.received_on ? ' · ' + fmtDate(q.received_on, 'en') : '') + '</span></div>' +
+    const all = ranked[q.id] || [], shown = Math.max(5, Math.min(500, Number(ctx.url.searchParams.get('p' + q.id)) || 5)), cands = all.slice(0, shown);
+    b += '<div class="card give-q" id="q' + q.id + '"><div class="top"><h3>' + esc(q.trade || 'Quote request') + (q.city || q.zip ? ' · ' + esc([q.city, q.zip].filter(Boolean).join(' ')) : '') + '</h3><span class="muted">' + esc(qLabel(q)) + (q.received_on ? ' · ' + fmtDate(q.received_on, 'en') : '') + '</span></div>' +
       (q.details ? '<p class="det">' + esc(clip(q.details, 140)) + '</p>' : '') + '<div class="give-pros">';
-    b += cands.map(c => '<div class="give-pro"><div class="who"><b>' + esc(c.name) + '</b><div class="tags">' + (c.specialized ? '<span class="chip New">★ Specialized</span>' : '') +
+    b += cands.map(c => '<div class="give-pro"><div class="who"><b>' + esc(c.name) + '</b><div class="tags">' + nearChip(c) + ratingChip(c.stats) + (c.specialized ? '<span class="chip New">★ Specialized</span>' : '') +
       (c.available ? '<span class="chip Won">Available</span>' : '<span class="chip void">Not available</span>') + '<span class="chip">' + c.open_jobs + ' open job' + (c.open_jobs === 1 ? '' : 's') + '</span></div></div>' +
       '<form method="post" action="/admin/quotes/' + q.id + '/match">' + hidden(me) + '<input type="hidden" name="contractor_id" value="' + c.id + '"><input type="hidden" name="back" value="home"><button class="btn sm' + (c.available ? '' : ' ghost') + '" aria-label="Give ' + esc(qLabel(q)) + ' to ' + esc(c.name) + '">Give to ' + esc(c.name.split(' ')[0]) + '</button></form></div>').join('') ||
       '<p class="muted" style="margin:0">No active pro has ' + esc(q.trade || 'this trade') + ' on their profile yet.</p>';
-    b += '</div><div><a href="/admin/quotes/' + q.id + '">See all pros and details</a></div></div>';
+    b += '</div><div class="row">' + (all.length > shown ? '<a class="btn ghost sm" href="/admin?p' + q.id + '=' + (shown + 5) + '#q' + q.id + '">Show 5 more</a>' : (all.length > 5 ? '<span class="muted">That’s everyone with ' + esc(q.trade || 'this trade') + '.</span>' : '')) + '<a href="/admin/quotes/' + q.id + '">Details and anyone else</a></div></div>';
   }
   if (total > waiting.length) { b += '<p><a href="/admin/quotes">See the other ' + (total - waiting.length) + '</a></p>'; }
   if (given.length) {

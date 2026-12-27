@@ -13,6 +13,7 @@ import {mfaRoute} from './admin2fa.js';
 import {secureDB, keyedHash, hashMatches, safeEqual, encryptExisting, plainCount} from './secure.js';
 import {dueNotice, dueWhen, invChip, duesRoute, newDueDate} from './dues.js';
 import {extRoute, extensionBox, adminAlerts} from './extensions.js';
+import {ratingLine} from './ratings.js';
 import {todoRoute, todoState, todoOverlay, todoButton, showTodo} from './todo.js';
 import {feeCalc} from './calc.js';
 import {homeRoute, chatRoute, msgCounts, chatLink, setHomeowner} from './chat.js';
@@ -551,7 +552,7 @@ async function adminJobForm(ctx, id, err) {
   if (!j) { return notFound(ctx); }
   const pros = (await env.DB.prepare('SELECT id, name, business FROM contractors WHERE active = 1 OR id = ? ORDER BY name').bind(j.contractor_id || 0).all()).results;
   const inv = id ? await env.DB.prepare('SELECT * FROM invoices WHERE job_id = ?').bind(id).first() : null;
-  let b = '<p><a href="/admin/jobs">← Jobs</a></p><h1>' + (id ? esc(j.lead_id || 'Job #' + j.id) : 'Add a job') + '</h1>' + note(ctx.flash) + note(err, 'err');
+  let b = '<p><a href="/admin/jobs">← Jobs</a></p><h1>' + (id ? esc(j.lead_id || 'Job #' + j.id) : 'Add a job') + '</h1>' + note(ctx.flash) + note(err, 'err') + (id ? await ratingLine(env, id) : '');
   b += '<form method="post" action="/admin/jobs' + (id ? '/' + id : '') + '" class="card stack" style="max-width:none">' + hidden(me) +
     '<div class="grid2"><label>Contractor<select name="contractor_id" required><option value=""></option>' + pros.map(p => opt(p.id, p.name + (p.business ? ' · ' + p.business : ''), j.contractor_id)).join('') + '</select></label>' +
     '<label>Lead ID (from the sheet)<input name="lead_id" maxlength="20" placeholder="DS-1001" value="' + esc(j.lead_id || '') + '"></label>' +
@@ -605,7 +606,7 @@ async function adminDeleteJob(ctx, id) {
   const env = ctx.env;
   const inv = await env.DB.prepare('SELECT * FROM invoices WHERE job_id = ?').bind(id).first();
   if (inv && inv.status === 'paid') { return adminJobForm(ctx, id, 'Paid jobs can’t be deleted.'); }
-  await env.DB.batch([env.DB.prepare('DELETE FROM invoices WHERE job_id = ?').bind(id), env.DB.prepare('DELETE FROM jobs WHERE id = ?').bind(id)]);
+  await env.DB.batch([env.DB.prepare('DELETE FROM invoices WHERE job_id = ?').bind(id), env.DB.prepare('DELETE FROM ratings WHERE job_id = ?').bind(id), env.DB.prepare('DELETE FROM jobs WHERE id = ?').bind(id)]);
   await logEvent(env, {job_id: id, actor: ctx.me.email, kind: 'job_deleted'});
   return redirect('/admin/jobs?m=deleted');
 }

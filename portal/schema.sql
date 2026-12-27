@@ -13,6 +13,8 @@ CREATE TABLE IF NOT EXISTS contractors (
   available_note TEXT,
   agreement_ended_at TEXT,
   agreement_end_invoice INTEGER,
+  city TEXT,
+  zip TEXT,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS jobs (
@@ -164,3 +166,9 @@ CREATE TABLE IF NOT EXISTS extensions (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS admin_todos (id INTEGER PRIMARY KEY, text TEXT NOT NULL, created_by TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, done_at TEXT, canceled_at TEXT);
+CREATE TABLE IF NOT EXISTS ratings (job_id INTEGER PRIMARY KEY REFERENCES jobs(id), contractor_id INTEGER NOT NULL REFERENCES contractors(id), stars INTEGER NOT NULL CHECK (stars BETWEEN 1 AND 5), comment TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT);
+CREATE INDEX IF NOT EXISTS ratings_by_contractor ON ratings(contractor_id);
+CREATE INDEX IF NOT EXISTS events_by_kind_at ON events(kind, at);
+CREATE INDEX IF NOT EXISTS invoices_by_status_due ON invoices(status, due_on);
+CREATE INDEX IF NOT EXISTS extensions_by_status ON extensions(status);
+CREATE INDEX IF NOT EXISTS jobs_by_contractor_status ON jobs(contractor_id, status);
