@@ -372,7 +372,62 @@
 
     if (startPage) { history.replaceState({ page: startPage }, '', location.href); }
     render();
+    langBubble(site, comp, base);
     return comp;
+  }
+
+  // "¿Hablas español?" bubble: a small speech bubble in the bottom-right corner that offers the other
+  // language. It shows only on a new visit (first time here, or back after 30 days or more), stays for
+  // the rest of that visit until it's closed, and is gone for good once closed or used, until the
+  // next visit after 30 days away. Everything is kept on this device only.
+  function langBubble(site, comp, base) {
+    try {
+      if (!site.alt || !window.localStorage || !window.sessionStorage) { return; }
+      var GAP = 30 * 24 * 60 * 60 * 1000, now = Date.now();
+      var ls = window.localStorage, ss = window.sessionStorage;
+      var last = parseInt(ls.getItem('ds-last-visit') || '0', 10);
+      if (!ss.getItem('ds-visit')) {
+        ss.setItem('ds-visit', '1');
+        if (!last || now - last >= GAP) { ss.setItem('ds-lang-bubble', '1'); }
+      }
+      ls.setItem('ds-last-visit', String(now));
+      if (ss.getItem('ds-lang-bubble') !== '1') { return; }
+      var es = (document.documentElement.lang || '').toLowerCase().indexOf('es') === 0;
+      var pro = /\/pro\/$/.test(base);
+      var T = es ? { q: 'Do you speak English?', p: 'This site is also in English.', b: 'View in English', x: 'Close', l: 'en' }
+                 : { q: '¿Hablas español?', p: 'Este sitio también está en español.', b: 'Ver en español', x: 'Cerrar', l: 'es' };
+      var css = '.ds-lb{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:70;max-width:min(300px,calc(100vw - 32px));' +
+        'background:var(--surface,#fff);color:var(--text,#1E2226);border:1px solid var(--line,#E4E2DC);border-radius:16px 16px 4px 16px;padding:14px 44px 14px 16px;' +
+        'box-shadow:0 14px 34px -12px rgba(0,0,0,.35);font:inherit;font-size:15px;line-height:1.4;opacity:0;transform:translateY(10px);transition:opacity .3s ease,transform .3s ease}' +
+        '.ds-lb.on{opacity:1;transform:none}.ds-lb::after{content:"";position:absolute;right:18px;bottom:-9px;width:16px;height:16px;background:inherit;border-right:1px solid var(--line,#E4E2DC);border-bottom:1px solid var(--line,#E4E2DC);transform:rotate(45deg) skew(10deg,10deg);border-bottom-right-radius:3px}' +
+        '.ds-lb strong{display:block;font-family:Epilogue,sans-serif;font-weight:800;font-size:17px;margin-bottom:2px}' +
+        '.ds-lb p{margin:0 0 10px;color:var(--body,#45484C)}' +
+        '.ds-lb a{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none;background:' + (pro ? '#3B8CFF' : '#F5C400') + ';color:#1E2226}' +
+        '.ds-lb button{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:var(--muted,#5E5A4E);cursor:pointer;display:flex;align-items:center;justify-content:center}' +
+        '.ds-lb button:hover{color:var(--text,#1E2226)}.ds-lb a:focus-visible,.ds-lb button:focus-visible{outline:3px solid currentColor;outline-offset:2px}' +
+        '@media (max-width:719px){.ds-lb{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}' +
+        '@media (prefers-reduced-motion:reduce){.ds-lb{transition:none}}' +
+        'html:has(.hx.hx-max) .ds-lb{display:none}';
+      var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+      var box = document.createElement('div');
+      box.className = 'ds-lb'; box.setAttribute('role', 'complementary'); box.setAttribute('aria-label', T.q); box.lang = T.l;
+      var strong = document.createElement('strong'); strong.textContent = T.q;
+      var para = document.createElement('p'); para.textContent = T.p;
+      var link = document.createElement('a'); link.textContent = T.b; link.hreflang = T.l; link.lang = T.l;
+      var close = document.createElement('button'); close.type = 'button'; close.setAttribute('aria-label', T.x);
+      close.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      box.appendChild(strong); box.appendChild(para); box.appendChild(link); box.appendChild(close);
+      function done() { try { ss.setItem('ds-lang-bubble', '0'); } catch (err) {} }
+      function href() { return site.alt.base + (site.alt.routes[comp.state.page] || ''); }
+      link.href = href();
+      link.addEventListener('click', function () { link.href = href(); done(); });
+      close.addEventListener('click', function () { done(); box.classList.remove('on'); setTimeout(function () { if (box.parentNode) { box.parentNode.removeChild(box); } }, 300); });
+      setTimeout(function () {
+        if (ss.getItem('ds-lang-bubble') !== '1') { return; }
+        document.body.appendChild(box);
+        requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add('on'); }); });
+      }, 1200);
+    } catch (err) {}
   }
 
   // A soft stretch when a mouse wheel or trackpad keeps going past the bottom of the page, then it eases back.
