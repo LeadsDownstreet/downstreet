@@ -458,19 +458,22 @@ function hidden(me) { return '<input type="hidden" name="csrf" value="' + esc(me
 
 async function adminOverview(ctx) {
   const env = ctx.env;
-  const c = await env.DB.prepare('SELECT COUNT(*) n, SUM(available) av FROM contractors WHERE active = 1 AND is_admin = 0').first();
-  const nq = await env.DB.prepare("SELECT COUNT(*) n FROM quotes WHERE status = 'New'").first();
-  const j = await env.DB.prepare("SELECT SUM(status='New') n, SUM(status IN ('Booked','Quoted')) o, SUM(status='Won') w, COUNT(*) a FROM jobs").first();
-  const i = await env.DB.prepare("SELECT COALESCE(SUM(CASE WHEN status IN ('open','zelle_sent','processing') THEN amount_cents END),0) owed, COALESCE(SUM(CASE WHEN status='paid' THEN amount_cents END),0) paid, SUM(status='zelle_sent') z FROM invoices").first();
-  const ev = (await env.DB.prepare('SELECT e.*, j.lead_id FROM events e LEFT JOIN jobs j ON j.id = e.job_id ORDER BY e.id DESC LIMIT 15').all()).results;
-  const st = await todoState(ctx);
+  // The page's parts don't depend on each other, so they load side by side, and the numbers come in one batch.
+  const [k, st, alerts, give, plainLeft] = await Promise.all([
+    env.DB.batch([
+      env.DB.prepare('SELECT COUNT(*) n, SUM(available) av FROM contractors WHERE active = 1 AND is_admin = 0'),
+      env.DB.prepare("SELECT n FROM counters WHERE k = 'quotes_new'"),
+      env.DB.prepare("SELECT SUM(status='New') n, SUM(status IN ('Booked','Quoted')) o, SUM(status='Won') w, COUNT(*) a FROM jobs"),
+      env.DB.prepare("SELECT COALESCE(SUM(CASE WHEN status IN ('open','zelle_sent','processing') THEN amount_cents END),0) owed, COALESCE(SUM(CASE WHEN status='paid' THEN amount_cents END),0) paid, SUM(status='zelle_sent') z FROM invoices"),
+      env.DB.prepare('SELECT e.*, j.lead_id FROM events e LEFT JOIN jobs j ON j.id = e.job_id ORDER BY e.id DESC LIMIT 15')]),
+    todoState(ctx), adminAlerts(env), giveJobsPanel(ctx), plainCount(env)]);
+  const c = k[0].results[0] || {}, nq = k[1].results[0] || {n: 0}, j = k[2].results[0] || {}, i = k[3].results[0] || {}, ev = k[4].results;
   let b = (showTodo(ctx) ? todoOverlay(ctx, st) : '') + '<p class="eyebrow">Admin</p><h1>Downstreet Pro portal</h1>' + adminNav('/admin') + todoButton(st) + note(ctx.flash);
-  b += await adminAlerts(env);
-  b += await giveJobsPanel(ctx);
+  b += alerts;
+  b += give;
   b += '<div class="kpis">' + [['hot', 'Quote requests to match', nq.n, '<a href="/admin/quotes" style="color:#1E2226">Match them</a>'], ['', 'Active pros', c.n, (c.av || 0) + ' available now'], ['', 'New jobs', j.n || 0, 'Not yet worked'], ['', 'In progress', j.o || 0, 'Booked or quoted'], ['', 'Selected', j.w || 0, 'All time'],
     ['', 'Fees owed', money(i.owed), (i.z ? i.z + ' Zelle to confirm' : 'Not paid yet')], ['', 'Fees paid', money(i.paid), 'All time']]
     .map(k => '<div class="kpi ' + k[0] + '"><span>' + k[1] + '</span><b>' + k[2] + '</b><span>' + k[3] + '</span></div>').join('') + '</div>';
-  const plainLeft = await plainCount(env);
   if (plainLeft) { b += '<form method="post" action="/admin/encrypt" class="card row">' + hidden(ctx.me) + '<span>' + plainLeft + ' older record(s) are stored without encryption.</span><button class="btn sm">Encrypt them now</button></form>'; }
   if (!mailReady(env)) { b += note('Email sign-in codes are off until the mailer is connected. Until then, use “Make sign-in link” on a contractor and text it to them.' + (env.DEMO_MODE === '1' ? ' Demo accounts (@example.com) see their code on screen.' : ''), 'demo'); }
   b += '<div class="card scroll"><h2>Recent activity</h2><table><tbody>' + (ev.map(e => '<tr><td class="muted">' + esc(e.at) + ' UTC</td><td>' + esc(e.actor || '') + '</td><td>' + esc(e.kind.replace(/_/g, ' ')) + (e.lead_id ? ' · ' + esc(e.lead_id) : '') + '</td><td>' + esc(e.detail || '') + '</td></tr>').join('') || '<tr><td>No activity yet.</td></tr>') + '</tbody></table></div>';

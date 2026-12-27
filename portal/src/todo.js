@@ -1,56 +1,48 @@
 // The admin's daily to-do list. It greets the admin after sign-in with the overview blurred behind it.
 // Each item counts what is done today out of what there is, like "Find jobs for contractors (0/3)".
 // Items can be checked off or canceled by hand for today, and the admin can add their own.
-import {esc, redirect, today, clip, hidden, logEvent} from './worker.js';
+import {esc, redirect, today, clip, hidden} from './worker.js';
 import {mfaRequired} from './admin2fa.js';
 
 const COOKIE = 'ds_todo';
 
+// Speed: every count comes from the counters table, which database triggers keep up to date as rows change
+// (see migrate-ratings.sql), so reading a count is one primary-key lookup however big the tables grow.
+// The only count that depends on the clock, fees past due today, is one indexed range count.
+// Everything the list needs is read in a single batch: one trip to the database.
 // Marks are kept per Fort Worth day: settings k = 'todo:' + day + ':' + key, v = 'done' or 'cancel'.
-async function marks(env, day) {
-  const rows = (await env.DB.prepare("SELECT k, v FROM settings WHERE k LIKE ?").bind('todo:' + day + ':%').all()).results;
-  const out = {};
-  for (const r of rows) { out[r.k.slice(('todo:' + day + ':').length)] = r.v; }
-  return out;
-}
-const n = r => (r && Number(r.n)) || 0;
-
-async function builtIn(ctx, day) {
-  const env = ctx.env, ev = "SELECT COUNT(*) n FROM events WHERE kind = ? AND date(at, '-6 hours') = ?";
-  const waitQ = n(await env.DB.prepare("SELECT COUNT(*) n FROM quotes WHERE status = 'New'").first());
-  const matched = Math.max(0, n(await env.DB.prepare(ev).bind('quote_matched', day).first()) - n(await env.DB.prepare(ev).bind('quote_unmatched', day).first()));
-  const waitX = n(await env.DB.prepare("SELECT COUNT(*) n FROM extensions WHERE status = 'pending'").first());
-  const decided = n(await env.DB.prepare("SELECT COUNT(*) n FROM extensions WHERE status <> 'pending' AND decided_at = ?").bind(day).first());
-  const late = n(await env.DB.prepare("SELECT COUNT(*) n FROM invoices WHERE status IN ('open','processing') AND due_on < ?").bind(day).first());
-  const lateDone = n(await env.DB.prepare("SELECT COUNT(*) n FROM invoices WHERE status = 'paid' AND paid_at = ? AND due_on < ?").bind(day, day).first());
-  const bad = n(await env.DB.prepare(ev).bind('reported', day).first());
-  const ended = n(await env.DB.prepare('SELECT COUNT(*) n FROM contractors WHERE agreement_ended_at IS NOT NULL').first());
-  const restored = n(await env.DB.prepare(ev).bind('agreement_restored', day).first());
-  const items = [
-    {key: 'match', label: 'Find jobs for contractors', sub: 'Match each new quote request with a pro.', href: '/admin/todo/hide?to=give', done: matched, total: matched + waitQ},
-    {key: 'more', label: 'Answer requests for more time', sub: 'Approve or decline each one.', href: '/admin/extensions', done: decided, total: decided + waitX},
-    {key: 'late', label: 'Follow up on overdue fees', sub: 'Call or text the pros whose fee is past due.', href: '/admin/invoices', done: lateDone, total: lateDone + late},
-    {key: 'bad', label: 'Look over bad-lead reports', sub: 'Pros reported these today. Check each one is fair.', href: '/admin/jobs', done: 0, total: bad, manualOnly: true}
-  ];
-  if (ended) { items.push({key: 'ended', label: 'Decide on ended agreements', sub: 'Restore the pro or leave the agreement ended.', href: '/admin/contractors', done: restored, total: restored + ended}); }
-  if (mfaRequired(ctx.me)) {
-    const f = n(await env.DB.prepare('SELECT COUNT(*) n FROM admin_factors WHERE contractor_id = ? AND confirmed = 1').bind(ctx.me.id).first());
-    if (!f) { items.push({key: 'secure', label: 'Turn on your sign-in security', sub: 'Add a passkey or an authenticator app.', href: '/admin/2fa/setup', done: 0, total: 1}); }
-  }
-  return items;
-}
+const n = v => Number(v) || 0;
+const DAYKEYS = ['quote_matched', 'quote_unmatched', 'ext_decided', 'late_paid', 'reported', 'agreement_restored'];
 
 export async function todoState(ctx) {
-  const env = ctx.env, day = today(), mk = await marks(env, day);
-  const items = await builtIn(ctx, day);
+  const env = ctx.env, day = today(), mfa = mfaRequired(ctx.me);
+  const keys = ['quotes_new', 'ext_pending', 'ended'].concat(DAYKEYS.map(k => 'day:' + day + ':' + k));
+  const stmts = [
+    env.DB.prepare('SELECT k, n FROM counters WHERE k IN (' + keys.map(() => '?').join(', ') + ')').bind(...keys),
+    env.DB.prepare("SELECT COUNT(*) n FROM invoices WHERE status IN ('open','processing') AND due_on < ?").bind(day),
+    env.DB.prepare('SELECT k, v FROM settings WHERE k >= ? AND k < ?').bind('todo:' + day + ':', 'todo:' + day + ';'),
+    env.DB.prepare("SELECT id, text, done_at, canceled_at FROM admin_todos WHERE (done_at IS NULL AND canceled_at IS NULL) OR date(COALESCE(done_at, canceled_at), '-6 hours') = ? ORDER BY id").bind(day)
+  ];
+  if (mfa) { stmts.push(env.DB.prepare('SELECT COUNT(*) n FROM admin_factors WHERE contractor_id = ? AND confirmed = 1').bind(ctx.me.id)); }
+  const res = await env.DB.batch(stmts), C = {}, mk = {};
+  for (const r of res[0].results) { C[r.k.replace('day:' + day + ':', '')] = n(r.n); }
+  for (const r of res[2].results) { mk[r.k.slice(('todo:' + day + ':').length)] = r.v; }
+  const late = n(res[1].results[0] && res[1].results[0].n), matched = Math.max(0, n(C.quote_matched) - n(C.quote_unmatched));
+  const items = [
+    {key: 'match', label: 'Find jobs for contractors', sub: 'Match each new quote request with a pro.', href: '/admin/todo/hide?to=give', done: matched, total: matched + n(C.quotes_new)},
+    {key: 'more', label: 'Answer requests for more time', sub: 'Approve or decline each one.', href: '/admin/extensions', done: n(C.ext_decided), total: n(C.ext_decided) + n(C.ext_pending)},
+    {key: 'late', label: 'Follow up on overdue fees', sub: 'Call or text the pros whose fee is past due.', href: '/admin/invoices', done: n(C.late_paid), total: n(C.late_paid) + late},
+    {key: 'bad', label: 'Look over bad-lead reports', sub: 'Pros reported these today. Check each one is fair.', href: '/admin/jobs', done: 0, total: n(C.reported), manualOnly: true}
+  ];
+  if (n(C.ended)) { items.push({key: 'ended', label: 'Decide on ended agreements', sub: 'Restore the pro or leave the agreement ended.', href: '/admin/contractors', done: n(C.agreement_restored), total: n(C.agreement_restored) + n(C.ended)}); }
+  if (mfa && !n(res[4].results[0] && res[4].results[0].n)) { items.push({key: 'secure', label: 'Turn on your sign-in security', sub: 'Add a passkey or an authenticator app.', href: '/admin/2fa/setup', done: 0, total: 1}); }
   for (const it of items) {
     it.mark = mk[it.key] || '';
     it.auto = it.total > 0 && !it.manualOnly && it.done >= it.total;
     it.empty = it.total === 0;
     it.state = it.mark === 'cancel' ? 'cancel' : (it.mark === 'done' || it.auto || it.empty) ? 'done' : 'open';
   }
-  const own = (await env.DB.prepare("SELECT * FROM admin_todos WHERE (done_at IS NULL AND canceled_at IS NULL) OR date(COALESCE(done_at, canceled_at), '-6 hours') = ? ORDER BY id").bind(day).all()).results;
-  for (const o of own) { items.push({own: o.id, label: o.text, total: 1, done: o.done_at ? 1 : 0, state: o.canceled_at ? 'cancel' : o.done_at ? 'done' : 'open'}); }
+  for (const o of res[3].results) { items.push({own: o.id, label: o.text, total: 1, done: o.done_at ? 1 : 0, state: o.canceled_at ? 'cancel' : o.done_at ? 'done' : 'open'}); }
   const live = items.filter(i => i.state !== 'cancel' && !i.empty);
   return {items: items, done: live.filter(i => i.state === 'done').length, count: live.length, left: live.filter(i => i.state === 'open').length};
 }
@@ -61,29 +53,48 @@ function greet(ctx) {
   return (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + (first ? ', ' + first : '');
 }
 
-function itemHtml(ctx, it) {
+// Each tappable item carries its three looks (open, done, canceled) as templates, so a tap changes the screen
+// at once and the save goes to the server in the background. Without JavaScript the buttons post as normal.
+function itemInner(ctx, it, state) {
   const base = it.own ? '/admin/todo/own/' + it.own : '/admin/todo/' + it.key;
-  const post = (to, label, cls, aria) => '<form method="post" action="' + base + '/' + to + '" class="inline">' + hidden(ctx.me) + '<button class="' + cls + '"' + (aria ? ' aria-label="' + esc(aria) + '"' : '') + '>' + label + '</button></form>';
-  const shown = it.state === 'done' && !it.own ? Math.max(it.done, it.total) : it.done;
-  const count = it.own ? '' : it.empty ? '' : ' (' + shown + '/' + it.total + ')';
+  const post = (to, label, cls, aria) => '<form method="post" action="' + base + '/' + to + '" class="inline" data-to="' + to + '">' + hidden(ctx.me) + '<button class="' + cls + '"' + (aria ? ' aria-label="' + esc(aria) + '"' : '') + '>' + label + '</button></form>';
+  const handDone = state === 'done' && (it.own || it.mark === 'done' || it.state === 'open' || it.state === 'cancel');
+  const shown = state === 'done' && !it.own ? Math.max(it.done, it.total) : it.done;
+  const count = it.own || it.empty ? '' : ' (' + shown + '/' + it.total + ')';
   let box;
-  if (it.state === 'open') { box = post('done', '', 'todo-box', 'Check off ' + it.label); }
-  else if (it.state === 'done' && (it.mark === 'done' || it.own)) { box = post('undo', '&#10003;', 'todo-box on', 'Uncheck ' + it.label); }
-  else if (it.state === 'done') { box = '<span class="todo-box on" aria-hidden="true">&#10003;</span>'; }
+  if (state === 'open') { box = post('done', '', 'todo-box', 'Check off ' + it.label); }
+  else if (state === 'done' && handDone) { box = post('undo', '&#10003;', 'todo-box on', 'Uncheck ' + it.label); }
+  else if (state === 'done') { box = '<span class="todo-box on" aria-hidden="true">&#10003;</span>'; }
   else { box = '<span class="todo-box off" aria-hidden="true">&times;</span>'; }
-  const sub = it.state === 'cancel' ? 'Canceled for today.' : it.empty ? 'Nothing waiting right now.' : (it.sub || '');
+  const sub = state === 'cancel' ? 'Canceled for today.' : it.empty ? 'Nothing waiting right now.' : (it.sub || '');
   let acts = '';
-  if (it.state === 'cancel') { acts = post('undo', 'Undo', 'btn ghost sm'); }
-  else {
-    if (it.href && it.state === 'open') { acts += '<a class="btn sm" href="' + it.href + '">Open</a>'; }
-    if (it.state === 'open') { acts += post('cancel', 'Cancel', 'btn ghost sm', 'Cancel ' + it.label); }
-  }
-  return '<li class="todo-item ' + it.state + '">' + box + '<div class="todo-txt"><b>' + esc(it.label) + count + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</div>' + (acts ? '<div class="todo-acts">' + acts + '</div>' : '') + '</li>';
+  if (state === 'cancel') { acts = post('undo', 'Undo', 'btn ghost sm'); }
+  else if (state === 'open') { acts = (it.href ? '<a class="btn sm" href="' + it.href + '">Open</a>' : '') + post('cancel', 'Cancel', 'btn ghost sm', 'Cancel ' + it.label); }
+  return box + '<div class="todo-txt"><b>' + esc(it.label) + count + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</div>' + (acts ? '<div class="todo-acts">' + acts + '</div>' : '');
+}
+function itemHtml(ctx, it) {
+  const tappable = it.own || !(it.state === 'done' && it.mark !== 'done');
+  if (!tappable) { return '<li class="todo-item done"' + (it.empty ? ' data-empty="1"' : '') + '>' + itemInner(ctx, it, 'done') + '</li>'; }
+  return '<li class="todo-item ' + it.state + '" data-tap="1">' + itemInner(ctx, it, it.state) +
+    ['open', 'done', 'cancel'].map(st => '<template data-s="' + st + '">' + itemInner(ctx, it, st) + '</template>').join('') + '</li>';
 }
 
+// The script behind instant taps: swap to the new look, update the progress, save in the background.
+const TODO_JS = '<script>(function(){var w=document.querySelector(".todo-wrap");if(!w||!window.fetch)return;' +
+  'function sum(){var li=w.querySelectorAll(".todo-item"),c=0,d=0;for(var i=0;i<li.length;i++){var e=li[i];if(e.getAttribute("data-empty")||e.classList.contains("cancel"))continue;c++;if(e.classList.contains("done"))d++;}' +
+  'var p=w.querySelector(".todo-sum"),b=w.querySelector(".todo-bar span"),g=document.querySelector("a[href=\'/admin?todo=1\']");' +
+  'if(p)p.textContent=c===0?"Nothing waiting on you right now.":d===c?"All done for today. Nice work.":d+" of "+c+" done today";if(b)b.style.width=(c?Math.round(d*100/c):100)+"%";if(g)g.textContent="Your to-do list"+(c-d?" ("+(c-d)+" left)":" (all done)");}' +
+  'w.addEventListener("submit",function(ev){var f=ev.target,li=f.closest("li[data-tap]"),to=f.getAttribute("data-to");if(!li||!to)return;ev.preventDefault();' +
+  'var st=to==="undo"?"open":to==="done"?"done":"cancel",t=li.querySelector("template[data-s=\'"+st+"\']");if(!t)return;' +
+  'var keep=[].slice.call(li.querySelectorAll("template"));li.innerHTML=t.innerHTML;keep.forEach(function(x){li.appendChild(x);});li.className="todo-item "+st;sum();' +
+  'var nb=li.querySelector("button");if(nb)nb.focus();' +
+  'fetch(f.action,{method:"POST",body:new FormData(f),credentials:"same-origin",headers:{"X-Requested-With":"fetch"}}).then(function(r){if(!r.ok)location.reload();}).catch(function(){location.reload();});});' +
+  'var go=w.querySelector("a.todo-close");if(go)go.addEventListener("click",function(ev){ev.preventDefault();fetch(go.href,{credentials:"same-origin",redirect:"manual"}).catch(function(){});w.remove();});' +
+  '})();</script>';
+
 const TODO_CSS = '<style>' +
-  '.todo-wrap{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px 24px;background:rgba(17,20,23,.32);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);overflow-y:auto}' +
-  'body:has(.todo-wrap){overflow:hidden}' +
+  '.todo-wrap{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px 24px;background:rgba(17,20,23,.40);overflow-y:auto;overscroll-behavior:contain}' +
+  'body:has(.todo-wrap){overflow:hidden}body:has(.todo-wrap)>header,main:has(>.todo-wrap)>:not(.todo-wrap):not(style){filter:blur(6px);pointer-events:none;user-select:none}' +
   '.todo-card{width:100%;max-width:640px;background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--accent);border-radius:18px;padding:22px 24px;box-shadow:0 24px 60px rgba(0,0,0,.25)}' +
   '.todo-card h2{margin:2px 0 10px;font-size:28px}' +
   '.todo-bar{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden}.todo-bar span{display:block;height:100%;background:var(--accent)}' +
@@ -110,7 +121,7 @@ export function todoOverlay(ctx, st) {
     '<div class="todo-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + st.count + '" aria-valuenow="' + st.done + '"><span style="width:' + pct + '%"></span></div>' +
     '<p class="todo-sum">' + sum + '</p><ul class="todo-list">' + st.items.map(it => itemHtml(ctx, it)).join('') + '</ul>' +
     '<form method="post" action="/admin/todo/add" class="todo-add">' + hidden(ctx.me) + '<label for="todo-new" style="position:absolute;left:-9999px">Add your own to-do</label><input id="todo-new" name="text" maxlength="140" placeholder="Add your own to-do" required><button class="btn ghost">Add</button></form>' +
-    '<div class="todo-foot"><a class="btn" href="/admin/todo/hide">Go to dashboard</a></div></div></div>';
+    '<div class="todo-foot"><a class="btn todo-close" href="/admin/todo/hide">Go to dashboard</a></div></div></div>' + TODO_JS;
 }
 
 export function todoButton(st) {
@@ -125,7 +136,8 @@ const KEYS = ['match', 'more', 'late', 'bad', 'ended', 'secure'];
 
 export async function todoRoute(ctx, p, M, form) {
   if (p.indexOf('/admin/todo') !== 0 || !ctx.me || !ctx.me.is_admin) { return null; }
-  const env = ctx.env, back = redirect('/admin?todo=1');
+  const env = ctx.env, quick = ctx.req.headers.get('X-Requested-With') === 'fetch';
+  const back = quick ? new Response(null, {status: 204, headers: {'Cache-Control': 'no-store'}}) : redirect('/admin?todo=1');
   if (p === '/admin/todo/hide') { return redirect(ctx.url.searchParams.get('to') === 'give' ? '/admin#give' : '/admin', {'Set-Cookie': COOKIE + '=' + seenTag(ctx) + '; Path=/admin; HttpOnly; Secure; SameSite=Lax; Max-Age=172800'}); }
   if (M !== 'POST') { return null; }
   if (p === '/admin/todo/add') {
@@ -145,8 +157,8 @@ export async function todoRoute(ctx, p, M, form) {
     const k = 'todo:' + today() + ':' + m[1];
     if (m[2] === 'undo') { await env.DB.prepare('DELETE FROM settings WHERE k = ?').bind(k).run(); }
     else { await env.DB.prepare('INSERT INTO settings (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind(k, m[2]).run(); }
-    await env.DB.prepare("DELETE FROM settings WHERE k LIKE 'todo:%' AND substr(k, 6, 10) < ?").bind(addDaysBack()).run();
-    await logEvent(env, {actor: ctx.me.email, kind: 'todo_' + m[2], detail: m[1]});
+    // Old marks are cleared out now and then, so a tap stays one write.
+    if (Math.random() < 0.05) { await env.DB.prepare("DELETE FROM settings WHERE k LIKE 'todo:%' AND substr(k, 6, 10) < ?").bind(addDaysBack()).run(); }
     return back;
   }
   return null;

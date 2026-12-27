@@ -102,14 +102,18 @@ r = adm.get(B + '/admin/contractors?q=fencing&spec=1'); check('specialized filte
 r = adm.get(B + '/admin/contractors?q=nobody+here'); check('no match message', 'No one matches' in r.text)
 r = adm.get(B + '/admin'); check('overview shows quotes to match', 'Quote requests to match' in r.text)
 # admin to-do list
+def todo_state(html, label):
+    for m in re.finditer(r'<li class="todo-item (\w+)"[^>]*>(.*?)(?:<template|</li>)', html, re.S):
+        if label in m.group(2): return m.group(1)
+    return None
 r = adm.get(B + '/admin'); check('to-do list greets admin', 'Your to-do list' in r.text and 'todo-wrap' in r.text and re.search(r'Find jobs for contractors \(0/\d+\)', r.text) is not None)
 r = adm.post(B + '/admin/todo/late/cancel', data={'csrf': c}, headers=H, allow_redirects=False); r = follow(adm, r)
-check('cancel an item for today', 'Canceled for today.' in r.text and 'todo-wrap' in r.text)
-r = follow(adm, adm.post(B + '/admin/todo/late/undo', data={'csrf': c}, headers=H, allow_redirects=False)); check('undo a cancel', 'Canceled for today.' not in r.text)
-r = follow(adm, adm.post(B + '/admin/todo/match/done', data={'csrf': c}, headers=H, allow_redirects=False)); check('check off by hand', 'Uncheck Find jobs for contractors' in r.text)
+check('cancel an item for today', todo_state(r.text, 'Follow up on overdue fees') == 'cancel' and 'todo-wrap' in r.text)
+r = follow(adm, adm.post(B + '/admin/todo/late/undo', data={'csrf': c}, headers=H, allow_redirects=False)); check('undo a cancel', todo_state(r.text, 'Follow up on overdue fees') == 'open')
+r = follow(adm, adm.post(B + '/admin/todo/match/done', data={'csrf': c}, headers=H, allow_redirects=False)); check('check off by hand', todo_state(r.text, 'Find jobs for contractors') == 'done')
 r = follow(adm, adm.post(B + '/admin/todo/add', data={'csrf': c, 'text': 'Call the sign shop'}, headers=H, allow_redirects=False)); check('add own to-do', 'Call the sign shop' in r.text and 'Check off Call the sign shop' in r.text)
 oid = re.search(r'/admin/todo/own/(\d+)/done', r.text).group(1)
-r = follow(adm, adm.post(B + '/admin/todo/own/' + oid + '/cancel', data={'csrf': c}, headers=H, allow_redirects=False)); check('cancel own to-do', 'Canceled for today.' in r.text and 'Undo' in r.text)
+r = follow(adm, adm.post(B + '/admin/todo/own/' + oid + '/cancel', data={'csrf': c}, headers=H, allow_redirects=False)); check('cancel own to-do', todo_state(r.text, 'Call the sign shop') == 'cancel')
 r = adm.post(B + '/admin/todo/add', data={'text': 'no csrf'}, headers=H, allow_redirects=False); check('to-do needs csrf', r.status_code == 303 and '/signin' in r.headers['Location'])
 r = adm.get(B + '/admin/todo/hide', allow_redirects=False); ck = re.search(r'ds_todo=([^;]+)', r.headers.get('Set-Cookie', ''))
 check('dashboard button hides list', r.status_code == 303 and ck is not None)
@@ -117,6 +121,9 @@ a2 = requests.Session(); a2.headers['Cookie'] = adm.headers['Cookie'] + '; ds_to
 r = a2.get(B + '/admin'); check('list stays hidden after', 'todo-wrap' not in r.text and 'Your to-do list (' in r.text)
 r = a2.get(B + '/admin?todo=1'); check('list reopens from button', 'todo-wrap' in r.text)
 r = pro.post(B + '/admin/todo/add', data={'csrf': csrf(pro.get(B + '/jobs').text), 'text': 'x'}, headers=H, allow_redirects=False); check('pro cannot add admin to-dos', r.status_code == 404)
+r = adm.post(B + '/admin/todo/late/done', data={'csrf': c}, headers={'Origin': B, 'X-Requested-With': 'fetch'}, allow_redirects=False); check('tap saves without a reload', r.status_code == 204)
+r = adm.get(B + '/admin?todo=1'); check('tap was saved', todo_state(r.text, 'Follow up on overdue fees') == 'done')
+adm.post(B + '/admin/todo/late/undo', data={'csrf': c}, headers={'Origin': B, 'X-Requested-With': 'fetch'}, allow_redirects=False)
 # give out jobs from the home page
 r = adm.get(B + '/admin'); check('home page lists jobs to give out', 'Give out jobs (' in r.text and 'Give to ' in r.text)
 m = re.search(r'action="/admin/quotes/(\d+)/match">.*?name="contractor_id" value="(\d+)"><input type="hidden" name="back" value="home">', r.text)
@@ -328,4 +335,11 @@ c = csrf(adm.get(B + '/admin/contractors').text)
 adm.post(B + '/admin/contractors', data={'csrf': c, 'name': 'Real Pro', 'email': 'real.pro@gmail.com', 'trades': ['Painting']}, headers=H, allow_redirects=False)
 r = pro.get(B + '/jobs', allow_redirects=False); check('demo session stops once a real pro exists', r.status_code == 303)
 r = requests.post(B + '/signin', data={'email': 'demo-pro@example.com'}, headers=H); check('demo sign-in stops once a real pro exists', 'your code is' not in r.text)
+if len(sys.argv) > 2:
+    import sqlite3; dbx = sqlite3.connect(sys.argv[2])
+    cnt = lambda k: (dbx.execute("SELECT n FROM counters WHERE k = ?", (k,)).fetchone() or [0])[0]
+    check('quote counter matches the table', cnt('quotes_new') == dbx.execute("SELECT COUNT(*) FROM quotes WHERE status = 'New'").fetchone()[0])
+    check('more-time counter matches the table', cnt('ext_pending') == dbx.execute("SELECT COUNT(*) FROM extensions WHERE status = 'pending'").fetchone()[0])
+    check('ended counter matches the table', cnt('ended') == dbx.execute("SELECT COUNT(*) FROM contractors WHERE agreement_ended_at IS NOT NULL").fetchone()[0])
+    dbx.close()
 print('\n%d failures' % len(fails)); sys.exit(1 if fails else 0)

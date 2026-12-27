@@ -88,8 +88,8 @@ export async function endedNotice(ctx) {
 // ---------- admin ----------
 export async function adminAlerts(env) {
   await endLapsed(env);
-  const p = await env.DB.prepare("SELECT COUNT(*) n FROM extensions WHERE status = 'pending'").first();
-  const ended = (await env.DB.prepare('SELECT id, name, agreement_ended_at FROM contractors WHERE agreement_ended_at IS NOT NULL ORDER BY agreement_ended_at DESC').all()).results;
+  const [p1, e1] = await env.DB.batch([env.DB.prepare("SELECT n FROM counters WHERE k = 'ext_pending'"), env.DB.prepare('SELECT id, name, agreement_ended_at FROM contractors WHERE agreement_ended_at IS NOT NULL ORDER BY agreement_ended_at DESC')]);
+  const p = p1.results[0] || {n: 0}, ended = e1.results;
   let b = '';
   if (p && p.n) { b += note('<b>' + p.n + ' request' + (p.n === 1 ? '' : 's') + ' for more time</b> waiting for you. <a href="/admin/extensions">Review</a>', 'demo'); }
   if (ended.length) { b += note('<b>Agreement ended:</b> ' + ended.map(c => '<a href="/admin/contractors/' + c.id + '">' + esc(c.name) + '</a> (' + esc(c.agreement_ended_at) + ')').join(', ') + '. They get no new jobs until you restore them.', 'err'); }

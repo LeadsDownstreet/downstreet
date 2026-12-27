@@ -184,11 +184,9 @@ export async function encryptExisting(env) {
 }
 export async function plainCount(env) {
   if (!dataKeyOk(env)) { return 0; }
-  let n = 0;
-  for (const table of ['jobs', 'quotes', 'contractors']) {
+  const rs = await Promise.all(['jobs', 'quotes', 'contractors'].map(table => {
     const where = ENCRYPTED[table].map(c => '(' + c + " IS NOT NULL AND " + c + " <> '' AND " + c + " NOT LIKE 'enc1:%')").join(' OR ');
-    const r = await env.DB.prepare('SELECT COUNT(*) n FROM ' + table + ' WHERE ' + where).first();
-    n += (r && r.n) || 0;
-  }
-  return n;
+    return env.DB.prepare('SELECT COUNT(*) n FROM ' + table + ' WHERE ' + where).first();
+  }));
+  return rs.reduce((n, r) => n + ((r && r.n) || 0), 0);
 }

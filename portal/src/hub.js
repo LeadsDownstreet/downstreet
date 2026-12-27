@@ -306,9 +306,10 @@ const GIVE_CSS = '<style>.give{display:grid;gap:12px}.give-q{display:grid;gap:10
   '@media (max-width:640px){.give-pro form,.give-pro form .btn{width:100%}}</style>';
 export async function giveJobsPanel(ctx) {
   const env = ctx.env, me = ctx.me;
-  const waiting = (await env.DB.prepare("SELECT * FROM quotes WHERE status = 'New' ORDER BY COALESCE(received_on, created_at), id LIMIT 8").all()).results;
-  const total = (await env.DB.prepare("SELECT COUNT(*) n FROM quotes WHERE status = 'New'").first()).n || 0;
-  const given = (await env.DB.prepare("SELECT q.id, q.lead_id, q.trade, c.name cname, j.status jstatus FROM quotes q JOIN contractors c ON c.id = q.contractor_id LEFT JOIN jobs j ON j.id = q.job_id WHERE q.status = 'Matched' AND date(q.updated_at, '-6 hours') = ? ORDER BY q.updated_at DESC LIMIT 5").bind(today()).all()).results;
+  const [w1, t1, g1] = await env.DB.batch([env.DB.prepare("SELECT * FROM quotes WHERE status = 'New' ORDER BY COALESCE(received_on, created_at), id LIMIT 8"),
+    env.DB.prepare("SELECT n FROM counters WHERE k = 'quotes_new'"),
+    env.DB.prepare("SELECT q.id, q.lead_id, q.trade, c.name cname, j.status jstatus FROM quotes q JOIN contractors c ON c.id = q.contractor_id LEFT JOIN jobs j ON j.id = q.job_id WHERE q.status = 'Matched' AND date(q.updated_at, '-6 hours') = ? ORDER BY q.updated_at DESC LIMIT 5").bind(today())]);
+  const waiting = w1.results, total = (t1.results[0] && t1.results[0].n) || 0, given = g1.results;
   let b = GIVE_CSS + '<section class="give" id="give"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Give out jobs' + (total ? ' (' + total + ' waiting)' : '') + '</h2><a class="btn ghost sm" href="/admin/quotes">All quote requests</a></div>';
   if (!waiting.length) { b += '<div class="card"><p style="margin:0">No quote requests waiting. New ones show up here.</p></div>'; }
   const ranked = await rankAll(env, waiting);
