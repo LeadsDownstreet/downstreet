@@ -293,6 +293,36 @@ async function adminSaveQuote(ctx, id, f) {
   await logEvent(env, {actor: ctx.me.email, kind: 'quote_saved', detail: (v.lead_id || 'Q-' + id) + ' ' + status});
   return redirect('/admin/quotes/' + id + '?m=saved');
 }
+// The admin home page's "Give out jobs" panel: each waiting quote request with its best three pros, one tap to send.
+const GIVE_CSS = '<style>.give{display:grid;gap:12px}.give-q{display:grid;gap:10px}.give-q .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}.give-q h3{margin:0;font-size:19px}' +
+  '.give-q .det{margin:0;color:var(--body);font-size:15px}.give-pros{display:grid;gap:8px}.give-pro{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px}' +
+  '.give-pro .who{flex:1 1 180px;min-width:0}.give-pro .who b{display:block}.give-pro .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.give-pro .tags .chip{min-height:22px;font-size:12px;padding:1px 8px}.give-pro form{flex:none}' +
+  '.give-done{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}' +
+  '@media (max-width:640px){.give-pro form,.give-pro form .btn{width:100%}}</style>';
+export async function giveJobsPanel(ctx) {
+  const env = ctx.env, me = ctx.me;
+  const waiting = (await env.DB.prepare("SELECT * FROM quotes WHERE status = 'New' ORDER BY COALESCE(received_on, created_at), id LIMIT 8").all()).results;
+  const total = (await env.DB.prepare("SELECT COUNT(*) n FROM quotes WHERE status = 'New'").first()).n || 0;
+  const given = (await env.DB.prepare("SELECT q.id, q.lead_id, q.trade, c.name cname, j.status jstatus FROM quotes q JOIN contractors c ON c.id = q.contractor_id LEFT JOIN jobs j ON j.id = q.job_id WHERE q.status = 'Matched' AND date(q.updated_at, '-6 hours') = ? ORDER BY q.updated_at DESC LIMIT 5").bind(today()).all()).results;
+  let b = GIVE_CSS + '<section class="give" id="give"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Give out jobs' + (total ? ' (' + total + ' waiting)' : '') + '</h2><a class="btn ghost sm" href="/admin/quotes">All quote requests</a></div>';
+  if (!waiting.length) { b += '<div class="card"><p style="margin:0">No quote requests waiting. New ones show up here.</p></div>'; }
+  for (const q of waiting) {
+    const cands = (await candidates(env, q.trade)).slice(0, 3);
+    b += '<div class="card give-q"><div class="top"><h3>' + esc(q.trade || 'Quote request') + (q.city || q.zip ? ' · ' + esc([q.city, q.zip].filter(Boolean).join(' ')) : '') + '</h3><span class="muted">' + esc(qLabel(q)) + (q.received_on ? ' · ' + fmtDate(q.received_on, 'en') : '') + '</span></div>' +
+      (q.details ? '<p class="det">' + esc(clip(q.details, 140)) + '</p>' : '') + '<div class="give-pros">';
+    b += cands.map(c => '<div class="give-pro"><div class="who"><b>' + esc(c.name) + '</b><div class="tags">' + (c.specialized ? '<span class="chip New">★ Specialized</span>' : '') +
+      (c.available ? '<span class="chip Won">Available</span>' : '<span class="chip void">Not available</span>') + '<span class="chip">' + c.open_jobs + ' open job' + (c.open_jobs === 1 ? '' : 's') + '</span></div></div>' +
+      '<form method="post" action="/admin/quotes/' + q.id + '/match">' + hidden(me) + '<input type="hidden" name="contractor_id" value="' + c.id + '"><input type="hidden" name="back" value="home"><button class="btn sm' + (c.available ? '' : ' ghost') + '" aria-label="Give ' + esc(qLabel(q)) + ' to ' + esc(c.name) + '">Give to ' + esc(c.name.split(' ')[0]) + '</button></form></div>').join('') ||
+      '<p class="muted" style="margin:0">No active pro has ' + esc(q.trade || 'this trade') + ' on their profile yet.</p>';
+    b += '</div><div><a href="/admin/quotes/' + q.id + '">See all pros and details</a></div></div>';
+  }
+  if (total > waiting.length) { b += '<p><a href="/admin/quotes">See the other ' + (total - waiting.length) + '</a></p>'; }
+  if (given.length) {
+    b += '<div class="card stack" style="max-width:none"><h3 style="margin:0">Given out today</h3>' + given.map(g => '<div class="give-done"><span>' + esc(qLabel(g)) + ' · ' + esc(g.trade || '') + ' → <b>' + esc(g.cname) + '</b></span>' +
+      (!g.jstatus || g.jstatus === 'New' ? '<form method="post" action="/admin/quotes/' + g.id + '/unmatch" class="inline" onsubmit="return confirm(\'Take this job back from the pro?\')">' + hidden(me) + '<input type="hidden" name="back" value="home"><button class="btn ghost sm">Take it back</button></form>' : '<span class="muted">Pro has started it</span>') + '</div>').join('') + '</div>';
+  }
+  return b + '</section>';
+}
 export async function matchQuote(env, qid, cid, actor) {
   const q = await env.DB.prepare('SELECT * FROM quotes WHERE id = ?').bind(qid).first();
   if (!q) { return 'Request not found.'; }
@@ -463,9 +493,10 @@ export async function hubRoute(ctx, p, M, form) {
     const id = Number(m[1]);
     if (M === 'POST' && m[2] === 'match') {
       const e = await matchQuote(ctx.env, id, Number(form.get('contractor_id')) || 0, ctx.me.email);
+      if (!e && form.get('back') === 'home') { return redirect('/admin?m=given#give'); }
       return e ? adminQuote(ctx, id, '', e) : redirect('/admin/quotes/' + id + '?m=matched');
     }
-    if (M === 'POST' && m[2] === 'unmatch') { return unmatchQuote(ctx, id); }
+    if (M === 'POST' && m[2] === 'unmatch') { const r = await unmatchQuote(ctx, id); return form.get('back') === 'home' && r && r.status === 303 && /m=unmatched/.test(r.headers.get('Location') || '') ? redirect('/admin?m=takenback#give') : r; }
     if (M === 'POST') { return adminSaveQuote(ctx, id, form); }
     return adminQuote(ctx, id, fl);
   }

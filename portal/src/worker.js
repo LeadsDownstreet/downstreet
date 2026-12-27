@@ -8,7 +8,7 @@
 // Secrets (optional): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY,
 //       DATA_KEY and HASH_KEY (encryption at rest and keyed code hashes, see secure.js).
 
-import {hubRoute, syncRoute, profileBanner} from './hub.js';
+import {hubRoute, syncRoute, profileBanner, giveJobsPanel} from './hub.js';
 import {mfaRoute} from './admin2fa.js';
 import {secureDB, keyedHash, hashMatches, safeEqual, encryptExisting, plainCount} from './secure.js';
 import {dueNotice, dueWhen, invChip, duesRoute, newDueDate} from './dues.js';
@@ -465,6 +465,7 @@ async function adminOverview(ctx) {
   const st = await todoState(ctx);
   let b = (showTodo(ctx) ? todoOverlay(ctx, st) : '') + '<p class="eyebrow">Admin</p><h1>Downstreet Pro portal</h1>' + adminNav('/admin') + todoButton(st) + note(ctx.flash);
   b += await adminAlerts(env);
+  b += await giveJobsPanel(ctx);
   b += '<div class="kpis">' + [['hot', 'Quote requests to match', nq.n, '<a href="/admin/quotes" style="color:#1E2226">Match them</a>'], ['', 'Active pros', c.n, (c.av || 0) + ' available now'], ['', 'New jobs', j.n || 0, 'Not yet worked'], ['', 'In progress', j.o || 0, 'Booked or quoted'], ['', 'Selected', j.w || 0, 'All time'],
     ['', 'Fees owed', money(i.owed), (i.z ? i.z + ' Zelle to confirm' : 'Not paid yet')], ['', 'Fees paid', money(i.paid), 'All time']]
     .map(k => '<div class="kpi ' + k[0] + '"><span>' + k[1] + '</span><b>' + k[2] + '</b><span>' + k[3] + '</span></div>').join('') + '</div>';
@@ -754,7 +755,7 @@ async function route(req, env) {
   const ctx = {req: req, env: env, url: url, me: me, lang: lang, t: W[lang], stripeTest: /^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY || '')};
   const mk = url.searchParams.get('m');
   const FL = {won: tpl(ctx.t.savedWon, {fee: money(Number(url.searchParams.get('f')) || 0), date: fmtDate(url.searchParams.get('d'), lang)}), ok: ctx.t.saved, bad: ctx.t.savedBad,
-    added: 'Contractor added.', saved: 'Saved.', deleted: 'Deleted.', paid: 'Marked paid.', void: 'Invoice canceled.', reopen: 'Invoice reopened.', signedout: '', again: ctx.t.expiredSession, accepted: acceptedFlash(lang)};
+    added: 'Contractor added.', saved: 'Saved.', deleted: 'Deleted.', paid: 'Marked paid.', void: 'Invoice canceled.', reopen: 'Invoice reopened.', signedout: '', again: ctx.t.expiredSession, accepted: acceptedFlash(lang), given: 'Job sent. It’s in the pro’s portal now. Give them a call or text so they know.', takenback: 'Taken back. The request is waiting again.'};
   ctx.flash = mk && FL[mk] != null ? FL[mk] : '';
   ctx.mode = mode;
   if (mode === 'admin' && ['/', '/signin', '/signin/verify', '/signout', '/lang'].indexOf(p) < 0 && p.indexOf('/admin') !== 0) { return notFound(ctx); }

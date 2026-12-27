@@ -27,7 +27,7 @@ async function builtIn(ctx, day) {
   const ended = n(await env.DB.prepare('SELECT COUNT(*) n FROM contractors WHERE agreement_ended_at IS NOT NULL').first());
   const restored = n(await env.DB.prepare(ev).bind('agreement_restored', day).first());
   const items = [
-    {key: 'match', label: 'Find jobs for contractors', sub: 'Match each new quote request with a pro.', href: '/admin/quotes', done: matched, total: matched + waitQ},
+    {key: 'match', label: 'Find jobs for contractors', sub: 'Match each new quote request with a pro.', href: '/admin/todo/hide?to=give', done: matched, total: matched + waitQ},
     {key: 'more', label: 'Answer requests for more time', sub: 'Approve or decline each one.', href: '/admin/extensions', done: decided, total: decided + waitX},
     {key: 'late', label: 'Follow up on overdue fees', sub: 'Call or text the pros whose fee is past due.', href: '/admin/invoices', done: lateDone, total: lateDone + late},
     {key: 'bad', label: 'Look over bad-lead reports', sub: 'Pros reported these today. Check each one is fair.', href: '/admin/jobs', done: 0, total: bad, manualOnly: true}
@@ -126,7 +126,7 @@ const KEYS = ['match', 'more', 'late', 'bad', 'ended', 'secure'];
 export async function todoRoute(ctx, p, M, form) {
   if (p.indexOf('/admin/todo') !== 0 || !ctx.me || !ctx.me.is_admin) { return null; }
   const env = ctx.env, back = redirect('/admin?todo=1');
-  if (p === '/admin/todo/hide') { return redirect('/admin', {'Set-Cookie': COOKIE + '=' + seenTag(ctx) + '; Path=/admin; HttpOnly; Secure; SameSite=Lax; Max-Age=172800'}); }
+  if (p === '/admin/todo/hide') { return redirect(ctx.url.searchParams.get('to') === 'give' ? '/admin#give' : '/admin', {'Set-Cookie': COOKIE + '=' + seenTag(ctx) + '; Path=/admin; HttpOnly; Secure; SameSite=Lax; Max-Age=172800'}); }
   if (M !== 'POST') { return null; }
   if (p === '/admin/todo/add') {
     const text = clip(form.get('text'), 140);
