@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS contractors (
   active INTEGER NOT NULL DEFAULT 1,
   available INTEGER NOT NULL DEFAULT 1,
   available_note TEXT,
+  agreement_ended_at TEXT,
+  agreement_end_invoice INTEGER,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS jobs (
@@ -148,3 +150,16 @@ CREATE TABLE IF NOT EXISTS admin_factors (
   last_used_at TEXT
 );
 CREATE INDEX IF NOT EXISTS factors_by_contractor ON admin_factors(contractor_id);
+CREATE TABLE IF NOT EXISTS extensions (
+  id INTEGER PRIMARY KEY,
+  invoice_id INTEGER NOT NULL UNIQUE REFERENCES invoices(id),
+  contractor_id INTEGER NOT NULL REFERENCES contractors(id),
+  days INTEGER NOT NULL,
+  reason TEXT,
+  status TEXT NOT NULL DEFAULT 'pending',
+  old_due TEXT,
+  new_due TEXT,
+  decided_by TEXT,
+  decided_at TEXT,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

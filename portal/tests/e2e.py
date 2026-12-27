@@ -47,7 +47,7 @@ r = pro.get(B + '/invoices'); check('invoices list', 'INV-1001' in r.text and 'I
 r = pro.get(B + '/jobs/3'); c = csrf(r.text)
 r = pro.post(B + '/jobs/3', data={'csrf': c, 'status': 'Won', 'amount': '12,500', 'collected_on': '2026-12-20'}, headers=H, allow_redirects=False)
 check('report won redirects', r.status_code == 303)
-r = pro.get(B + r.headers['Location']); check('won message with fee', '$2,250' in r.text and 'Marked won' in r.text)
+r = pro.get(B + r.headers['Location']); check('won message with fee', '$2,250' in r.text and 'Saved as Selected' in r.text)
 r = pro.post(B + '/jobs/3', data={'csrf': 'bad', 'status': 'Lost'}, headers=H, allow_redirects=False); check('bad csrf refused', r.status_code == 303 and 'signin' in r.headers['Location'])
 r = pro.post(B + '/jobs/3', data={'csrf': c, 'status': 'Lost'}, headers=H); check('closed job locked', 'closed' in r.text)
 r = pro.post(B + '/jobs/1', data={'csrf': c, 'status': 'Bad lead'}, headers=H); check('bad lead needs reason', 'Pick what was wrong' in r.text)
@@ -181,6 +181,37 @@ if len(sys.argv) > 2:  # 3 days or less left: amber notice that asks for attenti
     r = t1.get(B + '/jobs'); check('due-soon notice', 'Please pay your invoice soon' in r.text and 'This needs your attention now. Paying on time keeps your agreement with Downstreet in good standing, and overdue fees put it at risk.' in r.text and 'Pay $150 now' in r.text and '2 days left' in r.text and 'role="alert"' in r.text)
     r = adm.get(B + '/admin/invoices/' + str(soon_id) + '/reminder'); check('due-soon email wording', 'Please pay soon: INV-' in r.text and 'overdue fees put it at risk' in r.text)
     dbc.execute('DELETE FROM invoices WHERE id = ?', (soon_id,)); dbc.commit(); dbc.close()
+
+# Dec 27: "Selected" instead of "Won", small fee calculator, more time on an invoice
+r = jd.get(B + '/jobs'); check('selected wording, no won', 'Selected' in r.text and '>Won<' not in r.text and 'Won this month' not in r.text)
+check('fee calculator on my jobs', 'Fee calculator' in r.text and 'id="fc-fee"' in r.text and "jobs you aren’t selected for" in r.text)
+r = jd.get(B + '/jobs?amt=13800'); check('calculator works without javascript', '$2,380' in r.text and '$11,420' in r.text)
+r = adm.get(B + '/admin/jobs'); check('admin says selected', 'Selected' in r.text and '>Won<' not in r.text)
+open_inv = re.search(r'/invoices/(\d+)"', jd.get(B + '/invoices').text)
+soon = [m for m in re.findall(r'href="/invoices/(\d+)"', jd.get(B + '/invoices').text)]
+r = jd.get(B + '/invoices/' + soon[-1]); check('more time form on invoice', 'Need more time?' in r.text and 'name="days"' in r.text)
+xid = soon[-1]
+r = jd.post(B + '/invoices/' + xid + '/extension', data={'csrf': csrf(r.text), 'days': '9', 'reason': ''}, headers=H, allow_redirects=False); check('reason needed', 'x=reason' in r.headers.get('Location', ''))
+r = jd.get(B + '/invoices/' + xid)
+r = jd.post(B + '/invoices/' + xid + '/extension', data={'csrf': csrf(r.text), 'days': '9', 'reason': 'Homeowner check clears Friday'}, headers=H, allow_redirects=False)
+r = jd.get(B + r.headers['Location']); check('request sent and shown', 'Your request was sent' in r.text and 'You asked for 7 more days' in r.text)
+r = jd.post(B + '/invoices/' + xid + '/extension', data={'csrf': csrf(r.text), 'days': '3', 'reason': 'again'}, headers=H, allow_redirects=False); check('only one request per invoice', 'x=used' in r.headers.get('Location', ''))
+r = adm.get(B + '/admin'); check('admin sees request waiting', 'for more time</b> waiting' in r.text)
+r = adm.get(B + '/admin/extensions'); check('admin list shows request', 'Homeowner check clears Friday' in r.text and '7 more days' in r.text)
+eid = re.search(r'/admin/extensions/(\d+)/approve', r.text).group(1)
+r = jd.post(B + '/admin/extensions/' + eid + '/approve', data={'csrf': csrf(jd.get(B + '/jobs').text)}, headers=H, allow_redirects=False); check('pro cannot approve', r.status_code in (403, 404) or 'signin' in r.headers.get('Location', ''))
+r = adm.post(B + '/admin/extensions/' + eid + '/approve', data={'csrf': csrf(adm.get(B + '/admin/extensions').text)}, headers=H, allow_redirects=False)
+r = jd.get(B + '/invoices/' + xid); check('pro sees approved final date', 'More time approved' in r.text and 'This is the final date' in r.text)
+if len(sys.argv) > 2:
+    import sqlite3; dbc = sqlite3.connect(sys.argv[2])
+    dbc.execute("UPDATE invoices SET due_on = date('now', '-6 hours', '-1 day') WHERE id = ?", (xid,)); dbc.commit()
+    r = jd.get(B + '/jobs'); r = jd.get(B + '/jobs'); check('agreement ends after extended date passes', 'Your agreement with Downstreet has ended' in r.text)
+    r = adm.get(B + '/admin'); check('admin alerted', 'Agreement ended:' in r.text and 'John Doe' in r.text)
+    jdid = dbc.execute("SELECT id FROM contractors WHERE email = 'john.doe@example.com'").fetchone()[0]
+    r = adm.get(B + '/admin/contractors/' + str(jdid)); check('restore button', 'Restore agreement' in r.text)
+    r = adm.post(B + '/admin/contractors/' + str(jdid) + '/restore', data={'csrf': csrf(r.text)}, headers=H, allow_redirects=False)
+    check('restored', dbc.execute("SELECT agreement_ended_at FROM contractors WHERE id = ?", (jdid,)).fetchone()[0] is None)
+    dbc.close()
 
 # phone app and one-tap Accept (Dec 25)
 r = requests.get(B + '/manifest.webmanifest'); mf = r.json() if r.status_code == 200 else {}

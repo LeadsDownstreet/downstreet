@@ -20,6 +20,7 @@ export const ENCRYPTED = {
   contractors: ['phone'],
   outbox: ['to_email', 'subject', 'body'],
   admin_factors: ['secret'],
+  extensions: ['reason'],
   messages: ['body']
 };
 const PREFIX = 'enc1:';

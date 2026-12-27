@@ -1,6 +1,7 @@
 // Downstreet Pro portal, part 3: telling pros when an invoice is due.
 // A notice on the pro's pages, an Overdue mark, and email reminders that start once the mailer is set up.
 // Keep this file free of backticks.
+import {endedNotice, endLapsed, xw} from './extensions.js';
 import {esc, html, shell, redirect, note, hidden, money, fmtDate, today, logEvent, adminNav, sendMail, mailReady, invNo, addDays, tpl} from './worker.js';
 
 export const DUE_DAYS = 7; // A fee is due 7 days after Downstreet's invoice (decided Dec 25).
@@ -67,14 +68,17 @@ export function invChip(t, i, lang) {
 // The notice a pro sees at the top of My jobs and Invoices while a fee is open.
 export async function dueNotice(ctx) {
   const me = ctx.me, L = ctx.lang, w = DW[L] || DW.en;
-  const rows = (await ctx.env.DB.prepare("SELECT i.*, j.lead_id, j.title FROM invoices i LEFT JOIN jobs j ON j.id = i.job_id WHERE i.contractor_id = ? AND i.status = 'open' ORDER BY i.due_on, i.id").bind(me.id).all()).results;
-  if (!rows.length) { return ''; }
+  await endLapsed(ctx.env);
+  const ended = await endedNotice(ctx);
+  const rows = (await ctx.env.DB.prepare("SELECT i.*, j.lead_id, j.title, (SELECT status FROM extensions WHERE invoice_id = i.id) xstatus FROM invoices i LEFT JOIN jobs j ON j.id = i.job_id WHERE i.contractor_id = ? AND i.status = 'open' ORDER BY i.due_on, i.id").bind(me.id).all()).results;
+  if (!rows.length) { return ended; }
   const late = rows.filter(isOverdue).length, soon = rows.filter(isDueSoon).length, urgent = late || soon;
   const head = late ? (late === 1 ? w.late1 : tpl(w.lateN, {n: late})) : soon ? (soon === 1 ? w.soon1 : tpl(w.soonN, {n: soon})) : (rows.length === 1 ? w.one : tpl(w.many, {n: rows.length}));
   const color = late ? RED : soon ? AMBER : 'var(--accent)';
-  let b = '<section class="card" role="' + (urgent ? 'alert' : 'status') + '" style="display:flex;flex-direction:column;gap:12px;border:2px solid ' + color + (urgent ? ';border-left-width:8px' : '') + '">' +
+  let b = ended + '<section class="card" role="' + (urgent ? 'alert' : 'status') + '" style="display:flex;flex-direction:column;gap:12px;border:2px solid ' + color + (urgent ? ';border-left-width:8px' : '') + '">' +
     '<h2 style="font-size:22px' + (urgent ? ';color:' + color : '') + '">' + esc(head) + '</h2>' +
-    (urgent ? '<p style="margin:0;font-weight:600">' + esc(late ? w.subLate : w.subSoon) + '</p>' : '') + '<p class="muted">' + esc(w.sub) + '</p>';
+    (urgent ? '<p style="margin:0;font-weight:600">' + esc(late ? w.subLate : w.subSoon) + '</p>' : '') +
+    (rows.some(i => i.xstatus === 'approved' && (isDueSoon(i) || isOverdue(i))) ? '<p style="margin:0;font-weight:600">' + esc(xw(L).finalSoon) + '</p>' : '') + '<p class="muted">' + esc(w.sub) + '</p>';
   b += rows.map(i => {
     const d = daysLeft(i.due_on);
     return '<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:12px">' +
@@ -93,19 +97,20 @@ export function reminderText(i, c) {
   const L = c.lang === 'es' ? 'es' : 'en', w = DW[L], d = daysLeft(i.due_on), no = invNo(i.id), amt = money(i.amount_cents), date = fmtDate(i.due_on, L);
   const job = (i.lead_id ? i.lead_id + ' ' : '') + (i.title ? '(' + i.title + ')' : '');
   const subject = d < 0 ? tpl(w.mLate, {no: no, amt: amt}) : d === 0 ? tpl(w.mToday, {no: no, amt: amt}) : tpl(d <= SOON_DAYS ? w.mSoonUrgent : w.mSoon, {no: no, amt: amt, date: date});
-  const urge = d < 0 ? [w.subLate, ''] : d <= SOON_DAYS ? [w.subSoon, ''] : [];
+  const urge = (d < 0 ? [w.subLate, ''] : d <= SOON_DAYS ? [w.subSoon, ''] : []).concat(i.xstatus === 'approved' && d <= SOON_DAYS ? [xw(L).finalSoon, ''] : []);
   const body = [tpl(w.mHi, {name: (c.name || '').split(' ')[0]}), '', d < 0 ? tpl(w.mBodyLate, {job: job, amt: amt, date: date, n: -d}) : tpl(w.mBody1, {job: job, amt: amt, date: date}), ''].concat(urge, [
     w.mPay, PORTAL + '/invoices/' + i.id, '', w.mPaid, '', w.mBye]).join('\n');
   return {subject: subject, body: body};
 }
 async function openWithPro(env, where, args) {
-  return (await env.DB.prepare("SELECT i.*, j.lead_id, j.title, c.name cname, c.email cemail, c.lang clang, c.active cactive FROM invoices i JOIN contractors c ON c.id = i.contractor_id LEFT JOIN jobs j ON j.id = i.job_id WHERE i.status = 'open'" + where).bind(...args).all()).results;
+  return (await env.DB.prepare("SELECT i.*, j.lead_id, j.title, c.name cname, c.email cemail, c.lang clang, c.active cactive, (SELECT status FROM extensions WHERE invoice_id = i.id) xstatus FROM invoices i JOIN contractors c ON c.id = i.contractor_id LEFT JOIN jobs j ON j.id = i.job_id WHERE i.status = 'open'" + where).bind(...args).all()).results;
 }
 function realEmail(e) { return !!e && !/@example\.com$/i.test(e); }
 
 // Runs once a day from the Worker's schedule. Sends nothing until the mailer (MAILER_URL or Resend) is set up.
 export async function runReminders(env) {
   const out = {sent: 0, failed: 0, skipped: 0};
+  out.ended = await endLapsed(env); // agreements whose extended due date passed unpaid
   if (!mailReady(env)) { out.note = 'mailer not set up'; return out; }
   for (const i of await openWithPro(env, ' AND i.due_on IS NOT NULL AND c.active = 1', [])) {
     const step = stepFor(daysLeft(i.due_on));
@@ -125,7 +130,7 @@ export async function runReminders(env) {
 // ---------- admin: preview or send a reminder ----------
 async function adminReminder(ctx, id, msg, err) {
   const env = ctx.env, me = ctx.me;
-  const i = (await env.DB.prepare('SELECT i.*, j.lead_id, j.title, c.name cname, c.email cemail, c.lang clang FROM invoices i JOIN contractors c ON c.id = i.contractor_id LEFT JOIN jobs j ON j.id = i.job_id WHERE i.id = ?').bind(id).first());
+  const i = (await env.DB.prepare('SELECT i.*, j.lead_id, j.title, c.name cname, c.email cemail, c.lang clang, (SELECT status FROM extensions WHERE invoice_id = i.id) xstatus FROM invoices i JOIN contractors c ON c.id = i.contractor_id LEFT JOIN jobs j ON j.id = i.job_id WHERE i.id = ?').bind(id).first());
   if (!i) { return null; }
   const sent = (await env.DB.prepare('SELECT step, sent_at FROM reminders WHERE invoice_id = ? ORDER BY sent_at').bind(id).all()).results;
   const m = reminderText(i, {name: i.cname, lang: i.clang}), d = daysLeft(i.due_on);

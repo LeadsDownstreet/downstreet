@@ -132,7 +132,7 @@ async function adminPros(ctx, msg, err) {
     return '<article class="card job"><div class="top"><div style="display:flex;flex-direction:column;gap:6px"><h2 style="font-size:22px">' + esc(c.name) + '</h2><span class="muted">' + esc(c.business || 'No company name') + '</span>' +
       (spec ? '<span class="chip New" style="align-self:flex-start;font-size:14px">★ Specializes in ' + esc(spec) + '</span>' : '<span class="chip" style="align-self:flex-start">No specialty picked</span>') + '</div>' +
       '<div class="row">' + availChip(c) + (c.is_admin ? '<span class="chip">admin</span>' : '') + (c.active ? '' : '<span class="chip void">off</span>') + '<a class="btn ghost sm" href="/admin/contractors/' + c.id + '">Open</a></div></div>' +
-      '<div class="meta"><span>' + x.tr.length + ' trade' + (x.tr.length === 1 ? '' : 's') + '</span><span>' + c.open_jobs + ' open job' + (c.open_jobs === 1 ? '' : 's') + '</span><span>' + c.won_jobs + ' won</span>' + (c.owed ? '<span>Owes <b>' + money(c.owed) + '</b></span>' : '') + '</div>' +
+      '<div class="meta"><span>' + x.tr.length + ' trade' + (x.tr.length === 1 ? '' : 's') + '</span><span>' + c.open_jobs + ' open job' + (c.open_jobs === 1 ? '' : 's') + '</span><span>' + c.won_jobs + ' selected</span>' + (c.owed ? '<span>Owes <b>' + money(c.owed) + '</b></span>' : '') + '</div>' +
       '<div>' + tradeChips(x.tr, 'en', 'Specialized') + '</div>' +
       '<div class="meta">' + (c.phone ? '<a href="tel:' + esc(String(c.phone).replace(/[^0-9+]/g, '')) + '">' + esc(c.phone) + '</a>' : '') + '<span>' + esc(c.email) + '</span><span>' + (c.lang === 'es' ? 'Spanish' : 'English') + '</span></div></article>';
   }).join('') || '<div class="card"><p>No one matches that search.</p></div>') + '</div>';
@@ -166,6 +166,7 @@ async function adminPro(ctx, id, msg, err, linkUrl) {
   const tr = await tradesOf(env, id), spec = (tr.filter(r => r.specialized)[0] || {}).trade || '';
   const jobs = (await env.DB.prepare("SELECT id, lead_id, title, status FROM jobs WHERE contractor_id = ? ORDER BY CASE status WHEN 'New' THEN 0 WHEN 'Booked' THEN 1 WHEN 'Quoted' THEN 2 ELSE 3 END, id DESC LIMIT 12").bind(id).all()).results;
   let b = '<p><a href="/admin/contractors">← Contractors</a></p><div class="row"><h1>' + esc(c.name) + '</h1>' + availChip(c) + '</div>' + note(msg) + note(err, 'err');
+  if (c.agreement_ended_at) { b += '<div class="card row" style="justify-content:space-between;border:2px solid #C2410C"><span><b>Agreement ended ' + esc(c.agreement_ended_at) + '.</b> An invoice wasn\u2019t paid by its extended due date, so they get no new jobs.</span><form method="post" action="/admin/contractors/' + c.id + '/restore">' + hidden(me) + '<button class="btn ghost sm">Restore agreement</button></form></div>'; }
   if (linkUrl) {
     b += '<div class="card stack" style="max-width:none"><h2>Sign-in link for ' + esc(c.name) + '</h2><p>Text or email this to them yourself. It signs them in once, works for ' + LINK_DAYS + ' days, and is shown only now.</p><p class="code" id="lnk">' + esc(linkUrl) + '</p>' +
       '<div><button type="button" class="btn sm" onclick="navigator.clipboard.writeText(document.getElementById(\'lnk\').textContent);this.textContent=\'Copied\'">Copy link</button></div></div>';
@@ -176,7 +177,7 @@ async function adminPro(ctx, id, msg, err, linkUrl) {
     '<label>Language<select name="lang">' + opt('en', 'English', c.lang) + opt('es', 'Español', c.lang) + '</select></label><label>Account<select name="active">' + opt('1', 'Active, can sign in', c.active) + opt('0', 'Turned off', c.active) + '</select></label></div>' +
     tradesForm('en', tr.map(r => r.trade), spec) + availForm('en', c) + '<div><button class="btn">Save</button></div></form>';
   b += '<div class="card row"><form method="post" action="/admin/contractors/' + c.id + '/link" class="inline">' + hidden(me) + '<button class="btn ghost">Make sign-in link</button></form><a class="btn ghost" href="/admin/jobs?c=' + c.id + '">All their jobs</a><a class="btn ghost" href="/admin/jobs/new?c=' + c.id + '">Add a job for them</a></div>';
-  if (jobs.length) { b += '<div class="card scroll"><h2>Recent jobs</h2><table><tbody>' + jobs.map(j => '<tr><td><b>' + esc(j.lead_id || '#' + j.id) + '</b></td><td>' + esc(j.title) + '</td><td>' + esc(j.status) + '</td><td class="r"><a href="/admin/jobs/' + j.id + '">Edit</a></td></tr>').join('') + '</tbody></table></div>'; }
+  if (jobs.length) { b += '<div class="card scroll"><h2>Recent jobs</h2><table><tbody>' + jobs.map(j => '<tr><td><b>' + esc(j.lead_id || '#' + j.id) + '</b></td><td>' + esc(j.title) + '</td><td>' + esc(j.status === 'Won' ? 'Selected' : j.status) + '</td><td class="r"><a href="/admin/jobs/' + j.id + '">Edit</a></td></tr>').join('') + '</tbody></table></div>'; }
   return html(shell(ctx, c.name, b, 'admin'));
 }
 async function adminSavePro(ctx, id, f) {
@@ -251,7 +252,7 @@ async function adminAddQuote(ctx, f) {
   return redirect('/admin/quotes/' + id + '?m=qadded');
 }
 async function candidates(env, trade) {
-  const rows = (await env.DB.prepare("SELECT c.*, t.specialized, (SELECT COUNT(*) FROM jobs WHERE contractor_id = c.id AND status IN ('New','Booked','Quoted')) open_jobs FROM contractors c JOIN contractor_trades t ON t.contractor_id = c.id AND t.trade = ? WHERE c.active = 1 AND c.is_admin = 0 ORDER BY c.available DESC, t.specialized DESC, open_jobs ASC, c.name").bind(trade || '').all()).results;
+  const rows = (await env.DB.prepare("SELECT c.*, t.specialized, (SELECT COUNT(*) FROM jobs WHERE contractor_id = c.id AND status IN ('New','Booked','Quoted')) open_jobs FROM contractors c JOIN contractor_trades t ON t.contractor_id = c.id AND t.trade = ? WHERE c.active = 1 AND c.is_admin = 0 AND c.agreement_ended_at IS NULL ORDER BY c.available DESC, t.specialized DESC, open_jobs ASC, c.name").bind(trade || '').all()).results;
   return rows;
 }
 async function adminQuote(ctx, id, msg, err) {
@@ -298,6 +299,7 @@ export async function matchQuote(env, qid, cid, actor) {
   if (q.status !== 'New') { return 'This request isn’t open anymore.'; }
   const c = await env.DB.prepare('SELECT * FROM contractors WHERE id = ? AND active = 1').bind(cid).first();
   if (!c) { return 'Pick an active contractor.'; }
+  if (c.agreement_ended_at) { return c.name + '\u2019s agreement has ended, so they can\u2019t get new jobs. Restore it on their contractor page first.'; }
   const lead = q.lead_id || 'Q-' + q.id;
   const title = (q.details ? clip(q.details.split(/[.\n]/)[0], 80) : '') || q.trade || 'Homeowner request';
   let jid;

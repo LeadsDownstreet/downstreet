@@ -12,6 +12,8 @@ import {hubRoute, syncRoute, profileBanner} from './hub.js';
 import {mfaRoute} from './admin2fa.js';
 import {secureDB, keyedHash, hashMatches, safeEqual, encryptExisting, plainCount} from './secure.js';
 import {dueNotice, dueWhen, invChip, duesRoute, newDueDate} from './dues.js';
+import {extRoute, extensionBox, adminAlerts} from './extensions.js';
+import {feeCalc} from './calc.js';
 import {homeRoute, chatRoute, msgCounts, chatLink, setHomeowner} from './chat.js';
 import {PHONE_CSS, HEAD_TAGS, SW_REGISTER, phonePublic, phoneRoute, installHint, jobActions, acceptedChip, acceptedFlash} from './phone.js';
 
@@ -58,14 +60,14 @@ const W = {
     mailOff: 'Email sign-in isn’t switched on yet. Ask Downstreet to text you a sign-in link.', notPro: 'Not a Downstreet pro yet?', apply: 'Apply on the Pro site',
     linkH: 'Sign in as {name}', linkP: 'This link signs you in on this device. It works once.', linkGo: 'Continue', linkBad: 'This sign-in link has expired or was already used. Ask Downstreet for a new one, or sign in with your email.',
     hi: 'Hi, {name}', hiP: 'Every job we’ve sent you, where it stands, and what you owe on jobs you’ve been paid for.',
-    kNew: 'New', kNewS: 'Call these first', kOpen: 'In progress', kOpenS: 'Booked or quoted', kWon: 'Won this month', kWonS: '{amt} collected', kDue: 'Fees due', kDueS: 'Due by {date}', kDueNone: 'Nothing owed',
+    kNew: 'New', kNewS: 'Call these first', kOpen: 'In progress', kOpenS: 'Booked or quoted', kWon: 'Selected this month', kWonS: '{amt} collected', kDue: 'Fees due', kDueS: 'Due by {date}', kDueNone: 'Nothing owed',
     oweBar: 'You have {n} open invoice(s) for {amt}.', payNow: 'Pay now', noJobs: 'No jobs yet. When we send you a homeowner, it shows up here.',
     lead: 'Lead', job: 'Job', where: 'Where', status: 'Status', sent: 'Sent', next: 'Next step', collected: 'Collected', feeH: 'Fee', homeowner: 'Homeowner', details: 'Details', update: 'Update', view: 'Open',
-    st_New: 'New', st_Booked: 'Booked', st_Quoted: 'Quoted', st_Won: 'Won', 'st_Lost': 'Lost', 'st_Bad lead': 'Credited', st_Paid: 'Fee paid',
-    back: 'Back to my jobs', updH: 'Update this job', updP: 'Tell us where it stands. If you won it, we figure the fee from what you collected.',
+    st_New: 'New', st_Booked: 'Booked', st_Quoted: 'Quoted', st_Won: 'Selected', 'st_Lost': 'Lost', 'st_Bad lead': 'Credited', st_Paid: 'Fee paid',
+    back: 'Back to my jobs', updH: 'Update this job', updP: 'Tell us where it stands. If the homeowner selected you and paid you, we figure the fee from what you collected.',
     nextStep: 'Next step (optional)', nextPh: 'Visit Thu 5:30 PM', amount: 'Amount you collected', collectedOn: 'Date you were paid', reason: 'What was wrong with the lead?',
     save: 'Save update', pickStatus: 'Pick what happened with the job.', needAmt: 'Add the amount you collected so we can figure the fee.', needReason: 'Pick what was wrong with the lead.',
-    savedWon: 'Marked won. The fee is {fee}, due by {date}. You can pay it on the invoice.', saved: 'Saved. Thanks for keeping us posted.', savedBad: 'Credited. It won’t count against you.',
+    savedWon: 'Saved as Selected. The fee is {fee}, due by {date}. You can pay it on the invoice.', saved: 'Saved. Thanks for keeping us posted.', savedBad: 'Credited. It won’t count against you.',
     locked: 'This job is closed. If something’s wrong, call or text Downstreet and we’ll fix it.', feeRule: 'Fees are figured per job: 20% of the first $10,000 collected and 10% of anything above.',
     r_Wrong_number: 'Wrong number', r_Duplicate: 'Duplicate', r_Outside: 'Outside my area', r_Trade: 'Not my trade', r_Fake: 'Not a real job',
     invH: 'Your invoices', invNone: 'No invoices yet.', invoice: 'Invoice', amountH: 'Amount', due: 'Due', i_open: 'Open', i_zelle_sent: 'Zelle sent', i_paid: 'Paid', i_void: 'Canceled', i_processing: 'Processing',
@@ -85,14 +87,14 @@ const W = {
     mailOff: 'La entrada por correo todavía no está activada. Pida a Downstreet que le mande un enlace para entrar.', notPro: '¿Todavía no es pro de Downstreet?', apply: 'Solicite en el sitio de pros',
     linkH: 'Entrar como {name}', linkP: 'Este enlace abre su cuenta en este aparato. Sirve una sola vez.', linkGo: 'Continuar', linkBad: 'Este enlace venció o ya se usó. Pida uno nuevo a Downstreet o entre con su correo.',
     hi: 'Hola, {name}', hiP: 'Cada trabajo que le mandamos, cómo va y lo que debe de los trabajos que ya le pagaron.',
-    kNew: 'Nuevos', kNewS: 'Llame primero a estos', kOpen: 'En curso', kOpenS: 'Agendados o cotizados', kWon: 'Ganados este mes', kWonS: '{amt} cobrados', kDue: 'Cuotas por pagar', kDueS: 'Vence el {date}', kDueNone: 'No debe nada',
+    kNew: 'Nuevos', kNewS: 'Llame primero a estos', kOpen: 'En curso', kOpenS: 'Agendados o cotizados', kWon: 'Seleccionados este mes', kWonS: '{amt} cobrados', kDue: 'Cuotas por pagar', kDueS: 'Vence el {date}', kDueNone: 'No debe nada',
     oweBar: 'Tiene {n} factura(s) abierta(s) por {amt}.', payNow: 'Pagar ahora', noJobs: 'Todavía no hay trabajos. Cuando le mandemos un cliente, aparecerá aquí.',
     lead: 'Cliente', job: 'Trabajo', where: 'Dónde', status: 'Estado', sent: 'Enviado', next: 'Siguiente paso', collected: 'Cobrado', feeH: 'Cuota', homeowner: 'Dueño de casa', details: 'Detalles', update: 'Actualizar', view: 'Abrir',
-    st_New: 'Nuevo', st_Booked: 'Agendado', st_Quoted: 'Cotizado', st_Won: 'Ganado', 'st_Lost': 'Perdido', 'st_Bad lead': 'Acreditado', st_Paid: 'Cuota pagada',
-    back: 'Volver a mis trabajos', updH: 'Actualizar este trabajo', updP: 'Díganos cómo va. Si lo ganó, calculamos la cuota con lo que cobró.',
+    st_New: 'Nuevo', st_Booked: 'Agendado', st_Quoted: 'Cotizado', st_Won: 'Seleccionado', 'st_Lost': 'Perdido', 'st_Bad lead': 'Acreditado', st_Paid: 'Cuota pagada',
+    back: 'Volver a mis trabajos', updH: 'Actualizar este trabajo', updP: 'Díganos cómo va. Si el cliente lo seleccionó y le pagó, calculamos la cuota con lo que cobró.',
     nextStep: 'Siguiente paso (opcional)', nextPh: 'Visita jue 5:30 PM', amount: 'Cantidad que cobró', collectedOn: 'Fecha en que le pagaron', reason: '¿Qué estuvo mal con el cliente?',
     save: 'Guardar', pickStatus: 'Elija qué pasó con el trabajo.', needAmt: 'Ponga la cantidad que cobró para calcular la cuota.', needReason: 'Elija qué estuvo mal con el cliente.',
-    savedWon: 'Marcado como ganado. La cuota es {fee} y vence el {date}. Puede pagarla en la factura.', saved: 'Guardado. Gracias por mantenernos al tanto.', savedBad: 'Acreditado. No cuenta en su contra.',
+    savedWon: 'Guardado como Seleccionado. La cuota es {fee} y vence el {date}. Puede pagarla en la factura.', saved: 'Guardado. Gracias por mantenernos al tanto.', savedBad: 'Acreditado. No cuenta en su contra.',
     locked: 'Este trabajo está cerrado. Si algo está mal, llame o mande mensaje a Downstreet y lo arreglamos.', feeRule: 'Las cuotas son por trabajo: 20% de los primeros $10,000 cobrados y 10% de lo que pase de eso.',
     r_Wrong_number: 'Número equivocado', r_Duplicate: 'Repetido', r_Outside: 'Fuera de mi zona', r_Trade: 'No es mi oficio', r_Fake: 'No era un trabajo real',
     invH: 'Sus facturas', invNone: 'Todavía no hay facturas.', invoice: 'Factura', amountH: 'Cantidad', due: 'Vence', i_open: 'Abierta', i_zelle_sent: 'Zelle enviado', i_paid: 'Pagada', i_void: 'Cancelada', i_processing: 'En proceso',
@@ -320,7 +322,7 @@ async function pageJobs(ctx) {
     }
     return '<article class="card job" id="job-' + j.id + '"><div class="top"><div class="row"><b>' + esc(j.lead_id || '#' + j.id) + '</b>' + chip(t, st) + acceptedChip(j, L) + '</div></div>' +
       '<h2 style="font-size:20px">' + esc(j.title) + '</h2>' + m + c + jobActions(j, L, me.csrf, showContact(j)) + chatLink(j, L, mc) + '</article>';
-  }).join('') + '</div><p class="muted">' + t.feeRule + '</p>';
+  }).join('') + '</div>' + feeCalc(L, ctx.url.searchParams.get('amt'));
   return html(shell(ctx, t.jobs, b, 'jobs'));
 }
 
@@ -366,7 +368,7 @@ async function postJob(ctx, id, f) {
     if (!a) { return pageJob(ctx, id, '', t.needAmt); }
     if (!isDate(d) || d > addDays(today(), 1)) { d = today(); }
     await env.DB.prepare("UPDATE jobs SET status = 'Won', amount_cents = ?, collected_on = ?, next_step = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(a, d, id).run();
-    await logEvent(env, {contractor_id: me.id, job_id: id, actor: me.email, kind: 'reported', detail: 'Won ' + money(a) + ' on ' + d});
+    await logEvent(env, {contractor_id: me.id, job_id: id, actor: me.email, kind: 'reported', detail: 'Selected ' + money(a) + ' on ' + d});
     const inv = await ensureInvoice(env, Object.assign({}, j, {status: 'Won', amount_cents: a, collected_on: d}), me.email);
     return redirect('/jobs/' + id + '?m=won&f=' + inv.amount_cents + '&d=' + inv.due_on);
   }
@@ -411,6 +413,7 @@ async function pageInvoice(ctx, id, msg, err) {
     b += '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2>' + t.payCard + '</h2><p class="muted">' + t.payCardP + '</p>' +
       (cardOn ? '<form method="post" action="/invoices/' + i.id + '/stripe"><input type="hidden" name="csrf" value="' + esc(me.csrf) + '"><button class="btn">' + t.payCard + ' · ' + money(i.amount_cents) + '</button></form>' + (ctx.stripeTest ? '<p class="note demo">' + t.testMode + '</p>' : '') : '<p>' + t.cardOff + '</p>') + '</div>';
     if (i.status === 'zelle_sent') { b += note(t.zelleSent); }
+    b += await extensionBox(ctx, i);
   } else if (i.status === 'processing') { b += note(t.procMsg); }
   else if (i.status === 'void') { b += note(t.voidMsg); }
   return html(shell(ctx, no, b, 'invoices'));
@@ -437,7 +440,7 @@ async function postStripe(ctx, id) {
 
 // ---------- admin ----------
 function adminNav(active) {
-  return '<div class="row">' + [['/admin', 'Overview'], ['/admin/quotes', 'Quote requests'], ['/admin/contractors', 'Contractors'], ['/admin/jobs', 'Jobs'], ['/admin/invoices', 'Invoices'], ['/admin/sync', 'Sheet backup'], ['/admin/chats', 'Chats'], ['/admin/2fa/setup', 'Sign-in security']]
+  return '<div class="row">' + [['/admin', 'Overview'], ['/admin/quotes', 'Quote requests'], ['/admin/contractors', 'Contractors'], ['/admin/jobs', 'Jobs'], ['/admin/invoices', 'Invoices'], ['/admin/sync', 'Sheet backup'], ['/admin/chats', 'Chats'], ['/admin/extensions', 'More time'], ['/admin/2fa/setup', 'Sign-in security']]
     .map(a => '<a class="btn ' + (a[0] === active ? '' : 'ghost ') + 'sm" href="' + a[0] + '">' + a[1] + '</a>').join('') + '</div>';
 }
 function opt(v, label, sel) { return '<option value="' + esc(v) + '"' + (String(v) === String(sel) ? ' selected' : '') + '>' + esc(label) + '</option>'; }
@@ -451,7 +454,8 @@ async function adminOverview(ctx) {
   const i = await env.DB.prepare("SELECT COALESCE(SUM(CASE WHEN status IN ('open','zelle_sent','processing') THEN amount_cents END),0) owed, COALESCE(SUM(CASE WHEN status='paid' THEN amount_cents END),0) paid, SUM(status='zelle_sent') z FROM invoices").first();
   const ev = (await env.DB.prepare('SELECT e.*, j.lead_id FROM events e LEFT JOIN jobs j ON j.id = e.job_id ORDER BY e.id DESC LIMIT 15').all()).results;
   let b = '<p class="eyebrow">Admin</p><h1>Downstreet Pro portal</h1>' + adminNav('/admin') + note(ctx.flash);
-  b += '<div class="kpis">' + [['hot', 'Quote requests to match', nq.n, '<a href="/admin/quotes" style="color:#1E2226">Match them</a>'], ['', 'Active pros', c.n, (c.av || 0) + ' available now'], ['', 'New jobs', j.n || 0, 'Not yet worked'], ['', 'In progress', j.o || 0, 'Booked or quoted'], ['', 'Won', j.w || 0, 'All time'],
+  b += await adminAlerts(env);
+  b += '<div class="kpis">' + [['hot', 'Quote requests to match', nq.n, '<a href="/admin/quotes" style="color:#1E2226">Match them</a>'], ['', 'Active pros', c.n, (c.av || 0) + ' available now'], ['', 'New jobs', j.n || 0, 'Not yet worked'], ['', 'In progress', j.o || 0, 'Booked or quoted'], ['', 'Selected', j.w || 0, 'All time'],
     ['', 'Fees owed', money(i.owed), (i.z ? i.z + ' Zelle to confirm' : 'Not paid yet')], ['', 'Fees paid', money(i.paid), 'All time']]
     .map(k => '<div class="kpi ' + k[0] + '"><span>' + k[1] + '</span><b>' + k[2] + '</b><span>' + k[3] + '</span></div>').join('') + '</div>';
   const plainLeft = await plainCount(env);
@@ -545,11 +549,11 @@ async function adminJobForm(ctx, id, err) {
     '<label>Homeowner email (lets them chat with the pro)<input name="homeowner_email" type="email" maxlength="200" value="' + esc(j.homeowner_email || '') + '"></label>' +
     '<label>Street address<input name="address" maxlength="160" value="' + esc(j.address || '') + '"></label><label>City<input name="city" maxlength="60" value="' + esc(j.city || '') + '"></label>' +
     '<label>ZIP<input name="zip" maxlength="10" value="' + esc(j.zip || '') + '"></label><label>Sent to pro on<input type="date" name="sent_on" value="' + esc(j.sent_on || '') + '"></label>' +
-    '<label>Status<select name="status">' + STATUSES.map(s => opt(s, s, j.status)).join('') + '</select></label><label>Next step<input name="next_step" maxlength="120" value="' + esc(j.next_step || '') + '"></label>' +
-    '<label>Amount collected (if won)<input name="amount" inputmode="decimal" value="' + (j.amount_cents ? (j.amount_cents / 100) : '') + '"></label><label>Collected on<input type="date" name="collected_on" value="' + esc(j.collected_on || '') + '"></label>' +
+    '<label>Status<select name="status">' + STATUSES.map(s => opt(s, s === 'Won' ? 'Selected' : s, j.status)).join('') + '</select></label><label>Next step<input name="next_step" maxlength="120" value="' + esc(j.next_step || '') + '"></label>' +
+    '<label>Amount collected (if selected)<input name="amount" inputmode="decimal" value="' + (j.amount_cents ? (j.amount_cents / 100) : '') + '"></label><label>Collected on<input type="date" name="collected_on" value="' + esc(j.collected_on || '') + '"></label>' +
     '<label>Bad lead reason<select name="bad_reason"><option value=""></option>' + BAD_REASONS.map(r => opt(r, r, j.bad_reason)).join('') + '</select></label></div>' +
     '<label>Details for the pro<textarea name="details" maxlength="1000">' + esc(j.details || '') + '</textarea></label>' +
-    '<p class="muted">Saving a job as Won with an amount makes its invoice (20% of the first $10,000 and 10% above), due 7 days after the invoice is made.</p><div><button class="btn">' + (id ? 'Save job' : 'Add job') + '</button></div></form>';
+    '<p class="muted">Saving a job as Selected with an amount makes its invoice (20% of the first $10,000 and 10% above), due 7 days after the invoice is made.</p><div><button class="btn">' + (id ? 'Save job' : 'Add job') + '</button></div></form>';
   if (inv) { b += '<div class="card row"><span>Invoice <b>' + invNo(inv.id) + '</b> · ' + money(inv.amount_cents) + ' · ' + esc(inv.status) + '</span><a class="btn ghost sm" href="/admin/invoices">Manage invoices</a></div>'; }
   if (id && (!inv || inv.status !== 'paid')) { b += '<form method="post" action="/admin/jobs/' + id + '/delete" onsubmit="return confirm(\'Delete this job and its unpaid invoice?\')">' + hidden(me) + '<button class="btn danger sm">Delete job</button></form>'; }
   if (id) {
@@ -566,7 +570,7 @@ async function adminSaveJob(ctx, id, f) {
     amount_cents: cents(f.get('amount')) || null, collected_on: isDate(f.get('collected_on')) ? f.get('collected_on') : null, bad_reason: BAD_REASONS.indexOf(f.get('bad_reason')) >= 0 ? f.get('bad_reason') : null, details: clip(f.get('details'), 1000)};
   const pro = v.contractor_id && await env.DB.prepare('SELECT id FROM contractors WHERE id = ?').bind(v.contractor_id).first();
   if (!pro || !v.title) { return adminJobForm(ctx, id, 'Pick a contractor and name the job.'); }
-  if (v.status === 'Won' && !v.amount_cents) { return adminJobForm(ctx, id, 'A won job needs the amount collected.'); }
+  if (v.status === 'Won' && !v.amount_cents) { return adminJobForm(ctx, id, 'A selected job needs the amount collected.'); }
   if (v.status === 'Won' && !v.collected_on) { v.collected_on = today(); }
   const old = id ? await env.DB.prepare('SELECT j.*, i.status inv_status FROM jobs j LEFT JOIN invoices i ON i.job_id = j.id WHERE j.id = ?').bind(id).first() : null;
   if (id && !old) { return notFound(ctx); }
@@ -604,7 +608,7 @@ async function adminInvoices(ctx, msg) {
       act = '<form method="post" action="/admin/invoices/' + i.id + '" class="row">' + hidden(me) + '<select name="method" style="min-height:36px">' + (i.status === 'zelle_sent' ? opt('zelle', 'Zelle', 'zelle') : '') + opt('cash', 'Cash', '') + opt('check', 'Check', '') + opt('stripe', 'Stripe', i.method) + opt('other', 'Other', '') + '</select><button class="btn sm" name="action" value="paid">Mark paid</button><button class="btn ghost sm" name="action" value="void">Cancel</button>' + (i.status === 'open' ? '<a class="btn ghost sm" href="/admin/invoices/' + i.id + '/reminder">Reminder</a>' : '') + '</form>';
     } else { act = '<form method="post" action="/admin/invoices/' + i.id + '">' + hidden(me) + '<button class="btn ghost sm" name="action" value="reopen">Reopen</button></form>'; }
     return '<tr><td><b>' + invNo(i.id) + '</b></td><td>' + esc(i.cname) + '</td><td>' + esc((i.lead_id ? i.lead_id + ' · ' : '') + (i.title || '')) + '</td><td>' + invChip(W.en, i, 'en') + (i.method ? '<br><span class="muted">' + esc(i.method) + '</span>' : '') + '</td><td>' + (i.status === 'paid' ? fmtDate(i.paid_at, 'en') : fmtDate(i.due_on, 'en')) + '</td><td class="r"><b>' + money(i.amount_cents) + '</b></td><td>' + act + '</td></tr>';
-  }).join('') || '<tr><td>No invoices yet. They appear when a job is marked Won.</td></tr>') + '</tbody></table></div>';
+  }).join('') || '<tr><td>No invoices yet. They appear when a job is marked Selected.</td></tr>') + '</tbody></table></div>';
   return html(shell(ctx, 'Invoices', b, 'admin'));
 }
 async function adminInvoiceAction(ctx, id, f) {
@@ -770,6 +774,8 @@ async function route(req, env) {
   if (hr) { return hr; }
   const dr = await duesRoute(ctx, p, M);
   if (dr) { return dr; }
+  const xr = await extRoute(ctx, p, M, form);
+  if (xr) { return xr; }
   const pr = await phoneRoute(ctx, p, M, form);
   if (pr) { return pr; }
   const cr = await chatRoute(ctx, p, M, form);
