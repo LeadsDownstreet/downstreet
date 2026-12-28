@@ -23,7 +23,6 @@ export const ENCRYPTED = {
   extensions: ['reason'],
   admin_todos: ['text'],
   ratings: ['comment'],
-  chat_reports: ['note'],
   messages: ['body']
 };
 const PREFIX = 'enc1:';

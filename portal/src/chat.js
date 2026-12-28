@@ -7,7 +7,6 @@ import {esc, html, shell, redirect, json, note, hidden, rand, sha, now, clip, no
 import {keyedHash, hashMatches, safeEqual} from './secure.js';
 import {needFreshMfa} from './admin2fa.js';
 import {rateBox, saveRating, rateRedirect} from './ratings.js';
-import {chatOpen, closingNote, afterMessage, reportBox, saveReport, reportRedirect, attentionPanel, markHandled} from './safety.js';
 
 const HOME_DAYS = 30, CODE_MIN = 10, MAX_LEN = 2000, PER_HOUR = 30;
 
@@ -105,7 +104,7 @@ function chatPage(ctx, opts) {
   return b;
 }
 function pollJson(msgs, lang) { return json({msgs: msgs.map(m => ({id: m.id, sender: m.sender, body: m.body, at: when(m.created_at, lang)}))}); }
-function canPost(job) { return chatOpen(job); }
+function canPost(job) { return job.status !== 'Bad lead' && job.status !== 'Lost'; }
 
 // ---------- homeowners (/h) ----------
 async function loadHome(req, env) {
@@ -196,21 +195,19 @@ export async function homeRoute(ctx, p, M, form) {
       '<article class="card job"><h2 style="font-size:20px">' + esc(j.title) + '</h2><div class="meta"><span><b>' + esc(j.cname) + '</b>' + (j.cbusiness ? ' · ' + esc(j.cbusiness) + '</span>' : '</span>') + '</div><div class="jobacts"><a class="btn" href="/h/chat/' + j.id + '">' + w.open + '</a></div></article>').join('') + '</div>' : '<div class="card"><p>' + w.noJobs + '</p></div>');
     return homeShell(ctx, w.homeH, b, hs);
   }
-  const m = p.match(/^\/h\/chat\/(\d+)(\/poll|\/rate|\/report)?$/);
+  const m = p.match(/^\/h\/chat\/(\d+)(\/poll|\/rate)?$/);
   if (m) {
     const job = await homeJob(env, hs, Number(m[1]));
     if (!job) { return redirect('/h'); }
     const base = '/h/chat/' + job.id;
     if (m[2] === '/rate') { if (M === 'POST') { await saveRating(env, job, form); } return rateRedirect(job); }
-    if (m[2] === '/report') { if (M === 'POST') { await saveReport(env, job, 'homeowner', form, 'homeowner'); } return reportRedirect(base); }
     if (m[2] && M === 'GET') { return pollJson(await messagesFor(env, job.id, Number(ctx.url.searchParams.get('after')) || 0), ctx.lang); }
     if (M === 'POST' && !m[2]) {
       if (!canPost(job)) { return redirect(base); }
       const e = await postMessage(env, job.id, 'homeowner', form.get('body'));
-      if (!e) { await afterMessage(env, job, 'homeowner', clip(form.get('body'), MAX_LEN)); }
       return e === 'slow' ? homeShell(ctx, w.messages, chatPage(ctx, {job: job, as: 'homeowner', other: first(job.cname), msgs: await messagesFor(env, job.id), base: base, back: '/h', csrf: hs.csrf, canPost: true, err: w.slow}), hs) : redirect(base + '#msgbox');
     }
-    const extra = closingNote(job, ctx.lang) + await rateBox(ctx, job, hs.csrf, ctx.url.searchParams.get('rated') === '1') + await reportBox(ctx, job, 'homeowner', hs.csrf, base);
+    const extra = await rateBox(ctx, job, hs.csrf, ctx.url.searchParams.get('rated') === '1');
     return homeShell(ctx, w.messages, chatPage(ctx, {job: job, as: 'homeowner', other: first(job.cname), msgs: await messagesFor(env, job.id), base: base, back: '/h', csrf: hs.csrf, canPost: canPost(job), closedNote: w.closed, poll: true, extra: extra}), hs);
   }
   return redirect('/h');
@@ -219,45 +216,31 @@ export async function homeRoute(ctx, p, M, form) {
 // ---------- pros and admins ----------
 export async function chatRoute(ctx, p, M, form) {
   const env = ctx.env, me = ctx.me, w = CW[ctx.lang] || CW.en;
-  let m = p.match(/^\/jobs\/(\d+)\/chat(\/poll|\/report)?$/);
+  let m = p.match(/^\/jobs\/(\d+)\/chat(\/poll)?$/);
   if (m) {
     const job = await env.DB.prepare('SELECT j.*, c.name cname FROM jobs j JOIN contractors c ON c.id = j.contractor_id WHERE j.id = ? AND j.contractor_id = ?').bind(Number(m[1]), me.id).first();
     if (!job) { return null; }
     const base = '/jobs/' + job.id + '/chat';
-    if (m[2] === '/report') { if (M === 'POST') { await saveReport(env, job, 'pro', form, me.email); } return reportRedirect(base); }
     if (m[2] && M === 'GET') { return pollJson(await messagesFor(env, job.id, Number(ctx.url.searchParams.get('after')) || 0), ctx.lang); }
     let err = '';
     if (M === 'POST' && !m[2]) {
       if (!canPost(job)) { return redirect(base); }
       const e = await postMessage(env, job.id, 'pro', form.get('body'));
-      if (!e) { await afterMessage(env, job, 'pro', clip(form.get('body'), MAX_LEN)); }
       if (!e || e === 'empty') { return redirect(base + '#msgbox'); }
       err = w.slow;
     }
-    const extra = (job.homeowner_hash ? '' : note(w.noHome, 'demo')) + closingNote(job, ctx.lang) + await reportBox(ctx, job, 'pro', me.csrf, base);
+    const extra = job.homeowner_hash ? '' : note(w.noHome, 'demo');
     return html(shell(ctx, w.messages, chatPage(ctx, {job: job, as: 'pro', other: first(job.homeowner_name) || w.homeowner, msgs: await messagesFor(env, job.id), base: base, back: '/jobs/' + job.id, csrf: me.csrf, canPost: canPost(job), closedNote: w.closed, poll: true, err: err, extra: extra}), 'jobs'));
   }
   if (p.indexOf('/admin/chats') !== 0 || !me.is_admin) { return null; }
   if (p === '/admin/chats') {
-    // Search by lead ID, job, trade, city, ZIP, pro name or company, homeowner name, or the homeowner's exact email.
-    // Names are decrypted here to compare; message text isn't searched, so finding a chat never reads it.
-    const q = clip(ctx.url.searchParams.get('q'), 80).trim(), ql = q.toLowerCase();
-    let rows = (await env.DB.prepare('SELECT j.id, j.lead_id, j.title, j.trade, j.city, j.zip, j.status, j.ended_at, j.homeowner_name, j.homeowner_hash, c.name cname, c.business, COUNT(m.id) n, MAX(m.created_at) last, a.reasons, a.handled_at FROM messages m JOIN jobs j ON j.id = m.job_id JOIN contractors c ON c.id = j.contractor_id LEFT JOIN chat_alerts a ON a.job_id = j.id GROUP BY j.id ORDER BY last DESC LIMIT 1000').all()).results;
-    if (q) {
-      const hs = validEmail(normEmail(q)) ? await emailHashes(env, q) : [];
-      const words = ql.split(/\s+/).filter(Boolean);
-      rows = rows.filter(r => (hs.length && hs.indexOf(r.homeowner_hash) >= 0) || words.every(wd => [r.lead_id, r.title, r.trade, r.city, r.zip, r.cname, r.business, r.homeowner_name].join(' ').toLowerCase().indexOf(wd) >= 0));
-    }
-    let b = '<p class="eyebrow">Admin</p><h1>Chats</h1>' + adminNav('/admin/chats') + (ctx.url.searchParams.get('m') === 'handled' ? note('Marked handled.') : '');
-    b += await attentionPanel(ctx);
-    b += '<h2 id="all">All chats</h2><form method="get" action="/admin/chats#all" class="card stack" style="max-width:none" role="search"><label>Find a chat<input type="search" name="q" maxlength="80" value="' + esc(q) + '" placeholder="Lead ID, pro, homeowner name or email, city, ZIP, trade"></label><div class="row"><button class="btn sm">Search</button>' + (q ? '<a href="/admin/chats#all">Clear</a><span class="muted">' + rows.length + ' match' + (rows.length === 1 ? '' : 'es') + '</span>' : '') + '</div></form>';
-    b += '<p class="muted">Any chat can be opened, flagged or not. Opening one asks for your second sign-in step and is logged with your name. Search doesn’t look inside messages.</p>';
-    b += '<div class="card scroll"><table class="stack-sm"><thead><tr><th>Job</th><th>Pro</th><th>Homeowner</th><th>Messages</th><th>Last</th><th></th></tr></thead><tbody>' + (rows.slice(0, 200).map(r =>
-      '<tr><td data-l="Job"><b>' + esc(r.lead_id || '#' + r.id) + '</b> ' + (r.reasons && !r.handled_at ? '<span class="chip New">Needs you</span>' : '') + (canPost(r) ? '' : ' <span class="chip void">Closed</span>') + '<br><span class="muted">' + esc([r.title, r.city].filter(Boolean).join(' · ')) + '</span></td><td data-l="Pro">' + esc(r.cname) + '</td><td data-l="Homeowner">' + esc(r.homeowner_name || '') + '</td><td data-l="Messages">' + r.n + '</td><td data-l="Last">' + esc(when(r.last, 'en')) + '</td><td class="r"><a class="btn ghost sm" href="/admin/chats/' + r.id + '">Read</a></td></tr>').join('') || '<tr><td>' + (q ? 'No chat matches that search.' : 'No chats yet.') + '</td></tr>') + '</tbody></table></div>';
+    const rows = (await env.DB.prepare('SELECT j.id, j.lead_id, j.title, c.name cname, COUNT(m.id) n, MAX(m.created_at) last FROM messages m JOIN jobs j ON j.id = m.job_id JOIN contractors c ON c.id = j.contractor_id GROUP BY j.id ORDER BY last DESC LIMIT 200').all()).results;
+    let b = '<p class="eyebrow">Admin</p><h1>Chats</h1>' + adminNav('/admin/chats');
+    b += '<p class="muted">Chats between homeowners and pros, for settling disputes. Opening one is logged with your name.</p>';
+    b += '<div class="card scroll"><table><thead><tr><th>Job</th><th>Pro</th><th>Messages</th><th>Last</th><th></th></tr></thead><tbody>' + (rows.map(r =>
+      '<tr><td><b>' + esc(r.lead_id || '#' + r.id) + '</b><br><span class="muted">' + esc(r.title) + '</span></td><td>' + esc(r.cname) + '</td><td>' + r.n + '</td><td>' + esc(when(r.last, 'en')) + '</td><td class="r"><a class="btn ghost sm" href="/admin/chats/' + r.id + '">Read</a></td></tr>').join('') || '<tr><td>No chats yet.</td></tr>') + '</tbody></table></div>';
     return html(shell(ctx, 'Chats', b, 'admin'));
   }
-  m = p.match(/^\/admin\/chats\/(\d+)\/handled$/);
-  if (m && M === 'POST') { return markHandled(ctx, Number(m[1])); }
   m = p.match(/^\/admin\/chats\/(\d+)$/);
   if (m && M === 'GET') {
     const job = await env.DB.prepare('SELECT j.*, c.name cname FROM jobs j JOIN contractors c ON c.id = j.contractor_id WHERE j.id = ?').bind(Number(m[1])).first();
