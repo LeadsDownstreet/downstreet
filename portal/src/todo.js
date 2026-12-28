@@ -12,11 +12,11 @@ const COOKIE = 'ds_todo';
 // Everything the list needs is read in a single batch: one trip to the database.
 // Marks are kept per Fort Worth day: settings k = 'todo:' + day + ':' + key, v = 'done' or 'cancel'.
 const n = v => Number(v) || 0;
-const DAYKEYS = ['quote_matched', 'quote_unmatched', 'ext_decided', 'late_paid', 'reported', 'agreement_restored'];
+const DAYKEYS = ['quote_matched', 'quote_unmatched', 'ext_decided', 'late_paid', 'reported', 'agreement_restored', 'chat_handled'];
 
 export async function todoState(ctx) {
   const env = ctx.env, day = today(), mfa = mfaRequired(ctx.me);
-  const keys = ['quotes_new', 'ext_pending', 'ended'].concat(DAYKEYS.map(k => 'day:' + day + ':' + k));
+  const keys = ['quotes_new', 'ext_pending', 'ended', 'chat_open'].concat(DAYKEYS.map(k => 'day:' + day + ':' + k));
   const stmts = [
     env.DB.prepare('SELECT k, n FROM counters WHERE k IN (' + keys.map(() => '?').join(', ') + ')').bind(...keys),
     env.DB.prepare("SELECT COUNT(*) n FROM invoices WHERE status IN ('open','processing') AND due_on < ?").bind(day),
@@ -32,6 +32,7 @@ export async function todoState(ctx) {
     {key: 'match', label: 'Find jobs for contractors', sub: 'Match each new quote request with a pro.', href: '/admin/todo/hide?to=give', done: matched, total: matched + n(C.quotes_new)},
     {key: 'more', label: 'Answer requests for more time', sub: 'Approve or decline each one.', href: '/admin/extensions', done: n(C.ext_decided), total: n(C.ext_decided) + n(C.ext_pending)},
     {key: 'late', label: 'Follow up on overdue fees', sub: 'Call or text the pros whose fee is past due.', href: '/admin/invoices', done: n(C.late_paid), total: n(C.late_paid) + late},
+    {key: 'chats', label: 'Check reported and flagged chats', sub: 'Only chats someone reported or with swearing.', href: '/admin/chats#attention', done: n(C.chat_handled), total: n(C.chat_handled) + n(C.chat_open)},
     {key: 'bad', label: 'Look over bad-lead reports', sub: 'Pros reported these today. Check each one is fair.', href: '/admin/jobs', done: 0, total: n(C.reported), manualOnly: true}
   ];
   if (n(C.ended)) { items.push({key: 'ended', label: 'Decide on ended agreements', sub: 'Restore the pro or leave the agreement ended.', href: '/admin/contractors', done: n(C.agreement_restored), total: n(C.agreement_restored) + n(C.ended)}); }
@@ -132,7 +133,7 @@ function seenTag(ctx) { return today() + '.' + String(ctx.me.token_hash || '').s
 function cookieVal(req) { const m = (req.headers.get('Cookie') || '').match(/(?:^|;\s*)ds_todo=([^;]*)/); return m ? m[1] : ''; }
 export function showTodo(ctx) { return ctx.url.searchParams.get('todo') === '1' || cookieVal(ctx.req) !== seenTag(ctx); }
 
-const KEYS = ['match', 'more', 'late', 'bad', 'ended', 'secure'];
+const KEYS = ['match', 'more', 'late', 'chats', 'bad', 'ended', 'secure'];
 
 export async function todoRoute(ctx, p, M, form) {
   if (p.indexOf('/admin/todo') !== 0 || !ctx.me || !ctx.me.is_admin) { return null; }

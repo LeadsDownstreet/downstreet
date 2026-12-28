@@ -609,7 +609,7 @@ async function adminDeleteJob(ctx, id) {
   const env = ctx.env;
   const inv = await env.DB.prepare('SELECT * FROM invoices WHERE job_id = ?').bind(id).first();
   if (inv && inv.status === 'paid') { return adminJobForm(ctx, id, 'Paid jobs can’t be deleted.'); }
-  await env.DB.batch([env.DB.prepare('DELETE FROM invoices WHERE job_id = ?').bind(id), env.DB.prepare('DELETE FROM ratings WHERE job_id = ?').bind(id), env.DB.prepare('DELETE FROM jobs WHERE id = ?').bind(id)]);
+  await env.DB.batch([env.DB.prepare('DELETE FROM invoices WHERE job_id = ?').bind(id), env.DB.prepare('DELETE FROM ratings WHERE job_id = ?').bind(id), env.DB.prepare('DELETE FROM chat_alerts WHERE job_id = ?').bind(id), env.DB.prepare('DELETE FROM chat_reports WHERE job_id = ?').bind(id), env.DB.prepare('DELETE FROM jobs WHERE id = ?').bind(id)]);
   await logEvent(env, {job_id: id, actor: ctx.me.email, kind: 'job_deleted'});
   return redirect('/admin/jobs?m=deleted');
 }
