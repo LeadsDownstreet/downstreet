@@ -38,7 +38,7 @@ async function cached(name, raw, make) {
   if (!keyCache.has(id)) { keyCache.set(id, make()); }
   return keyCache.get(id);
 }
-function dataKeyOk(env) { return typeof env.DATA_KEY === 'string' && /^[0-9a-fA-F]{64}$/.test(env.DATA_KEY); }
+export function dataKeyOk(env) { return typeof env.DATA_KEY === 'string' && /^[0-9a-fA-F]{64}$/.test(env.DATA_KEY); }
 async function dataKey(env) {
   const bytes = new Uint8Array(env.DATA_KEY.match(/../g).map(h => parseInt(h, 16)));
   return cached('aes', env.DATA_KEY, () => crypto.subtle.importKey('raw', bytes, {name: 'AES-GCM'}, false, ['encrypt', 'decrypt']));

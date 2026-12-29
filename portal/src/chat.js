@@ -4,7 +4,7 @@
 // Homeowners sign in with the same kind of 6-digit emailed code as pros, at /h.
 // Keep this file free of backticks.
 import {esc, html, shell, redirect, json, note, hidden, rand, sha, now, clip, normEmail, validEmail, logEvent, sendMail, mailReady, adminNav, demoAllowed} from './worker.js';
-import {keyedHash, hashMatches, safeEqual} from './secure.js';
+import {keyedHash, hashMatches, safeEqual, dataKeyOk} from './secure.js';
 import {needFreshMfa} from './admin2fa.js';
 import {rateBox, saveRating, rateRedirect} from './ratings.js';
 
@@ -91,7 +91,8 @@ function chatPage(ctx, opts) {
       '<label class="sr" style="position:absolute;left:-9999px" for="msgbox">' + w.placeholder + '</label><textarea id="msgbox" name="body" maxlength="' + MAX_LEN + '" required placeholder="' + esc(w.placeholder) + '" style="min-height:90px"></textarea><div><button class="btn">' + w.sendMsg + '</button></div></form>';
   } else if (opts.closedNote) { b += note(opts.closedNote, 'demo'); }
   if (opts.extra) { b += opts.extra; }
-  b += '<p class="muted">' + w.privacy + '</p>';
+  // Say the messages are encrypted only when they are: without DATA_KEY (the demo today) they're stored as plain text.
+  if (dataKeyOk(ctx.env)) { b += '<p class="muted">' + w.privacy + '</p>'; }
   if (opts.poll) {
     // Checks for new messages every 5 seconds while the page is open, and adds them safely as text.
     b += '<script>(function(){var last=' + Number(last) + ',box=document.getElementById("msgs");var L=' + JSON.stringify({me: me, names: {pro: nm.pro, homeowner: nm.homeowner, admin: nm.admin}, you: w.you}).replace(/</g, '\\u003c') + ';' +

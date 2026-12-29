@@ -290,6 +290,12 @@ r = ho.get(B + '/h/chat/' + hj); check('homeowner sees chat history', 'downspout
 hc = csrf(r.text)
 r = ho.post(B + '/h/chat/' + hj, data={'csrf': hc, 'body': 'Thursday works <script>alert(1)</script>'}, headers=H, allow_redirects=False); check('homeowner sends a message', r.status_code == 303)
 r = jd.get(B + '/jobs/' + hj + '/chat'); check('pro sees the message, escaped', 'Thursday works &lt;script&gt;' in r.text and 'alert(1)</script>' not in r.text)
+if len(sys.argv) > 2:
+    import sqlite3; keys_on = sqlite3.connect(sys.argv[2]).execute("SELECT body FROM messages ORDER BY id DESC LIMIT 1").fetchone()[0].startswith('enc1:')
+    en_line, es_line = 'Messages are stored encrypted.', 'Los mensajes se guardan cifrados.'
+    r1 = jd.get(B + '/jobs/' + hj + '/chat').text; r2 = ho.get(B + '/h/chat/' + hj).text
+    jd.get(B + '/lang?to=es&back=/jobs'); r3 = jd.get(B + '/jobs/' + hj + '/chat').text; jd.get(B + '/lang?to=en&back=/jobs')
+    check('encryption line shows only when messages are encrypted (pro, homeowner, Spanish)', (en_line in r1) == keys_on and (en_line in r2) == keys_on and (es_line in r3) == keys_on)
 r = jd.get(B + '/jobs'); check('pro job card links messages', '/jobs/' + hj + '/chat">Messages (3)' in r.text)
 jc = csrf(jd.get(B + '/jobs/' + hj + '/chat').text)
 r = jd.post(B + '/jobs/' + hj + '/chat', data={'csrf': 'bad', 'body': 'x'}, headers=H, allow_redirects=False); check('pro chat post needs csrf', 'signin' in r.headers.get('Location', ''))
