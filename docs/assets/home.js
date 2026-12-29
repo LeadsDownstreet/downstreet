@@ -111,8 +111,8 @@ function findJobs(q) {
   }).map(function (j) { return j.n; }).slice(0, 6);
 }
 var POPULAR = ['Christmas lights', 'Roofing', 'Fencing', 'Painting', 'Handyman', 'Kitchen remodeling'];
-var CONTACT_PHONE = '[PHONE]';
-var CONTACT_EMAIL = '[EMAIL]';
+var CONTACT_PHONE = '(817) 221-8227';
+var CONTACT_EMAIL = 'hello@downstreetleads.com';
 var STEPS = [
   {n:'1', title:'Tell us the job', short:'What it is, your ZIP and your number.', body:'Pick what needs doing, add your ZIP code and the best number to reach you. A line about the job helps, but it’s optional.'},
   {n:'2', title:'We reach out', short:'A quick call or text, then we find your pro.', body:'We call or text to go over the job and when you’re free, then match you with a local pro who does that kind of work in your area.'},

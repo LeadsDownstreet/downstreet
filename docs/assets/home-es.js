@@ -111,8 +111,8 @@ function findJobs(q) {
   }).map(function (j) { return j.n; }).slice(0, 6);
 }
 var POPULAR = ['Luces de Navidad', 'Techos', 'Cercas', 'Pintura', 'Reparaciones generales', 'Remodelación de cocina'];
-var CONTACT_PHONE = '[PHONE]';
-var CONTACT_EMAIL = '[EMAIL]';
+var CONTACT_PHONE = '(817) 221-8227';
+var CONTACT_EMAIL = 'hello@downstreetleads.com';
 var STEPS = [
   {n:'1', title:'Cuéntenos el trabajo', short:'Qué es, su código postal y su número.', body:'Elija lo que necesita, ponga su código postal y el mejor número para comunicarnos. Una línea sobre el trabajo ayuda, pero es opcional.'},
   {n:'2', title:'Nos comunicamos', short:'Una llamada o un mensaje rápido y buscamos su profesional.', body:'Le llamamos o le escribimos para hablar del trabajo y de cuándo puede, y luego le conectamos con un profesional local que hace ese tipo de trabajo en su zona.'},
