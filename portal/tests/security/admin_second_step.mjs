@@ -26,7 +26,11 @@ async function bossSession(ua) {
   const r = await req('POST', '/admin/contractors/' + bossId + '/link', {cookie: demo, form: {csrf: csrf(page.text)}});
   const tok = r.text.match(/\/link\/([a-f0-9]{48})/)[1];
   const s = await req('POST', '/link/' + tok, {form: {go: '1'}, ua});
-  return s.cookie;
+  if (s.cookie) { return s.cookie; }
+  // The admin site turns sign-in links off, so start the session the way a verified email code would.
+  const t = crypto.randomBytes(32).toString('hex'), h = x => crypto.createHash('sha256').update(x).digest('hex'), n = Math.floor(Date.now() / 1000);
+  db.prepare('INSERT INTO sessions (token_hash, contractor_id, csrf, expires_at, created_at, ua_hash) VALUES (?, ?, ?, ?, ?, ?)').run(h(t), bossId, crypto.randomBytes(16).toString('hex'), n + 43200, n, h((ua || UA).slice(0, 300)));
+  return t;
 }
 // first sign-in: must set up before Admin
 let boss = await bossSession();
@@ -35,7 +39,7 @@ check('real admin without a second step is sent to set one up', r.status === 303
 r = await req('GET', '/admin/quotes', {cookie: boss});
 check('no admin page opens before setup', r.status === 303);
 r = await req('GET', '/jobs', {cookie: boss});
-check('no other page opens before setup either', r.status === 303);
+check('no other page opens before setup either', r.status === 303 || r.status === 404);
 // authenticator app
 let setup = await req('GET', '/admin/2fa/setup', {cookie: boss});
 r = await req('POST', '/admin/2fa/add-app', {cookie: boss, form: {csrf: csrf(setup.text)}});
@@ -158,9 +162,15 @@ for (let k = 0; k < 3; k++) {
 const s9 = await bossSession();
 r = await req('GET', '/admin/2fa', {cookie: s9});
 check('10 wrong tries in an hour lock admin sign-in', r.status === 429);
-// contractors unaffected
+// contractors unaffected (not on the admin site, which has no pro pages)
+const adminSite = (await req('GET', '/jobs')).status === 404;
+if (!adminSite) {
 let p = await req('POST', '/signin', {form: {email: 'demo-pro@example.com'}});
 p = await req('POST', '/signin/verify', {form: {email: 'demo-pro@example.com', code: p.text.match(/your code is <b>(\d{6})<\/b>/)[1]}});
 check('pros sign in with just the code', (await req('GET', '/jobs', {cookie: p.cookie})).status === 200);
 check('pros can\u2019t open the admin setup', (await req('GET', '/admin/2fa/setup', {cookie: p.cookie})).status === 404);
+} else {
+  const t = await bossSession(); const pg = await req('GET', '/admin/contractors', {cookie: t});
+  check('admin site: no admin page without the second step', pg.status === 303 && pg.loc.startsWith('/admin/2fa'));
+}
 console.log('\n' + fails.length + ' failures');

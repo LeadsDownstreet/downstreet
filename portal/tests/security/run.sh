@@ -18,6 +18,7 @@ run 1 python3 -I "$P/tests/e2e.py"
 run 1 python3 -I "$P/tests/security/storage_and_access.py"
 run 1 python3 -I "$P/tests/security/signin_attacks.py"
 run 1 node --no-warnings "$P/tests/security/admin_second_step.mjs"
+ADMIN_SITE=1 run 1 node --no-warnings "$P/tests/security/admin_second_step.mjs"
 ADMIN_SITE=1 run 0 python3 -I "$P/tests/security/split_sites.py" admin
 PRO_ONLY=1 run 0 python3 -I "$P/tests/security/split_sites.py" pro
 true
