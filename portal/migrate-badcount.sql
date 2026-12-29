@@ -1,0 +1,3 @@
+-- Count bad-lead reports per Fort Worth day, so the admin to-do list shows only those (not every job update).
+CREATE TRIGGER IF NOT EXISTS cnt_bad_lead AFTER UPDATE OF status ON jobs WHEN NEW.status = 'Bad lead' AND OLD.status <> 'Bad lead' BEGIN INSERT INTO counters (k, n) VALUES ('day:' || date('now', '-6 hours') || ':bad_lead', 1) ON CONFLICT(k) DO UPDATE SET n = n + 1; END;
+INSERT INTO counters (k, n) SELECT 'day:' || date(at, '-6 hours') || ':bad_lead', COUNT(*) FROM events WHERE kind = 'reported' AND detail LIKE 'Bad lead:%' AND at > datetime('now', '-15 days') GROUP BY date(at, '-6 hours') ON CONFLICT(k) DO UPDATE SET n = excluded.n;

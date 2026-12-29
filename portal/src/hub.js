@@ -357,7 +357,8 @@ async function unmatchQuote(ctx, qid) {
   if (q.status !== 'Matched') { return redirect('/admin/quotes/' + qid); }
   if (q.job_id && q.jstatus && q.jstatus !== 'New') { return adminQuote(ctx, qid, '', 'The pro has already updated this job, so it can’t be taken back here. Change it on the job page instead.'); }
   const st = [env.DB.prepare("UPDATE quotes SET status = 'New', contractor_id = NULL, job_id = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(qid)];
-  if (q.job_id) { st.push(env.DB.prepare('DELETE FROM invoices WHERE job_id = ?').bind(q.job_id), env.DB.prepare('DELETE FROM jobs WHERE id = ?').bind(q.job_id)); }
+  // Older log lines keep their text but stop pointing at the job, since its number can be used again for a later job.
+  if (q.job_id) { st.push(env.DB.prepare('UPDATE events SET job_id = NULL WHERE job_id = ?').bind(q.job_id), env.DB.prepare('DELETE FROM messages WHERE job_id = ?').bind(q.job_id), env.DB.prepare('DELETE FROM invoices WHERE job_id = ?').bind(q.job_id), env.DB.prepare('DELETE FROM jobs WHERE id = ?').bind(q.job_id)); }
   await env.DB.batch(st);
   await logEvent(env, {contractor_id: q.contractor_id, actor: ctx.me.email, kind: 'quote_unmatched', detail: qLabel(q)});
   return redirect('/admin/quotes/' + qid + '?m=unmatched');

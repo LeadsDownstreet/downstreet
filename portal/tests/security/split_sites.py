@@ -16,9 +16,11 @@ if mode=='admin':
     check('no pro pages', s.get(B+'/jobs').status_code==404 and requests.get(B+'/h').status_code==404)
     r=s.get(B+'/signin'); 
     check('staff sign-in wording', 'Staff sign-in' in requests.get(B+'/signin').text)
+    check('footer names the admin site', 'Downstreet Admin · Fort Worth' in requests.get(B+'/signin').text)
 else:
     s,r=code('demo-admin@example.com'); check('admin gets no code on pro site', r is None)
     s,r=code('john.doe@example.com'); check('pro signs in', r is not None)
     r=s.get(B+'/jobs'); check('no admin link', '/admin"' not in r.text and r.status_code==200)
     check('admin pages gone', s.get(B+'/admin').status_code==404)
+    check('footer names the pro site', 'Downstreet Pro · Fort Worth' in requests.get(B+'/signin').text)
 print(len(fails),'failures')

@@ -18,7 +18,24 @@ const env = {DB, DEMO_MODE: '1', SITE_URL: 'https://downstreetleads.com/pro/'};
 if (process.env.ADMIN_SITE) { env.ADMIN_SITE = '1'; env.PRO_URL = 'https://pro.example'; }
 if (process.env.PRO_ONLY) { env.PRO_ONLY = '1'; }
 if (withKeys === '1') { env.DATA_KEY = 'ab'.repeat(32); env.HASH_KEY = 'test-hash-key-0123456789'; }
-if (withKeys === 'stripe') { env.STRIPE_WEBHOOK_SECRET = 'whsec_test'; }
+if (withKeys === 'stripe') {
+  // Stripe test mode with a local stand-in for api.stripe.com: checkout sessions are kept in memory and read back as paid.
+  env.STRIPE_WEBHOOK_SECRET = 'whsec_test'; env.STRIPE_SECRET_KEY = 'sk_test_local';
+  const sessions = new Map(); let n = 0; const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u, o) => {
+    const url = String(u);
+    if (!url.startsWith('https://api.stripe.com/v1/')) { return realFetch(u, o); }
+    const path = url.slice('https://api.stripe.com/v1/'.length);
+    if (path === 'checkout/sessions' && o.method === 'POST') {
+      const f = new URLSearchParams(o.body); const id = 'cs_test_' + (++n);
+      const sess = {id, url: 'https://checkout.stripe.com/c/pay/' + id, metadata: {invoice_id: f.get('metadata[invoice_id]')}, amount_total: Number(f.get('line_items[0][price_data][unit_amount]')), currency: f.get('line_items[0][price_data][currency]'), payment_status: 'paid', status: 'complete', mode: f.get('mode')};
+      sessions.set(id, sess); return new Response(JSON.stringify(sess), {status: 200});
+    }
+    const m = path.match(/^checkout\/sessions\/(cs_[A-Za-z0-9_]+)$/);
+    if (m && sessions.has(m[1])) { return new Response(JSON.stringify(sessions.get(m[1])), {status: 200}); }
+    return new Response(JSON.stringify({error: {message: 'No such session'}}), {status: 404});
+  };
+}
 const worker = (await import(srcDir + '/index.js')).default;
 http.createServer(async (req, res) => {
   const chunks = []; for await (const c of req) chunks.push(c);

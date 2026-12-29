@@ -12,7 +12,7 @@ const COOKIE = 'ds_todo';
 // Everything the list needs is read in a single batch: one trip to the database.
 // Marks are kept per Fort Worth day: settings k = 'todo:' + day + ':' + key, v = 'done' or 'cancel'.
 const n = v => Number(v) || 0;
-const DAYKEYS = ['quote_matched', 'quote_unmatched', 'ext_decided', 'late_paid', 'reported', 'agreement_restored'];
+const DAYKEYS = ['quote_matched', 'quote_unmatched', 'ext_decided', 'late_paid', 'reported', 'agreement_restored', 'bad_lead'];
 
 export async function todoState(ctx) {
   const env = ctx.env, day = today(), mfa = mfaRequired(ctx.me);
@@ -32,7 +32,7 @@ export async function todoState(ctx) {
     {key: 'match', label: 'Find jobs for contractors', sub: 'Match each new quote request with a pro.', href: '/admin/todo/hide?to=give', done: matched, total: matched + n(C.quotes_new)},
     {key: 'more', label: 'Answer requests for more time', sub: 'Approve or decline each one.', href: '/admin/extensions', done: n(C.ext_decided), total: n(C.ext_decided) + n(C.ext_pending)},
     {key: 'late', label: 'Follow up on overdue fees', sub: 'Call or text the pros whose fee is past due.', href: '/admin/invoices', done: n(C.late_paid), total: n(C.late_paid) + late},
-    {key: 'bad', label: 'Look over bad-lead reports', sub: 'Pros reported these today. Check each one is fair.', href: '/admin/jobs', done: 0, total: n(C.reported), manualOnly: true}
+    {key: 'bad', label: 'Look over bad-lead reports', sub: 'Pros reported these today. Check each one is fair.', href: '/admin/jobs?s=bad', done: 0, total: n(C.bad_lead), manualOnly: true}
   ];
   if (n(C.ended)) { items.push({key: 'ended', label: 'Decide on ended agreements', sub: 'Restore the pro or leave the agreement ended.', href: '/admin/contractors', done: n(C.agreement_restored), total: n(C.agreement_restored) + n(C.ended)}); }
   if (mfa && !n(res[4].results[0] && res[4].results[0].n)) { items.push({key: 'secure', label: 'Turn on your sign-in security', sub: 'Add a passkey or an authenticator app.', href: '/admin/2fa/setup', done: 0, total: 1}); }

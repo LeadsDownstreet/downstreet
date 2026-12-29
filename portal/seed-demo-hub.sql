@@ -11,6 +11,8 @@ INSERT OR IGNORE INTO quotes (lead_id, received_on, name, phone, trade, address,
  ('DEMO-2102', '2026-12-24', 'Robin Sample', '(817) 555-0122', 'Painting', '820 Example Ave', 'Arlington', '76010', 'Interior paint, two bedrooms and a hallway.', 'New', 'website form'),
  ('DEMO-2103', '2026-12-23', 'Drew Sample', '(817) 555-0123', 'Roofing', '830 Example Rd', 'Benbrook', '76126', 'Shingles missing after the storm, small leak in the garage.', 'New', 'website form'),
  ('DEMO-2104', '2026-12-22', 'Kai Sample', '(817) 555-0124', 'Solar', '840 Example Ln', 'Keller', '76248', 'Wants a quote for solar panels.', 'New', 'admin');
+-- Demo homeowners get example.com emails, so a job given out from these can show the homeowner's chat and rating box.
+UPDATE quotes SET email = lower(replace(name, ' ', '.')) || '@example.com' WHERE lead_id IN ('DEMO-2101', 'DEMO-2102', 'DEMO-2103', 'DEMO-2104') AND email IS NULL;
 
 -- Test accounts asked for on Dec 25 (all @example.com, so remove-demo.sql removes them too).
 INSERT OR IGNORE INTO contractors (email, name, business, phone, trade, lang, is_admin, available, available_note) VALUES

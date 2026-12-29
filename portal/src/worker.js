@@ -70,7 +70,7 @@ const W = {
     nextStep: 'Next step (optional)', nextPh: 'Visit Thu 5:30 PM', amount: 'Amount you collected', collectedOn: 'Date you were paid', reason: 'What was wrong with the lead?',
     save: 'Save update', pickStatus: 'Pick what happened with the job.', needAmt: 'Add the amount you collected so we can figure the fee.', needReason: 'Pick what was wrong with the lead.',
     savedWon: 'Saved as Selected. The fee is {fee}, due by {date}. You can pay it on the invoice.', saved: 'Saved. Thanks for keeping us posted.', savedBad: 'Credited. It won’t count against you.',
-    locked: 'This job is closed. If something’s wrong, call or text Downstreet and we’ll fix it.', feeRule: 'Fees are figured per job: 20% of the first $10,000 collected and 10% of anything above.',
+    locked: 'This job is closed. If something’s wrong, call or text Downstreet at (817) 221-8227 and we’ll fix it.', feeRule: 'Fees are figured per job: 20% of the first $10,000 collected and 10% of anything above.',
     r_Wrong_number: 'Wrong number', r_Duplicate: 'Duplicate', r_Outside: 'Outside my area', r_Trade: 'Not my trade', r_Fake: 'Not a real job',
     invH: 'Your invoices', invNone: 'No invoices yet.', invoice: 'Invoice', amountH: 'Amount', due: 'Due', i_open: 'Open', i_zelle_sent: 'Zelle sent', i_paid: 'Paid', i_void: 'Canceled', i_processing: 'Processing',
     payH: 'Pay {no}', payFor: 'Referral fee for {lead}, {job}', payCard: 'Pay by card or bank', payCardP: 'Secure checkout by Stripe. Apple Pay and Google Pay work too.', cardOff: 'Card and bank payments aren’t switched on yet. We’ll email you as soon as you can pay here.',
@@ -97,7 +97,7 @@ const W = {
     nextStep: 'Siguiente paso (opcional)', nextPh: 'Visita jue 5:30 PM', amount: 'Cantidad que cobró', collectedOn: 'Fecha en que le pagaron', reason: '¿Qué estuvo mal con el cliente?',
     save: 'Guardar', pickStatus: 'Elija qué pasó con el trabajo.', needAmt: 'Ponga la cantidad que cobró para calcular la cuota.', needReason: 'Elija qué estuvo mal con el cliente.',
     savedWon: 'Guardado como Seleccionado. La cuota es {fee} y vence el {date}. Puede pagarla en la factura.', saved: 'Guardado. Gracias por mantenernos al tanto.', savedBad: 'Acreditado. No cuenta en su contra.',
-    locked: 'Este trabajo está cerrado. Si algo está mal, llame o mande mensaje a Downstreet y lo arreglamos.', feeRule: 'Las cuotas son por trabajo: 20% de los primeros $10,000 cobrados y 10% de lo que pase de eso.',
+    locked: 'Este trabajo está cerrado. Si algo está mal, llame o mande mensaje a Downstreet al (817) 221-8227 y lo arreglamos.', feeRule: 'Las cuotas son por trabajo: 20% de los primeros $10,000 cobrados y 10% de lo que pase de eso.',
     r_Wrong_number: 'Número equivocado', r_Duplicate: 'Repetido', r_Outside: 'Fuera de mi zona', r_Trade: 'No es mi oficio', r_Fake: 'No era un trabajo real',
     invH: 'Sus facturas', invNone: 'Todavía no hay facturas.', invoice: 'Factura', amountH: 'Cantidad', due: 'Vence', i_open: 'Abierta', i_zelle_sent: 'Zelle enviado', i_paid: 'Pagada', i_void: 'Cancelada', i_processing: 'En proceso',
     payH: 'Pagar {no}', payFor: 'Cuota por {lead}, {job}', payCard: 'Pagar con tarjeta o banco', payCardP: 'Pago seguro con Stripe. También acepta Apple Pay y Google Pay.', cardOff: 'Los pagos con tarjeta o banco todavía no están activados. Le avisaremos por correo en cuanto pueda pagar aquí.',
@@ -168,7 +168,7 @@ function shell(ctx, title, body, active) {
     '<meta name="robots" content="noindex"><title>' + esc(title) + (ctx.mode === 'admin' ? ' · Downstreet Admin' : ' · Downstreet Pro') + '</title>' +
     '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;600;700&family=Overpass:wght@800&display=swap">' +
     '<style>' + CSS + PHONE_CSS + (ctx.mode === 'admin' ? ADMIN_CSS : '') + '</style></head><body><header><a class="brand" href="/">' + LOGO + 'Downstreet <span class="tag">' + (ctx.mode === 'admin' ? 'ADMIN' : 'PRO') + '</span></a><nav>' + nav + '</nav></header>' +
-    '<main>' + body + '</main><footer>' + (ctx.env.DEMO_MODE === '1' ? 'Demo mode. ' : '') + (ctx.stripeTest ? 'Stripe test mode. ' : '') + 'Downstreet Pro · Fort Worth</footer>' + SW_REGISTER + '</body></html>';
+    '<main>' + body + '</main><footer>' + (ctx.env.DEMO_MODE === '1' ? (ctx.lang === 'es' ? 'Modo de demostración. ' : 'Demo mode. ') : '') + (ctx.stripeTest ? (ctx.lang === 'es' ? 'Stripe en modo de prueba. ' : 'Stripe test mode. ') : '') + (siteMode(ctx.env) === 'admin' ? 'Downstreet Admin' : 'Downstreet Pro') + ' · Fort Worth</footer>' + SW_REGISTER + '</body></html>';
 }
 
 const SEC_HEADERS = {
@@ -336,7 +336,9 @@ async function pageJobs(ctx) {
   return html(shell(ctx, t.jobs, b, 'jobs'));
 }
 
-async function pageJob(ctx, id, msg, err) {
+async function pageJob(ctx, id, msg, err, f) {
+  // f: the form the pro just sent, so a mistake keeps what they picked and typed.
+  const fv = k => (f ? String(f.get(k) || '') : '');
   const t = ctx.t, me = ctx.me, L = ctx.lang, env = ctx.env;
   const j = await env.DB.prepare('SELECT j.*, i.id AS inv_id, i.status AS inv_status, i.amount_cents AS inv_amount, i.due_on AS inv_due FROM jobs j LEFT JOIN invoices i ON i.job_id = j.id WHERE j.id = ? AND j.contractor_id = ?').bind(id, me.id).first();
   if (!j) { return notFound(ctx); }
@@ -349,12 +351,12 @@ async function pageJob(ctx, id, msg, err) {
   if (j.amount_cents) { b += '<div class="meta"><span>' + t.collected + ': <b>' + money(j.amount_cents) + '</b> (' + fmtDate(j.collected_on, L) + ')</span>' + (j.inv_id ? '<span>' + t.feeH + ': <b>' + money(j.inv_amount) + '</b></span><a href="/invoices/' + j.inv_id + '">' + invNo(j.inv_id) + '</a>' : '') + '</div>'; }
   b += '</div>';
   if (editable) {
-    const radios = ['Booked', 'Quoted', 'Won', 'Lost', 'Bad lead'].map(s => '<label><input type="radio" name="status" value="' + s + '"' + (j.status === s ? ' checked' : '') + '> ' + esc(t['pk_' + s] || t['st_' + s]) + '</label>').join('');
-    const reasons = BAD_REASONS.map(r => '<option value="' + esc(r) + '">' + esc(t[REASON_KEYS[r]]) + '</option>').join('');
+    const radios = ['Booked', 'Quoted', 'Won', 'Lost', 'Bad lead'].map(s => '<label><input type="radio" name="status" value="' + s + '"' + ((f ? fv('status') === s : j.status === s) ? ' checked' : '') + '> ' + esc(t['pk_' + s] || t['st_' + s]) + '</label>').join('');
+    const reasons = BAD_REASONS.map(r => '<option value="' + esc(r) + '"' + (fv('reason') === r ? ' selected' : '') + '>' + esc(t[REASON_KEYS[r]]) + '</option>').join('');
     b += '<form method="post" class="card stack" style="max-width:none"><h2>' + t.updH + '</h2><p class="muted">' + t.updP + '</p>' +
       '<input type="hidden" name="csrf" value="' + esc(me.csrf) + '"><div class="radios" role="radiogroup">' + radios + '</div>' +
-      '<label>' + t.nextStep + '<input name="next_step" maxlength="120" placeholder="' + esc(t.nextPh) + '" value="' + esc(j.next_step || '') + '"></label>' +
-      '<div class="grid2"><label>' + t.amount + '<input name="amount" inputmode="decimal" placeholder="$0"></label><label>' + t.collectedOn + '<input type="date" name="collected_on" max="' + addDays(today(), 1) + '"></label></div>' +
+      '<label>' + t.nextStep + '<input name="next_step" maxlength="120" placeholder="' + esc(t.nextPh) + '" value="' + esc(f ? fv('next_step') : (j.next_step || '')) + '"></label>' +
+      '<div class="grid2"><label>' + t.amount + '<input name="amount" inputmode="decimal" placeholder="$0" value="' + esc(fv('amount').slice(0, 20)) + '"></label><label>' + t.collectedOn + '<input type="date" name="collected_on" max="' + addDays(today(), 1) + '" value="' + (isDate(fv('collected_on')) ? fv('collected_on') : '') + '"></label></div>' +
       '<label>' + t.reason + '<select name="reason"><option value=""></option>' + reasons + '</select></label>' +
       '<div><button class="btn">' + t.save + '</button></div><p class="muted">' + t.feeRule + '</p></form>';
   } else if (st !== 'Paid' && j.status !== 'Won') {
@@ -371,11 +373,11 @@ async function postJob(ctx, id, f) {
   if (!j) { return notFound(ctx); }
   if (['New', 'Booked', 'Quoted'].indexOf(j.status) < 0) { return pageJob(ctx, id, '', t.locked); }
   const s = f.get('status');
-  if (['Booked', 'Quoted', 'Won', 'Lost', 'Bad lead'].indexOf(s) < 0) { return pageJob(ctx, id, '', t.pickStatus); }
+  if (['Booked', 'Quoted', 'Won', 'Lost', 'Bad lead'].indexOf(s) < 0) { return pageJob(ctx, id, '', t.pickStatus, f); }
   const next = clip(f.get('next_step'), 120);
   if (s === 'Won') {
     const a = cents(f.get('amount')); let d = f.get('collected_on');
-    if (!a) { return pageJob(ctx, id, '', t.needAmt); }
+    if (!a) { return pageJob(ctx, id, '', t.needAmt, f); }
     if (!isDate(d) || d > addDays(today(), 1)) { d = today(); }
     await env.DB.prepare("UPDATE jobs SET status = 'Won', amount_cents = ?, collected_on = ?, next_step = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(a, d, id).run();
     await logEvent(env, {contractor_id: me.id, job_id: id, actor: me.email, kind: 'reported', detail: 'Selected ' + money(a) + ' on ' + d});
@@ -384,7 +386,7 @@ async function postJob(ctx, id, f) {
   }
   if (s === 'Bad lead') {
     const r = f.get('reason');
-    if (BAD_REASONS.indexOf(r) < 0) { return pageJob(ctx, id, '', t.needReason); }
+    if (BAD_REASONS.indexOf(r) < 0) { return pageJob(ctx, id, '', t.needReason, f); }
     await env.DB.prepare("UPDATE jobs SET status = 'Bad lead', bad_reason = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(r, id).run();
     await logEvent(env, {contractor_id: me.id, job_id: id, actor: me.email, kind: 'reported', detail: 'Bad lead: ' + r});
     return redirect('/jobs/' + id + '?m=bad');
@@ -541,19 +543,23 @@ async function adminMakeLink(ctx, id) {
 }
 
 async function adminJobs(ctx) {
-  const env = ctx.env, cid = Number(ctx.url.searchParams.get('c')) || 0;
-  const rows = (await env.DB.prepare('SELECT j.*, c.name cname, i.id inv_id, i.status inv_status, i.amount_cents inv_amount FROM jobs j JOIN contractors c ON c.id = j.contractor_id LEFT JOIN invoices i ON i.job_id = j.id' + (cid ? ' WHERE j.contractor_id = ?' : '') + ' ORDER BY j.id DESC LIMIT 300').bind(...(cid ? [cid] : [])).all()).results;
+  const env = ctx.env, cid = Number(ctx.url.searchParams.get('c')) || 0, bad = ctx.url.searchParams.get('s') === 'bad';
+  // ?s=bad lists only bad-lead reports, newest first, so the to-do item opens straight onto them.
+  const where = [], args = [];
+  if (cid) { where.push('j.contractor_id = ?'); args.push(cid); }
+  if (bad) { where.push("j.status = 'Bad lead'"); }
+  const rows = (await env.DB.prepare('SELECT j.*, c.name cname, i.id inv_id, i.status inv_status, i.amount_cents inv_amount FROM jobs j JOIN contractors c ON c.id = j.contractor_id LEFT JOIN invoices i ON i.job_id = j.id' + (where.length ? ' WHERE ' + where.join(' AND ') : '') + ' ORDER BY ' + (bad ? 'j.updated_at DESC, ' : '') + 'j.id DESC LIMIT 300').bind(...args).all()).results;
   let b = '<p class="eyebrow">Admin</p><h1>Jobs</h1>' + adminNav('/admin/jobs') + note(ctx.flash);
-  b += '<div class="row"><a class="btn" href="/admin/jobs/new' + (cid ? '?c=' + cid : '') + '">Add a job</a>' + (cid ? '<a href="/admin/jobs">Show all contractors</a>' : '') + '</div>';
+  b += '<div class="row"><a class="btn" href="/admin/jobs/new' + (cid ? '?c=' + cid : '') + '">Add a job</a>' + (cid ? '<a href="/admin/jobs">Show all contractors</a>' : '') + (bad ? '<a href="/admin/jobs">Show all jobs</a>' : '<a href="/admin/jobs?s=bad">Bad-lead reports only</a>') + '</div>';
   b += '<div class="card scroll"><table><thead><tr><th>Lead</th><th>Job</th><th>Pro</th><th>Status</th><th>Sent</th><th class="r">Collected</th><th class="r">Fee</th><th></th></tr></thead><tbody>' + (rows.map(j =>
-    '<tr><td><b>' + esc(j.lead_id || '#' + j.id) + '</b></td><td>' + esc(j.title) + '<br><span class="muted">' + esc([j.city, j.zip].filter(Boolean).join(' ')) + '</span></td><td>' + esc(j.cname) + '</td><td>' + chip(W.en, displayStatus(j)) + (j.status === 'New' && j.accepted_at ? '<br><span class="muted">Accepted ' + fmtDate(j.accepted_at, 'en') + '</span>' : '') + '</td><td>' + fmtDate(j.sent_on, 'en') + '</td><td class="r">' + (j.amount_cents ? money(j.amount_cents) : '—') + '</td><td class="r">' + (j.inv_id ? money(j.inv_amount) : '—') + '</td><td class="r"><a class="btn ghost sm" href="/admin/jobs/' + j.id + '">Edit</a></td></tr>').join('') || '<tr><td>No jobs yet.</td></tr>') + '</tbody></table></div>';
+    '<tr><td><b>' + esc(j.lead_id || '#' + j.id) + '</b></td><td>' + esc(j.title) + '<br><span class="muted">' + esc([j.city, j.zip].filter(Boolean).join(' ')) + '</span></td><td>' + esc(j.cname) + '</td><td>' + chip(W.en, displayStatus(j)) + (j.status === 'New' && j.accepted_at ? '<br><span class="muted">Accepted ' + fmtDate(j.accepted_at, 'en') + '</span>' : '') + (j.status === 'Bad lead' && j.bad_reason ? '<br><span class="muted">' + esc(j.bad_reason) + '</span>' : '') + '</td><td>' + fmtDate(j.sent_on, 'en') + '</td><td class="r">' + (j.amount_cents ? money(j.amount_cents) : '—') + '</td><td class="r">' + (j.inv_id ? money(j.inv_amount) : '—') + '</td><td class="r"><a class="btn ghost sm" href="/admin/jobs/' + j.id + '">Edit</a></td></tr>').join('') || '<tr><td>No jobs yet.</td></tr>') + '</tbody></table></div>';
   return html(shell(ctx, 'Jobs', b, 'admin'));
 }
 async function adminJobForm(ctx, id, err) {
   const env = ctx.env, me = ctx.me;
   const j = id ? await env.DB.prepare('SELECT * FROM jobs WHERE id = ?').bind(id).first() : {contractor_id: Number(ctx.url.searchParams.get('c')) || 0, status: 'New', sent_on: today()};
   if (!j) { return notFound(ctx); }
-  const pros = (await env.DB.prepare('SELECT id, name, business FROM contractors WHERE active = 1 OR id = ? ORDER BY name').bind(j.contractor_id || 0).all()).results;
+  const pros = (await env.DB.prepare('SELECT id, name, business FROM contractors WHERE (active = 1 AND is_admin = 0) OR id = ? ORDER BY name').bind(j.contractor_id || 0).all()).results;
   const inv = id ? await env.DB.prepare('SELECT * FROM invoices WHERE job_id = ?').bind(id).first() : null;
   let b = '<p><a href="/admin/jobs">← Jobs</a></p><h1>' + (id ? esc(j.lead_id || 'Job #' + j.id) : 'Add a job') + '</h1>' + note(ctx.flash) + note(err, 'err') + (id ? await ratingLine(env, id) : '');
   b += '<form method="post" action="/admin/jobs' + (id ? '/' + id : '') + '" class="card stack" style="max-width:none">' + hidden(me) +
@@ -600,7 +606,7 @@ async function adminSaveJob(ctx, id, f) {
     }
   } catch (e) { return adminJobForm(ctx, old ? id : 0, 'That lead ID is already used on another job.'); }
   await setHomeowner(env, id, f.get('homeowner_email'));
-  await logEvent(env, {contractor_id: v.contractor_id, job_id: id, actor: ctx.me.email, kind: old ? 'job_saved' : 'job_added', detail: v.status + (v.amount_cents ? ' ' + money(v.amount_cents) : '')});
+  await logEvent(env, {contractor_id: v.contractor_id, job_id: id, actor: ctx.me.email, kind: old ? 'job_saved' : 'job_added', detail: (v.status === 'Won' ? 'Selected' : v.status === 'Lost' ? 'Not selected' : v.status) + (v.amount_cents ? ' ' + money(v.amount_cents) : '')});
   if (v.status === 'Won') { await ensureInvoice(env, Object.assign({id: Number(id)}, v), ctx.me.email); }
   else if (old) { await env.DB.prepare("UPDATE invoices SET status = 'void' WHERE job_id = ? AND status IN ('open','zelle_sent')").bind(id).run(); }
   return redirect('/admin/jobs/' + id + '?m=saved');
@@ -620,7 +626,7 @@ async function adminInvoices(ctx, msg) {
   b += '<div class="card scroll"><table><thead><tr><th>Invoice</th><th>Pro</th><th>Job</th><th>Status</th><th>Due / paid</th><th class="r">Amount</th><th>Actions</th></tr></thead><tbody>' + (rows.map(i => {
     let act = '';
     if (i.status === 'open' || i.status === 'zelle_sent' || i.status === 'processing') {
-      act = '<form method="post" action="/admin/invoices/' + i.id + '" class="row">' + hidden(me) + '<select name="method" style="min-height:36px">' + (i.status === 'zelle_sent' ? opt('zelle', 'Zelle', 'zelle') : '') + opt('cash', 'Cash', '') + opt('check', 'Check', '') + opt('stripe', 'Stripe', i.method) + opt('other', 'Other', '') + '</select><button class="btn sm" name="action" value="paid">Mark paid</button><button class="btn ghost sm" name="action" value="void">Cancel</button>' + (i.status === 'open' ? '<a class="btn ghost sm" href="/admin/invoices/' + i.id + '/reminder">Reminder</a>' : '') + '</form>';
+      act = '<form method="post" action="/admin/invoices/' + i.id + '" class="row">' + hidden(me) + '<select name="method" style="min-height:36px">' + (i.status === 'zelle_sent' ? opt('zelle', 'Zelle', 'zelle') : '') + opt('stripe', 'Stripe', i.method || 'stripe') + opt('cash', 'Cash', i.method) + opt('check', 'Check', i.method) + opt('other', 'Other', i.method) + '</select><button class="btn sm" name="action" value="paid">Mark paid</button><button class="btn ghost sm" name="action" value="void">Cancel</button>' + (i.status === 'open' ? '<a class="btn ghost sm" href="/admin/invoices/' + i.id + '/reminder">Reminder</a>' : '') + '</form>';
     } else { act = '<form method="post" action="/admin/invoices/' + i.id + '">' + hidden(me) + '<button class="btn ghost sm" name="action" value="reopen">Reopen</button></form>'; }
     return '<tr><td><b>' + invNo(i.id) + '</b></td><td>' + esc(i.cname) + '</td><td>' + esc((i.lead_id ? i.lead_id + ' · ' : '') + (i.title || '')) + '</td><td>' + invChip(W.en, i, 'en') + (i.method ? '<br><span class="muted">' + esc(i.method) + '</span>' : '') + '</td><td>' + (i.status === 'paid' ? fmtDate(i.paid_at, 'en') : fmtDate(i.due_on, 'en')) + '</td><td class="r"><b>' + money(i.amount_cents) + '</b></td><td>' + act + '</td></tr>';
   }).join('') || '<tr><td>No invoices yet. They appear when a job is marked Selected.</td></tr>') + '</tbody></table></div>';

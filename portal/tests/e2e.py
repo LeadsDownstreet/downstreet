@@ -45,6 +45,9 @@ r = pro.get(B + '/admin'); check('pro cannot open admin', r.status_code == 404)
 r = pro.get(B + '/invoices'); check('invoices list', 'INV-1001' in r.text and 'INV-1002' in r.text)
 # report won on job 3: $12,500 -> fee 2000 + 250 = 2250
 r = pro.get(B + '/jobs/3'); c = csrf(r.text)
+# a missing amount keeps what the pro picked and typed
+r = pro.post(B + '/jobs/3', data={'csrf': c, 'status': 'Won', 'amount': '', 'collected_on': '2026-12-20', 'next_step': 'Call back Fri'}, headers=H)
+check('missing amount says so and keeps the form', 'Add the amount you collected' in r.text and re.search(r'value="Won" checked', r.text) is not None and 'value="Call back Fri"' in r.text and 'value="2026-12-20"' in r.text)
 r = pro.post(B + '/jobs/3', data={'csrf': c, 'status': 'Won', 'amount': '12,500', 'collected_on': '2026-12-20'}, headers=H, allow_redirects=False)
 check('report won redirects', r.status_code == 303)
 r = pro.get(B + r.headers['Location']); check('won message with fee', '$2,250' in r.text and 'Saved as Selected' in r.text)
@@ -107,6 +110,11 @@ def todo_state(html, label):
         if label in m.group(2): return m.group(1)
     return None
 r = adm.get(B + '/admin'); check('to-do list greets admin', 'Your to-do list' in r.text and 'todo-wrap' in r.text and re.search(r'Find jobs for contractors \(0/\d+\)', r.text) is not None)
+check('bad-lead item ignores other job updates', 'Look over bad-lead reports (' not in r.text)
+rc = csrf(roof.get(B + '/jobs/7').text)
+r = roof.post(B + '/jobs/7', data={'csrf': rc, 'status': 'Bad lead', 'reason': 'Wrong number'}, headers=H, allow_redirects=False); check('roofer reports a bad lead', r.status_code == 303)
+r = adm.get(B + '/admin?todo=1'); check('bad-lead item counts the report', 'Look over bad-lead reports (0/1)' in r.text and '/admin/jobs?s=bad' in r.text)
+r = adm.get(B + '/admin/jobs?s=bad'); check('bad-lead list shows the report and reason', 'DEMO-1061' in r.text and 'Wrong number' in r.text and 'DEMO-1053' not in r.text)
 r = adm.post(B + '/admin/todo/late/cancel', data={'csrf': c}, headers=H, allow_redirects=False); r = follow(adm, r)
 check('cancel an item for today', todo_state(r.text, 'Follow up on overdue fees') == 'cancel' and 'todo-wrap' in r.text)
 r = follow(adm, adm.post(B + '/admin/todo/late/undo', data={'csrf': c}, headers=H, allow_redirects=False)); check('undo a cancel', todo_state(r.text, 'Follow up on overdue fees') == 'open')
