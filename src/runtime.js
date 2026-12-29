@@ -462,13 +462,15 @@
     }
     function set(y, ease) {
       moved.forEach(function (c) {
+        // The separate translate property, not transform: sections that fade in on scroll run a transform
+        // animation, and an animation always wins over a transform set here, so those sections stayed put.
         c.style.transition = ease;
-        c.style.transform = y ? 'translateY(' + y.toFixed(1) + 'px)' : '';
+        c.style.translate = y ? '0 ' + y.toFixed(1) + 'px' : '';
       });
     }
     function release() {
       pull = 0;
-      set(0, 'transform .5s cubic-bezier(.2,.8,.2,1)');
+      set(0, 'translate .5s cubic-bezier(.2,.8,.2,1)');
       setTimeout(function () { if (!pull) { moved.forEach(function (c) { c.style.transition = ''; }); moved = []; } }, 520);
     }
     window.addEventListener('wheel', function (e) {
@@ -478,7 +480,7 @@
       if (getComputedStyle(document.documentElement).overflow === 'hidden') { return; }   // a full-screen view is open
       if (!moved.length) { moved = parts(); }
       pull = Math.min(MAX, pull + (MAX - pull) * Math.min(0.5, Math.abs(e.deltaY) / 500));
-      set(-pull, 'transform .08s linear');
+      set(-pull, 'translate .08s linear');
       clearTimeout(timer);
       timer = setTimeout(release, 150);
     }, {passive: true});
