@@ -2,7 +2,7 @@
 """Local service pages for Downstreet (homeowner side): one trade in one city, English and Spanish.
 
 Each page carries that city's own rules or conditions, tied to a source checked on Dec 25, 2026,
-so the pages aren't copies of each other. tools/build.py turns these into static pages under
+so the pages aren't copies of each other. Cost figures carry their own source, date and area. tools/build.py turns these into static pages under
 /local/ and /es/local/, with Service, BreadcrumbList and FAQPage structured data, and links each
 one from its city card and its trade page. Keep Downstreet's promises to what the site says.
 """
@@ -20,6 +20,10 @@ SOURCES = {
     'arl-permit-list': ('City of Arlington, Do I need a permit?', 'https://arlingtontx.gov/files/assets/city/v/1/code-compliance/documents/get-involved-code-compliance/do-i-need-a-permit.pdf'),
     'gv-wqr': ('City of Grapevine 2024 Water Quality Report', 'https://grapevinetexas.gov/DocumentCenter/View/11501/Water-Quality-Report-24-Final'),
     'usgs-hardness': ('U.S. Geological Survey, Hardness of water', 'https://www.usgs.gov/water-science-school/science/hardness-water'),
+    'angi-roof-new': ('Angi, Roof replacement cost in Dallas, updated August 4, 2026', 'https://www.angi.com/articles/how-much-does-roof-replacement-cost/tx/dallas'),
+    'angi-roof-fix': ('Angi, Roof repair cost in Dallas, updated July 9, 2026', 'https://www.angi.com/articles/roof-repair-cost/tx/dallas'),
+    'nw-fence': ('NerdWallet, Cost to install a fence, updated July 10, 2025', 'https://www.nerdwallet.com/article/mortgages/cost-to-install-a-fence'),
+    'nw-found': ('NerdWallet, Foundation repair cost, updated February 25, 2026', 'https://www.nerdwallet.com/home-ownership/home-improvement/learn/foundation-repair-cost'),
     'tceq-wts': ('Texas Commission on Environmental Quality, Water treatment specialist license', 'https://www.tceq.texas.gov/licensing/licenses/wtslic'),
 }
 
@@ -369,3 +373,46 @@ LABELS = {
  'en': {'local': 'Local services', 'city': 'City', 'links': 'Local pages', 'trade_links': 'Local pages for homeowners'},
  'es': {'local': 'Servicios por ciudad', 'city': 'Ciudad', 'links': 'Páginas locales', 'trade_links': 'Páginas locales para dueños de casa'},
 }
+
+# "What it usually costs", by trade. Always someone else's published range with its date and area, never a Downstreet price.
+# A line with no source is our own advice. Trades with no dated source have no section.
+COSTS = {
+ 'roof': {
+  'en': ('What a roof usually costs', [
+    ('Dallas, new roof: most run $5,960 to $14,203, and the average is $10,054 (Angi, August 2026).', 'angi-roof-new'),
+    ('Dallas, repair: most run $262 to $1,081, and the average is $657 (Angi, July 2026).', 'angi-roof-fix'),
+    ('The size of the damage, the roofing material and the kind of repair move the price most.', 'angi-roof-fix'),
+    ('A written quote should list the shingles, tearing off the old roof, the price per sheet if decking has to be replaced, the permit, cleanup and the warranty.', None),
+    ('These are Dallas figures from Angi, the closest we found. They aren’t Downstreet’s prices or a quote for your house.', None)]),
+  'es': ('Cuánto suele costar un techo', [
+    ('Dallas, techo nuevo: la mayoría cuesta de $5,960 a $14,203, y el promedio es $10,054 (Angi, agosto de 2026).', 'angi-roof-new'),
+    ('Dallas, reparación: la mayoría cuesta de $262 a $1,081, y el promedio es $657 (Angi, julio de 2026).', 'angi-roof-fix'),
+    ('Lo que más cambia el precio es el tamaño del daño, el material del techo y el tipo de reparación.', 'angi-roof-fix'),
+    ('Un presupuesto por escrito debe incluir las tejas, quitar el techo viejo, el precio por hoja si hay que cambiar madera, el permiso, la limpieza y la garantía.', None),
+    ('Son cifras de Angi para Dallas, las más cercanas que encontramos. No son precios de Downstreet ni un presupuesto para su casa.', None)])},
+ 'fence': {
+  'en': ('What a fence usually costs', [
+    ('National figures: most new fences run $2,000 to $5,000, or about $15 to $25 per linear foot (NerdWallet, July 2025).', 'nw-fence'),
+    ('Length, height, material, gates and taking down the old fence all change the price.', None),
+    ('A written quote should list the length and height, the wood or metal, the posts and concrete, gates, hauling off the old fence and the warranty.', None),
+    ('We didn’t find a dated Fort Worth-area figure we trust, so these are national. They aren’t Downstreet’s prices or a quote for your yard.', None)]),
+  'es': ('Cuánto suele costar una cerca', [
+    ('Cifras nacionales: la mayoría de las cercas nuevas cuestan de $2,000 a $5,000, o unos $15 a $25 por pie lineal (NerdWallet, julio de 2025).', 'nw-fence'),
+    ('El largo, la altura, el material, los portones y quitar la cerca vieja cambian el precio.', None),
+    ('Un presupuesto por escrito debe incluir el largo y la altura, la madera o el metal, los postes y el concreto, los portones, llevarse la cerca vieja y la garantía.', None),
+    ('No encontramos una cifra de la zona de Fort Worth con fecha y de confianza, así que estas son nacionales. No son precios de Downstreet ni un presupuesto para su casa.', None)])},
+ 'found': {
+  'en': ('What foundation repair usually costs', [
+    ('National figures: most repairs run $2,200 to $8,100, and the average is just over $5,000 (NerdWallet, February 2026).', 'nw-found'),
+    ('Small crack repairs can be $250 to $800. Major structural work can start at $15,000.', 'nw-found'),
+    ('Fort Worth asks for a permit and engineered plans on every repair, so ask if both are in the price.', 'fw-res-permits'),
+    ('A written quote should list the number and kind of piers, the engineer, the permit, plumbing tests, and what the warranty covers if the house changes hands.', None),
+    ('We didn’t find a dated Fort Worth-area figure we trust, so these are national. They aren’t Downstreet’s prices or a quote for your house.', None)]),
+  'es': ('Cuánto suele costar reparar cimientos', [
+    ('Cifras nacionales: la mayoría de las reparaciones cuestan de $2,200 a $8,100, y el promedio es un poco más de $5,000 (NerdWallet, febrero de 2026).', 'nw-found'),
+    ('Reparar grietas pequeñas puede costar de $250 a $800. Un trabajo estructural grande puede empezar en $15,000.', 'nw-found'),
+    ('Fort Worth pide permiso y planos de ingeniero en toda reparación, así que pregunte si los dos están en el precio.', 'fw-res-permits'),
+    ('Un presupuesto por escrito debe incluir cuántos pilares y de qué tipo, el ingeniero, el permiso, las pruebas de plomería y qué cubre la garantía si la casa cambia de dueño.', None),
+    ('No encontramos una cifra de la zona de Fort Worth con fecha y de confianza, así que estas son nacionales. No son precios de Downstreet ni un presupuesto para su casa.', None)])},
+}
+UPDATED = {'en': 'December 29, 2026', 'es': '29 de diciembre de 2026'}

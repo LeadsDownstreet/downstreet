@@ -147,7 +147,7 @@ html{scroll-padding-top:96px}@media (max-width: 719px){html{scroll-padding-top:1
 </label>
 <sc-if value="{{showPopular}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column; gap: 10px">
-<span style="font-size: 13px; font-weight: 600; color: var(--muted)">Lo más pedido</span>
+<span style="font-size: 13px; font-weight: 600; color: var(--muted)">Trabajos comunes</span>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
 <sc-for list="{{popular}}" as="t" hint-placeholder-count="6">
 <button type="button" class="chip" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" style="{{t.tile}}">{{t.label}}</button>
@@ -231,6 +231,7 @@ html{scroll-padding-top:96px}@media (max-width: 719px){html{scroll-padding-top:1
 <sc-if value="{{hasSendErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #E5484D; font-weight: 600">{{sendErr}}</p></sc-if>
 <label data-consent style="display: flex; gap: 10px; align-items: flex-start; margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--body); cursor: pointer"><input type="checkbox" name="callTextConsent" value="yes" style="width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--btn); cursor: pointer"><span>Sí, Downstreet puede llamarme y enviarme mensajes de texto a este número sobre mi proyecto, y un profesional local que Downstreet me asigne puede llamarme sobre el mismo. Pueden aplicarse tarifas de mensajes y datos. Responda STOP para dejar de recibir textos. Aceptar no es condición para ninguna compra.</span></label>
 <button type="submit" class="btn-ink" aria-busy="{{sendingAttr}}" style="min-height: 54px; margin-top: 4px; background: var(--btn); color: var(--btn-text); border: none; border-radius: 8px; font: inherit; font-weight: 700; font-size: 18px; cursor: pointer">{{submitLabel}}</button>
+<p style="margin: 0; font-size: 15px; font-weight: 600; line-height: 1.45; color: var(--text)">Le llamaremos en menos de 24 horas.</p>
 <p style="margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted)">Consulte nuestra <a href="privacy.html" style="color: inherit; text-decoration: underline; text-underline-offset: 2px">política de privacidad</a>.</p>
 </div>
 </form>
@@ -263,7 +264,7 @@ html{scroll-padding-top:96px}@media (max-width: 719px){html{scroll-padding-top:1
 <section class="reveal" style="padding: clamp(48px, 7vw, 80px) clamp(20px, 5vw, 64px)">
 <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 28px 40px">
 <div style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 21px; line-height: 1.2">Un solo profesional, no una subasta</h3><p style="margin: 0; color: var(--body); font-size: 16px; line-height: 1.55">Su solicitud va a un solo contratista que ya trabaja cerca de usted. Su teléfono no va a sonar sin parar.</p></div>
-<div style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 21px; line-height: 1.2">Revisados antes de recibir trabajos</h3><p style="margin: 0; color: var(--body); font-size: 16px; line-height: 1.55">Con licencia donde Texas la exige, con seguro y con sus reseñas públicas revisadas.</p></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 21px; line-height: 1.2">Revisados antes de recibir trabajos</h3><p style="margin: 0; color: var(--body); font-size: 16px; line-height: 1.55">Con licencia donde Texas la exige, con seguro y con sus reseñas públicas revisadas.</p><p style="margin: 0; font-size: 16px"><a href="/es/como-revisamos/" style="color: var(--text); font-weight: 700; text-decoration: underline; text-decoration-color: #F5C400; text-decoration-thickness: 2px; text-underline-offset: 4px">Vea cómo los revisamos</a></p></div>
 <div style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-family: 'Epilogue', sans-serif; font-weight: 800; font-size: 21px; line-height: 1.2">Gratis para usted</h3><p style="margin: 0; color: var(--body); font-size: 16px; line-height: 1.55">El contratista le paga a Downstreet, y solo después de un trabajo que vino de nosotros.</p></div>
 </div>
 </section>
@@ -395,6 +396,7 @@ html{scroll-padding-top:96px}@media (max-width: 719px){html{scroll-padding-top:1
 <sc-if value="{{hasEmail}}" hint-placeholder-val="{{ false }}"><span>{{email}}</span></sc-if>
 <a href="privacy.html" style="color: inherit; text-decoration: underline; text-underline-offset: 2px">Política de privacidad</a>
 <a href="terms.html" style="color: inherit; text-decoration: underline; text-underline-offset: 2px">Términos de uso</a>
+<a href="/es/como-revisamos/" style="color: inherit; text-decoration: underline; text-underline-offset: 2px">Cómo los revisamos</a>
 <a href="/es/guias/" style="color: inherit; text-decoration: underline; text-underline-offset: 2px">Guías para la casa</a>
 <a href="/es/como-hacer/" style="color: inherit; text-decoration: underline; text-underline-offset: 2px">Arréglelo usted mismo</a>
 <a href="DownstreetProSite.dc.html" style="color: inherit; text-decoration: none">¿Es contratista? <strong style="color: var(--text); text-decoration: underline">Downstreet Pro</strong></a>
@@ -514,20 +516,21 @@ function findJobs(q) {
     return parts.every(function (p) { return hay.indexOf(p) !== -1; });
   }).map(function (j) { return j.n; }).slice(0, 6);
 }
-var POPULAR = ['Luces de Navidad', 'Techos', 'Cercas', 'Pintura', 'Reparaciones generales', 'Remodelación de cocina'];
+var POPULAR = ['Techos', 'Cercas', 'Pintura', 'Reparaciones generales', 'Remodelación de cocina', 'Cimientos e impermeabilización'];
 var CONTACT_PHONE = '[PHONE]';
 var CONTACT_EMAIL = '[EMAIL]';
 var FOOTER_EMAIL = 'connect@downstreetleads.com';   // shown in the homeowner footer only; site.json's email stays for search listings and the Pro site
 var STEPS = [
   {n:'1', title:'Cuéntenos el trabajo', short:'Qué es, su código postal y su número.', body:'Elija lo que necesita, ponga su código postal y el mejor número para comunicarnos. Una línea sobre el trabajo ayuda, pero es opcional.'},
-  {n:'2', title:'Nos comunicamos', short:'Una llamada o un mensaje rápido y buscamos su profesional.', body:'Le llamamos o le escribimos para hablar del trabajo y de cuándo puede, y luego le conectamos con un profesional local que hace ese tipo de trabajo en su zona.'},
+  {n:'2', title:'Nos comunicamos', short:'Le llamamos en menos de 24 horas y buscamos su profesional.', body:'Le llamamos en menos de 24 horas para hablar del trabajo y de cuándo puede, y luego le conectamos con un profesional local que hace ese tipo de trabajo en su zona. Si todavía no tenemos uno para su trabajo, se lo decimos en esa llamada.'},
   {n:'3', title:'Su profesional le llama', short:'Quedan en una hora, va a verle y le da un presupuesto. Contratarlo es decisión suya.', body:'Su profesional le llama para quedar en una hora, va a verle y le da un presupuesto. Luego usted decide. Usted nunca le debe nada a Downstreet.'}
 ];
 var FAQS = [
   {q:'¿De verdad es gratis?', a:'Sí. Los dueños de casa nunca le pagan a Downstreet. El profesional nos paga una comisión si usted lo contrata.'},
+  {q:'¿Cuándo me van a llamar?', a:'En menos de 24 horas después de enviar su solicitud. Le llamamos al número que nos dio, y solo le mandamos mensajes de texto si marcó la casilla que lo permite.'},
   {q:'¿Tengo que contratar al profesional que me llama?', a:'No. Haga sus preguntas, reciba un presupuesto y decida. Si no le conviene, solo dígalo.'},
   {q:'¿Quiénes son los profesionales?', a:'Contratistas locales que trabajan en Fort Worth y sus alrededores. Antes de que un profesional reciba un trabajo nuestro, hablamos con el dueño y revisamos tres cosas: su licencia estatal si Texas la exige para ese trabajo, un certificado vigente de seguro de responsabilidad civil y sus reseñas públicas. Después seguimos pendientes. Si un profesional tarda en devolver llamadas o los dueños de casa nos reportan problemas, dejamos de enviarle trabajos. Su contrato y su garantía son con el profesional, así que pida el presupuesto y la garantía por escrito.'},
-  {q:'¿Mi profesional necesita una licencia de Texas?', a:'Depende del trabajo. Texas no tiene licencia estatal para techos, cercas, reparación de cimientos ni remodelaciones. Los trabajos eléctricos, de plomería y de aire acondicionado sí deben hacerlos personas con licencia del estado, así que en una remodelación de cocina esas partes las hacen técnicos con licencia. Muchos trabajos también necesitan un permiso de la ciudad, y su profesional lo tramita. Puede verificar una licencia usted mismo con la búsqueda de licencias en tdlr.texas.gov (electricidad y aire acondicionado) o tsbpe.texas.gov (plomería).'},
+  {q:'¿Mi profesional necesita una licencia de Texas?', a:'Depende del trabajo. Texas no tiene licencia estatal para techos, cercas, reparación de cimientos ni remodelaciones. Texas sí pide licencia para electricidad, plomería, aire acondicionado, control de plagas, instalación de sistemas sépticos y de suavizadores de agua, así que en una remodelación de cocina la parte eléctrica y la plomería las hacen técnicos con licencia. Muchos trabajos también necesitan un permiso de la ciudad, y su profesional lo tramita. Puede verificar una licencia usted mismo con la búsqueda de licencias en tdlr.texas.gov (electricidad y aire acondicionado) o tsbpe.texas.gov (plomería). Las demás están en nuestra página “Cómo revisamos a los profesionales”.'},
   {q:'Mi techo va por el seguro. ¿Qué debo saber?', a:'La ley de Texas dice que un techador no puede actuar como su ajustador de seguros ni ofrecerle no cobrar, devolver o pagar su deducible. Si un techador le ofrece cualquiera de las dos cosas, avísenos.'},
   {q:'¿Quién recibe mi número?', a:'Nosotros y el único profesional que le asignamos. No vendemos su número a una lista de empresas.'},
   {q:'¿Dónde trabajan?', a:'Empezamos en Fort Worth y ciudades cercanas: Arlington, Bedford, Benbrook, Colleyville, Euless, Grapevine, Haltom City, Hurst, Keller, Mansfield, North Richland Hills, Saginaw, Southlake, Watauga y White Settlement. ¿No ve su ciudad? Envíe su solicitud de todos modos. Si todavía no tenemos un profesional cerca de usted, se lo diremos en lugar de mandarle a alguien de lejos.'},
@@ -758,8 +761,8 @@ class Component extends DCLogic {
       sendingAttr: st.sending ? 'true' : 'false',
       hasSendErr: !!st.sendErr, sendErr: st.sendErr || '',
       notSent: !st.sent,
-      thanksTitle: (first ? '¡Listo, ' + first + '!' : '¡Listo!'),
-      thanksBody: 'Estamos buscando un profesional para su solicitud' + (st.sentTrade && st.sentTrade !== 'Otro' ? ' de ' + st.sentTrade.toLowerCase() : '') + (st.sentZip ? ' cerca de ' + st.sentZip : '') + '. Le llamaremos o le escribiremos' + (st.sentPhone ? ' al ' + st.sentPhone : '') + ' pronto para hablar del trabajo y luego le conectamos con un profesional local.' + (st.leadId ? ' Su número de solicitud es ' + String(st.leadId).replace(/-/g, '\u2011') + '.' : ''),
+      thanksTitle: (first ? 'Gracias, ' + first + '.' : 'Gracias por su solicitud.'),
+      thanksBody: 'Recibimos su solicitud' + (st.sentTrade && st.sentTrade !== 'Otro' ? ' de ' + st.sentTrade.toLowerCase() : '') + (st.sentZip ? ' cerca de ' + st.sentZip : '') + ' y le llamaremos' + (st.sentText ? ' o le escribiremos' : '') + (st.sentPhone ? ' al ' + st.sentPhone : '') + ' en menos de 24 horas. Downstreet es nuevo y todavía está firmando con sus primeros profesionales. Si aún no tenemos uno para su trabajo, se lo diremos ' + (st.sentText ? 'entonces' : 'en esa llamada') + '.' + (st.leadId ? ' Su número de solicitud es ' + String(st.leadId).replace(/-/g, '\u2011') + '.' : ''),
       submit: function (e) {
         if (e && e.preventDefault) { e.preventDefault(); }
         var form = e && (e.currentTarget || e.target);
@@ -772,7 +775,7 @@ class Component extends DCLogic {
         }) : Promise.resolve();
         withPhotos.then(function () { return dsSubmit('homeowner-request', data); }).then(function (res) {
           self.photos.forEach(function (ph) { try { URL.revokeObjectURL(ph.url); } catch (err) {} }); self.photos = [];
-          self.setState({ sending: false, sent: true, leadId: (res && res.leadId) || '', sentName: data.name, sentTrade: data.service, sentZip: data.zip, sentPhone: data.phone });
+          self.setState({ sending: false, sent: true, leadId: (res && res.leadId) || '', sentName: data.name, sentTrade: data.service, sentZip: data.zip, sentPhone: data.phone, sentText: data.callTextConsent === 'Yes' });
         }, function () {
           self.setState({ sending: false, sendErr: 'No se pudo enviar. Revise su conexión e intente de nuevo.' });
         });
