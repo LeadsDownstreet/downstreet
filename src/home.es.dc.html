@@ -517,6 +517,7 @@ function findJobs(q) {
 var POPULAR = ['Luces de Navidad', 'Techos', 'Cercas', 'Pintura', 'Reparaciones generales', 'Remodelación de cocina'];
 var CONTACT_PHONE = '[PHONE]';
 var CONTACT_EMAIL = '[EMAIL]';
+var FOOTER_EMAIL = 'christiannguyen@downstreetleads.com';   // shown in the homeowner footer only; site.json's email stays for search listings and the Pro site
 var STEPS = [
   {n:'1', title:'Cuéntenos el trabajo', short:'Qué es, su código postal y su número.', body:'Elija lo que necesita, ponga su código postal y el mejor número para comunicarnos. Una línea sobre el trabajo ayuda, pero es opcional.'},
   {n:'2', title:'Nos comunicamos', short:'Una llamada o un mensaje rápido y buscamos su profesional.', body:'Le llamamos o le escribimos para hablar del trabajo y de cuándo puede, y luego le conectamos con un profesional local que hace ese tipo de trabajo en su zona.'},
@@ -825,7 +826,7 @@ class Component extends DCLogic {
       back: function () { self.setState({ step: 1, stepErr: '' }); self.focusTitle(); },
       themeText: st.dark ? 'Modo claro' : 'Modo oscuro',
       hasPhone: CONTACT_PHONE.charAt(0) !== '[', phone: CONTACT_PHONE,
-      hasEmail: CONTACT_EMAIL.charAt(0) !== '[', email: CONTACT_EMAIL,
+      hasEmail: true, email: FOOTER_EMAIL,
       _end: true
     };
   }

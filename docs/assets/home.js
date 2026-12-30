@@ -113,6 +113,7 @@ function findJobs(q) {
 var POPULAR = ['Christmas lights', 'Roofing', 'Fencing', 'Painting', 'Handyman', 'Kitchen remodeling'];
 var CONTACT_PHONE = '(817) 221-8227';
 var CONTACT_EMAIL = 'hello@downstreetleads.com';
+var FOOTER_EMAIL = 'christiannguyen@downstreetleads.com';   // shown in the homeowner footer only; site.json's email stays for search listings and the Pro site
 var STEPS = [
   {n:'1', title:'Tell us the job', short:'What it is, your ZIP and your number.', body:'Pick what needs doing, add your ZIP code and the best number to reach you. A line about the job helps, but it’s optional.'},
   {n:'2', title:'We reach out', short:'A quick call or text, then we find your pro.', body:'We call or text to go over the job and when you’re free, then match you with a local pro who does that kind of work in your area.'},
@@ -421,7 +422,7 @@ class Component extends DCLogic {
       back: function () { self.setState({ step: 1, stepErr: '' }); self.focusTitle(); },
       themeText: st.dark ? 'Light mode' : 'Dark mode',
       hasPhone: CONTACT_PHONE.charAt(0) !== '[', phone: CONTACT_PHONE,
-      hasEmail: CONTACT_EMAIL.charAt(0) !== '[', email: CONTACT_EMAIL,
+      hasEmail: true, email: FOOTER_EMAIL,
       _end: true
     };
   }
