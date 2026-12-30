@@ -795,8 +795,9 @@ def write_guide_pages(base, site_url):
                     used.append(key)
                 return f' <a class="cite" href="#src-{used.index(key) + 1}">[{used.index(key) + 1}]</a>'
             body = [f'<p class="lede">{esc(E["lede"])}{cite(e["lede_src"])}</p>']
-            for h2, items in E['sections']:
-                body.append(f'<h2>{esc(h2)}</h2>\n<ul>' + ''.join(f'<li>{esc(t)}{cite(k)}</li>' for t, k in items) + '</ul>')
+            cost = local.COSTS.get(e['trade'], {}).get(lang)
+            for h2, items in ([cost] if cost else []) + E['sections']:
+                body.append(f'<h2>{esc(h2)}</h2>\n<ul>' + ''.join(f'<li>{esc(t)}{cite(k) if k else ""}</li>' for t, k in items) + '</ul>')
             others = [o for o in local.LOCAL if o is not e and (o['city'] == e['city'] or o['trade'] == e['trade'])]
             if others:
                 body.append(f'<h2>{esc(LL["links"])}</h2>\n<ul>' + ''.join(f'<li><a href="{base}{o[lang]["route"]}">{esc(o[lang]["title"])}</a></li>' for o in others) + '</ul>')
@@ -813,7 +814,7 @@ def write_guide_pages(base, site_url):
                 breadcrumb(url, [('Downstreet', home_url), (LL['local'], site_url + lidx['route']), (E['title'], url)])],
                 page_type='FAQPage', page_extra={'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in E['faq']],
                                                  'citation': [S[k][1] for k in used]})
-            page(lang, E['route'], E['title'] + ' · Downstreet', E['desc'], E['title'], (LL['city'], e['city'] + ' · ' + L['updated'] + ' ' + guides.UPDATED[lang]),
+            page(lang, E['route'], E['title'] + ' · Downstreet', E['desc'], E['title'], (LL['city'], e['city'] + ' · ' + L['updated'] + ' ' + (local.UPDATED if cost else guides.UPDATED)[lang]),
                  '\n'.join(body), ld, e['en']['route'], e['es']['route'])
         litems = ''.join(f'<li><span class="cite">{esc(e["city"])}</span><br><a href="{base}{e[lang]["route"]}">{esc(e[lang]["title"])}</a><p>{esc(e[lang]["desc"])}</p></li>' for e in local.LOCAL)
         lurl = site_url + lidx['route']
