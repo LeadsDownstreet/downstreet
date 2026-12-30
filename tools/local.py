@@ -395,24 +395,24 @@ COSTS = {
     ('National figures: most new fences run $2,000 to $5,000, or about $15 to $25 per linear foot (NerdWallet, July 2025).', 'nw-fence'),
     ('Length, height, material, gates and taking down the old fence all change the price.', None),
     ('A written quote should list the length and height, the wood or metal, the posts and concrete, gates, hauling off the old fence and the warranty.', None),
-    ('We didn’t find a dated Fort Worth figure we trust, so these are national. They aren’t Downstreet’s prices or a quote for your yard.', None)]),
+    ('We didn’t find a dated Fort Worth-area figure we trust, so these are national. They aren’t Downstreet’s prices or a quote for your yard.', None)]),
   'es': ('Cuánto suele costar una cerca', [
     ('Cifras nacionales: la mayoría de las cercas nuevas cuestan de $2,000 a $5,000, o unos $15 a $25 por pie lineal (NerdWallet, julio de 2025).', 'nw-fence'),
     ('El largo, la altura, el material, los portones y quitar la cerca vieja cambian el precio.', None),
     ('Un presupuesto por escrito debe incluir el largo y la altura, la madera o el metal, los postes y el concreto, los portones, llevarse la cerca vieja y la garantía.', None),
-    ('No encontramos una cifra de Fort Worth con fecha y de confianza, así que estas son nacionales. No son precios de Downstreet ni un presupuesto para su casa.', None)])},
+    ('No encontramos una cifra de la zona de Fort Worth con fecha y de confianza, así que estas son nacionales. No son precios de Downstreet ni un presupuesto para su casa.', None)])},
  'found': {
   'en': ('What foundation repair usually costs', [
     ('National figures: most repairs run $2,200 to $8,100, and the average is just over $5,000 (NerdWallet, February 2026).', 'nw-found'),
     ('Small crack repairs can be $250 to $800. Major structural work can start at $15,000.', 'nw-found'),
     ('Fort Worth asks for a permit and engineered plans on every repair, so ask if both are in the price.', 'fw-res-permits'),
     ('A written quote should list the number and kind of piers, the engineer, the permit, plumbing tests, and what the warranty covers if the house changes hands.', None),
-    ('We didn’t find a dated Fort Worth figure we trust, so these are national. They aren’t Downstreet’s prices or a quote for your house.', None)]),
+    ('We didn’t find a dated Fort Worth-area figure we trust, so these are national. They aren’t Downstreet’s prices or a quote for your house.', None)]),
   'es': ('Cuánto suele costar reparar cimientos', [
     ('Cifras nacionales: la mayoría de las reparaciones cuestan de $2,200 a $8,100, y el promedio es un poco más de $5,000 (NerdWallet, febrero de 2026).', 'nw-found'),
     ('Reparar grietas pequeñas puede costar de $250 a $800. Un trabajo estructural grande puede empezar en $15,000.', 'nw-found'),
     ('Fort Worth pide permiso y planos de ingeniero en toda reparación, así que pregunte si los dos están en el precio.', 'fw-res-permits'),
     ('Un presupuesto por escrito debe incluir cuántos pilares y de qué tipo, el ingeniero, el permiso, las pruebas de plomería y qué cubre la garantía si la casa cambia de dueño.', None),
-    ('No encontramos una cifra de Fort Worth con fecha y de confianza, así que estas son nacionales. No son precios de Downstreet ni un presupuesto para su casa.', None)])},
+    ('No encontramos una cifra de la zona de Fort Worth con fecha y de confianza, así que estas son nacionales. No son precios de Downstreet ni un presupuesto para su casa.', None)])},
 }
 UPDATED = {'en': 'December 29, 2026', 'es': '29 de diciembre de 2026'}
