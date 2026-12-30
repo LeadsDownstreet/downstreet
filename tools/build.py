@@ -590,6 +590,9 @@ footer{{border-top:1px solid var(--line)}}
 .cta a{{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:8px;background:#1E2226;color:#F5C400;font-weight:700;text-decoration:none}}
 .srcs{{font-size:14px}}.srcs li{{color:var(--muted)}}.cite{{font-size:13px;color:var(--muted);white-space:nowrap}}
 .note{{font-size:14px;color:var(--muted)}}
+.checks{{list-style:none;counter-reset:c;padding:0;margin:26px 0 12px;border-top:1px solid var(--line)}}.checks li{{counter-increment:c;position:relative;margin:0;padding:18px 0 18px 58px;border-bottom:1px solid var(--line)}}
+.checks li::before{{content:counter(c);position:absolute;left:0;top:18px;width:38px;height:38px;border-radius:50%;background:var(--y);color:#1E2226;font-weight:800;display:flex;align-items:center;justify-content:center}}
+.checks h2{{margin:0 0 4px;font-size:21px}}.checks p{{margin:0}}
 .glist{{list-style:none;padding:0;display:grid;gap:14px}}.glist li{{margin:0;padding:18px 20px;border:1px solid var(--line);border-radius:12px}}
 .glist a{{font-weight:700;font-size:19px;color:var(--ink)}}.glist p{{margin:6px 0 0}}
 </style>
@@ -652,7 +655,7 @@ def write_guide_pages(base, site_url):
     """Seasonal home guides (tools/guides.py), English and Spanish, plus an index page per language.
     Static pages in the legal-page style. Returns (url, en_url, es_url) for the sitemap."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import guides, legal, local
+    import checks, guides, legal, local
     esc = html.escape
     urls = []
 
@@ -780,6 +783,26 @@ def write_guide_pages(base, site_url):
         page(lang, hidx['route'], hidx['title'], hidx['desc'], hidx['heading'], (L['updated'], guides.UPDATED[lang]),
              f'<p class="lede">{esc(hidx["lede"])}</p>\n<ul class="glist">{hitems}</ul>\n<p><a href="{base}{idx["route"]}">{esc(L["guides"])} →</a> · <a href="{base}{local.INDEX[lang]["route"]}">{esc(local.LABELS[lang]["local"])} →</a></p>',
              ld, guides.HOWTO_INDEX['en']['route'], guides.HOWTO_INDEX['es']['route'])
+
+        # How we check pros (tools/checks.py)
+        C = checks.PAGE[lang]
+        url = site_url + C['route']
+        used = []
+        def cite(key):
+            if key not in used:
+                used.append(key)
+            return f' <a class="cite" href="#src-{used.index(key) + 1}">[{used.index(key) + 1}]</a>'
+        body = [f'<p class="lede">{esc(C["lede"])}</p>',
+                '<ol class="checks">' + ''.join(f'<li><h2>{esc(h)}</h2><p>{esc(t)}</p></li>' for h, t in C['steps']) + '</ol>']
+        for h2, items in C['sections']:
+            body.append(f'<h2>{esc(h2)}</h2>\n<ul>' + ''.join(f'<li>{esc(t)}{cite(k) if k else ""}</li>' for t, k in items) + '</ul>')
+        body.append(f'<div class="cta"><p>{esc(C["cta"])}</p><a href="{base}{"" if lang == "en" else "es/"}">{esc(C["cta_btn"])}</a></div>')
+        body.append(f'<h2>{esc(L["sources"])}</h2>\n<ol class="srcs">' + ''.join(
+            f'<li id="src-{i + 1}"><a href="{esc(checks.SOURCES[k][1])}" rel="noopener nofollow">{esc(checks.SOURCES[k][0])}</a></li>' for i, k in enumerate(used)) + '</ol>')
+        ld = structured_data(site_url, url, C['title'], C['desc'], lang, 'checks', extra=[
+            breadcrumb(url, [('Downstreet', home_url), (C['heading'], url)])])
+        page(lang, C['route'], C['title'], C['desc'], C['heading'], (L['updated'], checks.UPDATED[lang]),
+             '\n'.join(body), ld, checks.PAGE['en']['route'], checks.PAGE['es']['route'])
 
         # Local service pages: one trade in one city (tools/local.py)
         LL = local.LABELS[lang]
