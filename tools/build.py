@@ -655,7 +655,7 @@ def write_guide_pages(base, site_url):
     """Seasonal home guides (tools/guides.py), English and Spanish, plus an index page per language.
     Static pages in the legal-page style. Returns (url, en_url, es_url) for the sitemap."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import checks, guides, legal, local
+    import checks, guides, legal, local, services
     esc = html.escape
     urls = []
 
@@ -696,6 +696,9 @@ def write_guide_pages(base, site_url):
                 body.append(f'<h2>{esc(h2)}</h2>\n<ul>' + ''.join(f'<li>{esc(t)}{cite(k)}</li>' for t, k in items) + '</ul>')
             if g.get('see'):
                 body.append(f'<p><a href="{base}{g["see"][lang][0]}">{esc(g["see"][lang][1])}</a></p>')
+            for v in services.SERVICES:
+                if v['job'] == g['job']:
+                    body.append(f'<p><a href="{base}{v[lang]["route"]}">{esc(v[lang]["title"])} →</a></p>')
             body.append(f'<h2>{esc(L["faq"])}</h2>' + ''.join(f'<h3>{esc(q)}</h3>\n<p>{esc(a)}</p>' for q, a in G['faq']))
             body.append(f'<div class="cta"><p>{esc(G["cta"])}</p><a href="{base}{"" if lang == "en" else "es/"}?job={g["job"]}">{esc(G["cta_btn"])}</a></div>')
             body.append(f'<h2>{esc(L["sources"])}</h2>\n<ol class="srcs">' + ''.join(
@@ -756,6 +759,9 @@ def write_guide_pages(base, site_url):
             body.append(f'<h2>{esc(HL["pro"])}</h2>\n<ul>' + ''.join(f'<li>{esc(t)}{cite(k)}</li>' for t, k in pro) + '</ul>')
             if h.get('see'):
                 body.append(f'<p><a href="{base}{h["see"][lang][0]}">{esc(h["see"][lang][1])}</a></p>')
+            for v in services.SERVICES:
+                if h['job'] and v['job'] == h['job']:
+                    body.append(f'<p><a href="{base}{v[lang]["route"]}">{esc(v[lang]["title"])} →</a></p>')
             body.append(f'<h2>{esc(L["faq"])}</h2>' + ''.join(f'<h3>{esc(q)}</h3>\n<p>{esc(a)}</p>' for q, a in H['faq']))
             job = ('?job=' + h['job']) if h['job'] else ''
             body.append(f'<div class="cta"><p>{esc(H["cta"])}</p><a href="{base}{"" if lang == "en" else "es/"}{job}">{esc(H["cta_btn"])}</a></div>')
@@ -822,8 +828,9 @@ def write_guide_pages(base, site_url):
             for h2, items in ([cost] if cost else []) + E['sections']:
                 body.append(f'<h2>{esc(h2)}</h2>\n<ul>' + ''.join(f'<li>{esc(t)}{cite(k) if k else ""}</li>' for t, k in items) + '</ul>')
             others = [o for o in local.LOCAL if o is not e and (o['city'] == e['city'] or o['trade'] == e['trade'])]
-            if others:
-                body.append(f'<h2>{esc(LL["links"])}</h2>\n<ul>' + ''.join(f'<li><a href="{base}{o[lang]["route"]}">{esc(o[lang]["title"])}</a></li>' for o in others) + '</ul>')
+            links = [(s_[lang]['route'], s_[lang]['title']) for s_ in services.SERVICES if s_['key'] == e['trade']] + [(o[lang]['route'], o[lang]['title']) for o in others]
+            if links:
+                body.append(f'<h2>{esc(LL["links"])}</h2>\n<ul>' + ''.join(f'<li><a href="{base}{r}">{esc(t)}</a></li>' for r, t in links) + '</ul>')
             body.append(f'<h2>{esc(L["faq"])}</h2>' + ''.join(f'<h3>{esc(q)}</h3>\n<p>{esc(a)}</p>' for q, a in E['faq']))
             body.append(f'<div class="cta"><p>{esc(E["cta"])}</p><a href="{base}{"" if lang == "en" else "es/"}?job={e["job"]}">{esc(E["cta_btn"])}</a></div>')
             body.append(f'<h2>{esc(L["sources"])}</h2>\n<ol class="srcs">' + ''.join(
@@ -846,8 +853,58 @@ def write_guide_pages(base, site_url):
             {'@type': 'ItemList', '@id': lurl + '#list', 'itemListElement': [
                 {'@type': 'ListItem', 'position': i + 1, 'url': site_url + e[lang]['route'], 'name': e[lang]['title']} for i, e in enumerate(local.LOCAL)]}])
         page(lang, lidx['route'], lidx['title'], lidx['desc'], lidx['heading'], (L['updated'], guides.UPDATED[lang]),
-             f'<p class="lede">{esc(lidx["lede"])}</p>\n<ul class="glist">{litems}</ul>\n<p><a href="{base}{idx["route"]}">{esc(L["guides"])} →</a> · <a href="{base}{hidx["route"]}">{esc(HL["howto"])} →</a></p>',
+             f'<p class="lede">{esc(lidx["lede"])}</p>\n<ul class="glist">{litems}</ul>\n<h2>{esc(services.COMMON[lang]["index"])}</h2>\n<ul class="glist">' + ''.join(f'<li><a href="{base}{v[lang]["route"]}">{esc(v[lang]["title"])}</a><p>{esc(v[lang]["desc"])}</p></li>' for v in services.SERVICES) + f'</ul>\n<p><a href="{base}{idx["route"]}">{esc(L["guides"])} →</a> · <a href="{base}{hidx["route"]}">{esc(HL["howto"])} →</a></p>',
              ld, local.INDEX['en']['route'], local.INDEX['es']['route'])
+
+        # Homeowner service pages: one per trade (tools/services.py)
+        SC = services.COMMON[lang]
+        tdata = json.load(open(os.path.join(SRC, 'trades.json'), encoding='utf-8'))
+        cdata = json.load(open(os.path.join(SRC, 'cities.json'), encoding='utf-8'))
+        svc_index = site_url + ('services/' if lang == 'en' else 'es/servicios/')
+        for v in services.SERVICES:
+            V = v[lang]
+            url = site_url + V['route']
+            used = []
+            def cite(key):
+                if key not in used:
+                    used.append(key)
+                return f' <a class="cite" href="#src-{used.index(key) + 1}">[{used.index(key) + 1}]</a>'
+            body = [f'<p class="lede">{esc(V["lede"])}</p>']
+            body.append(f'<h2>{esc(SC["asks"])}</h2>\n<ul>' + ''.join(f'<li>{esc(a)}</li>' for a in tdata[v['key']]['asks'][lang]) + '</ul>')
+            body.append(f'<h2>{esc(SC["how"])}</h2>\n<ol>' + ''.join(f'<li>{esc(t)}</li>' for t in SC['steps']) + '</ol>'
+                        f'\n<p>{esc(SC["new"])} <a href="{base}{checks.PAGE[lang]["route"]}">{esc(SC["checks"])}</a>.</p>')
+            body.append(f'<h2>{esc(SC["before"])}</h2>\n<ul>' + ''.join(f'<li>{esc(t)}{cite(k)}</li>' for t, k in V['before']) + '</ul>')
+            cost = local.COSTS.get(v['key'], {}).get(lang)
+            if cost:
+                body.append(f'<h2>{esc(cost[0])}</h2>\n<ul>' + ''.join(f'<li>{esc(t)}{cite(k) if k else ""}</li>' for t, k in cost[1]) + '</ul>')
+            lp = {e['city']: e for e in local.LOCAL if e['trade'] == v['key']}
+            body.append(f'<h2>{esc(SC["cities"])}</h2>\n<p class="clist">' + ', '.join(
+                (f'<a href="{base}{lp[c["city"]][lang]["route"]}">{esc(c["city"])}</a>' if c['city'] in lp else esc(c['city'])) for c in cdata) + '</p>')
+            more = [(g[lang]['route'], g[lang]['title']) for g in guides.GUIDES if g['job'] == v['job']]
+            more += [(h[lang]['route'], h[lang]['title']) for h in guides.HOWTOS if h['job'] == v['job']]
+            more += [(e[lang]['route'], e[lang]['title']) for e in lp.values()]
+            for en_r, es_r in v.get('extra', []):
+                r = en_r if lang == 'en' else es_r
+                t = next((g[lang]['title'] for g in guides.GUIDES if g[lang]['route'] == r), None)
+                if t and (r, t) not in more:
+                    more.append((r, t))
+            if more:
+                body.append(f'<h2>{esc(SC["more"])}</h2>\n<ul>' + ''.join(f'<li><a href="{base}{r}">{esc(t)}</a></li>' for r, t in more) + '</ul>')
+            faq = list(V['faq']) + [SC['faq_how']]
+            body.append(f'<h2>{esc(L["faq"])}</h2>' + ''.join(f'<h3>{esc(q)}</h3>\n<p>{esc(a)}</p>' for q, a in faq))
+            body.append(f'<div class="cta"><p>{esc(SC["cta"])}</p><a href="{base}{"" if lang == "en" else "es/"}?job={v["job"]}">{esc(SC["cta_btn"])}</a></div>')
+            body.append(f'<h2>{esc(L["sources"])}</h2>\n<ol class="srcs">' + ''.join(
+                f'<li id="src-{i + 1}"><a href="{esc(S[k][1])}" rel="noopener nofollow">{esc(S[k][0])}</a></li>' for i, k in enumerate(used)) + '</ol>')
+            body.append(f'<p class="note">{esc(L["note"])}</p>')
+            org = {'@id': site_url + '#business'}
+            ld = structured_data(site_url, url, V['title'], V['desc'], lang, 'service', extra=[
+                {'@type': 'Service', '@id': url + '#service', 'name': V['title'], 'description': V['desc'],
+                 'serviceType': v['job'].replace('-', ' '), 'provider': org, 'url': url,
+                 'areaServed': [{'@type': 'City', 'name': c['city'] + ', TX'} for c in cdata]},
+                breadcrumb(url, [('Downstreet', home_url), (SC['index'], svc_index), (V['title'], url)])],
+                page_type='FAQPage', page_extra={'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]})
+            page(lang, V['route'], V['title'] + ' · Downstreet', V['desc'], V['title'], (L['updated'], services.UPDATED[lang]),
+                 '\n'.join(body), ld, v['en']['route'], v['es']['route'])
     return urls
 
 
