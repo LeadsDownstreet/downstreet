@@ -147,7 +147,7 @@ html{scroll-padding-top:96px}@media (max-width: 719px){html{scroll-padding-top:1
 </label>
 <sc-if value="{{showPopular}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column; gap: 10px">
-<span style="font-size: 13px; font-weight: 600; color: var(--muted)">Lo más pedido</span>
+<span style="font-size: 13px; font-weight: 600; color: var(--muted)">Trabajos comunes</span>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
 <sc-for list="{{popular}}" as="t" hint-placeholder-count="6">
 <button type="button" class="chip" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" style="{{t.tile}}">{{t.label}}</button>
@@ -516,7 +516,7 @@ function findJobs(q) {
     return parts.every(function (p) { return hay.indexOf(p) !== -1; });
   }).map(function (j) { return j.n; }).slice(0, 6);
 }
-var POPULAR = ['Luces de Navidad', 'Techos', 'Cercas', 'Pintura', 'Reparaciones generales', 'Remodelación de cocina'];
+var POPULAR = ['Techos', 'Cercas', 'Pintura', 'Reparaciones generales', 'Remodelación de cocina', 'Cimientos e impermeabilización'];
 var CONTACT_PHONE = '[PHONE]';
 var CONTACT_EMAIL = '[EMAIL]';
 var FOOTER_EMAIL = 'connect@downstreetleads.com';   // shown in the homeowner footer only; site.json's email stays for search listings and the Pro site
