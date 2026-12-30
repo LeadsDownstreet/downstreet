@@ -15,7 +15,7 @@ PAGE = {
  'en': {'route': 'how-we-check-pros/', 'title': 'How we check pros · Downstreet',
   'heading': 'How we check pros', 'link': 'How we check pros',
   'desc': 'The four checks every contractor goes through before getting a job from Downstreet, what gets a pro dropped, and how to look up a Texas license yourself.',
-  'lede': 'Every pro goes through four checks before their first job from us. Downstreet is new and still signing its first pros, so this has been the rule from the start.',
+  'lede': 'Every pro goes through four checks before their first job from us. Downstreet is new and still signing its first pros, and these checks apply from the very first one.',
   'steps': [
     ('We talk with the owner', 'We call the person who owns the business and go over the work they do and the cities they cover.'),
     ('State license', 'If Texas requires a license for the work, we get the number and check it with the state. Roofing, fencing, foundation repair and remodeling have no state license, so for those the other three checks matter more.'),
@@ -44,7 +44,7 @@ PAGE = {
  'es': {'route': 'es/como-revisamos/', 'title': 'Cómo revisamos a los profesionales · Downstreet',
   'heading': 'Cómo revisamos a los profesionales', 'link': 'Cómo los revisamos',
   'desc': 'Las cuatro revisiones por las que pasa cada contratista antes de recibir un trabajo de Downstreet, por qué dejamos de trabajar con alguien y cómo verificar una licencia de Texas.',
-  'lede': 'Cada profesional pasa por cuatro revisiones antes de su primer trabajo con nosotros. Downstreet es nuevo y todavía está firmando con sus primeros profesionales, así que esta ha sido la regla desde el principio.',
+  'lede': 'Cada profesional pasa por cuatro revisiones antes de su primer trabajo con nosotros. Downstreet es nuevo y todavía está firmando con sus primeros profesionales, y estas revisiones aplican desde el primero.',
   'steps': [
     ('Hablamos con el dueño', 'Llamamos a la persona dueña del negocio y repasamos los trabajos que hace y las ciudades que cubre.'),
     ('Licencia estatal', 'Si Texas exige licencia para el trabajo, pedimos el número y lo verificamos con el estado. Techos, cercas, reparación de cimientos y remodelaciones no tienen licencia estatal, así que ahí pesan más las otras tres revisiones.'),
